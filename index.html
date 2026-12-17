@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#0f4c8a">
+<meta name="description" content="Guardiões de Beberibe: jogo e álbum para conhecer, escutar e cuidar de Morro Branco.">
+<title>Guardiões de Beberibe · Missão Morro Branco</title>
+<link rel="preload" href="assets/fonts/lilita-one.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/nunito-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="apple-touch-icon" href="assets/icons/icon-192.png">
+<link rel="icon" href="assets/img/interface/cristal.webp">
+<link rel="stylesheet" href="style.css?v=5">
+</head>
+<body>
+
+
+<div id="app">
+
+<!-- ======== ABERTURA ======== -->
+
+<section id="sAbertura" class="tela on">
+  <div class="logo"><h1 style="margin:0"><img src="assets/img/interface/logo.webp" alt="Guardiões de Beberibe" style="width:min(600px,94vw);height:auto;filter:drop-shadow(0 8px 10px rgba(0,0,0,.3))"></h1></div>
+  <div id="heroIlha"></div>
+  <div style="width:100%">
+    <div class="pecasLinha" id="pecasLinha"></div>
+    <button class="btn" id="btJogar" style="width:min(320px,90%);font-size:30px;min-height:64px">Jogar</button>
+    <div class="cred">Idealização e projeto pedagógico: Prof. Carlos André Tavares de Lima<br>Protótipo · Beberibe (CE)</div>
+  </div>
+</section>
+
+<!-- ======== BARRA SUPERIOR (telas do reino) ======== -->
+
+<div id="topo">
+  <div class="pill" id="pVidas"></div><div class="pill" id="pMoedas"></div><div class="pill" id="pCristais"></div>
+  <button id="btVolume" aria-label="Volume"></button>
+  <button id="btConfig" aria-label="Configurações"></button>
+</div>
+
+<!-- ======== REINO (tela principal) ======== -->
+
+<section id="sReino" class="tela semTarefas">
+  <div class="navIlha"><button id="ilAnt" aria-label="Ilha anterior">‹</button>
+    <div class="fitaIlha"><h2 class="t" id="rNome"></h2><p id="rTema"></p></div>
+    <button id="ilProx" aria-label="Próxima ilha">›</button></div>
+  <div id="cena"></div>
+  <div id="tarefas"></div>
+  <button class="btn" id="btFase"></button>
+  <button id="btPasse" aria-label="Passe do Guardião"></button>
+  <button id="btRel" aria-label="Desafio Relâmpago"></button>
+</section>
+
+<!-- ======== MAPA DAS ILHAS ======== -->
+
+<section id="sMapa" class="tela"><div id="ilhaChips"></div><div id="listaIlhas"></div></section>
+<section id="sMundo" class="tela"><div id="mundoVista"><div id="mundo"></div></div>
+  <div id="mundoDica">Arraste para ver todas as ilhas · toque numa ilha para ver e jogar as fases dela</div>
+  <div id="mundoResumo"></div>
+  <div id="mundoCtl"><button id="mzMais" aria-label="Aproximar">+</button><button id="mzMenos" aria-label="Afastar">−</button><button id="mzCentro" aria-label="Ir para a ilha atual"><svg viewBox="0 0 24 24" width="26" height="26"><circle cx="12" cy="12" r="7" fill="none" stroke="#fff" stroke-width="2.6"/><circle cx="12" cy="12" r="2.6" fill="#fff"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4" stroke="#fff" stroke-width="2.6"/></svg></button></div>
+</section>
+
+<!-- ======== ÁLBUM ======== -->
+
+<section id="sPremios" class="tela"><h2 class="tituloSec t contorno">Prêmios</h2><div id="premAbas"></div><div id="premCorpo"></div></section>
+
+<!-- ======== LOJA ======== -->
+
+<section id="sLoja" class="tela"><h2 class="tituloSec t contorno">Loja</h2><div class="loja" id="loja"></div></section>
+
+<!-- ======== NAVEGAÇÃO ======== -->
+
+<nav id="nav">
+  <button data-t="sReino"><span class="ic" id="nvReino"></span>Início</button>
+  <button data-t="sMundo"><span class="ic" id="nvMundo"></span>Mapa</button>
+  <button data-t="sMapa"><span class="ic" id="nvMapa"></span>Fases</button>
+  <button data-t="sPremios"><span class="ic" id="nvPremios"></span>Prêmios</button>
+  <button data-t="sLoja"><span class="ic" id="nvLoja"></span>Loja</button>
+</nav>
+
+<!-- ======== JOGO ======== -->
+
+<section id="sJogo" class="tela">
+  <div id="muro"></div>
+  <div id="hud">
+    <div id="retrato"></div>
+    <div class="painel"><span class="tab" id="tabFase">Metas</span><div id="metas"></div></div>
+    <div class="painel" id="jog"><span class="tab">Jogadas</span><b id="nJog">0</b></div>
+    <div id="estBar" aria-label="Estrelas"><div class="trilho"><i id="estFill"></i></div><span class="e" id="e1">★</span><span class="e" id="e2">★</span><span class="e" id="e3">★</span></div>
+  </div>
+  <div id="palco"><div id="castelo"></div><div id="faseTag"></div>
+    <div id="trollBar"><div class="hp"><div class="nm"><span>Troll do Esquecimento</span><span id="trollNum"></span></div><div class="barra"><i id="trollHp"></i></div><div class="fr" id="trollFraco"></div></div></div></div>
+  <div id="tabWrap"><canvas id="tab"></canvas></div>
+  <div id="barra"><div id="dicaRef"></div><button id="btSair" aria-label="Sair da fase">✕</button><div id="reforcos"></div><button id="btPausa" aria-label="Pausar"></button></div>
+  <div id="torres"></div>
+  <canvas id="fxTop"></canvas>
+  <div id="aviso"></div>
+</section>
+
+<!-- ======== JANELAS ======== -->
+
+<div id="modal"><div class="card" id="mCard"></div></div>
+<div id="historia" role="dialog" aria-label="História"><button class="pulo" id="hPular">Pular</button><div class="quadro" id="hQuadro"></div><div class="texto"><div class="pontos" id="hPontos"></div><p id="hTexto"></p><button class="btn" id="hBtn" style="width:min(300px,90%)">Continuar</button></div></div>
+<div id="toast"></div>
+</div>
+
+
+<script>window.RR_IMG_BASE = 'assets/img/';</script>
+<script src="assets/audio/voices/lista.js"></script>
+<script src="assets/img/ilhas/lista.js"></script>
+<script src="assets/img/cenarios/lista.js"></script>
+<script src="assets/img/construcoes/lista.js"></script>
+<script src="assets/img/obstaculos/lista.js"></script>
+<script src="assets/img/especiais/lista.js"></script>
+<script src="assets/img/ui3d/lista.js"></script>
+<script src="ob_arte.js?v=5"></script>
+<script src="arte.js?v=5"></script>
+<script src="construcoes.js?v=5"></script>
+<script src="imagens.js?v=5"></script>
+<script src="levels.js?v=5"></script>
+<script src="enemies.js?v=5"></script>
+<script src="core.js?v=5"></script>
+<script src="audio.js?v=5"></script>
+<script src="effects.js?v=5"></script>
+<script src="game.js?v=5"></script>
+<script src="story.js?v=5"></script>
+<script src="meta.js?v=5"></script>
+<script src="guardioes.js"></script>
+<script src="script.js?v=5"></script>
+<script src="u3d.js?v=4"></script>
+
+</body>
+</html>

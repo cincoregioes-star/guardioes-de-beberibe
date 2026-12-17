@@ -1,0 +1,2 @@
+/* Arte do Flow dos obstáculos: nomes dos arquivos (sem .webp) existentes nesta pasta. Os que faltam usam o desenho em código. */
+window.RR_OB_ARQUIVOS = ["ob_bomba", "ob_vaso", "ob_vampiro", "ob_cavaleiro", "ob_boneco", "ob_canhao", "ob_fantasma", "ob_gnomo", "sub_geleia", "ob_dragao", "ob_coruja", "ob_coluna", "ob_muro", "ob_metal", "ob_lanterna", "ob_pergaminho", "ob_cofre", "ob_relogio", "ob_orbe", "ob_tartaruga", "ob_flores", "ob_polvo", "ob_calice", "ob_guaxinim", "ob_neve", "sub_grama"];
