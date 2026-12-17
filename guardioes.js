@@ -3,22 +3,59 @@
    História, textos, álbum de figurinhas e missões. Carrega por cima do motor do jogo.
    ===================================================================== */
 (function () {
-  const NOMES = ['Mirante das Falésias', 'Casa da Areia Colorida', 'Porto das Jangadas', 'Casa das Labirinteiras', 'Praça da Praia Limpa', 'Casa dos Guardiões'];
-  ILHAS[0].cons.forEach((c, i) => { if (NOMES[i]) c[0] = NOMES[i]; });
-  const txtLugar = [
-    'Do alto, dá para ver o mar e as cores da areia. As falésias são um patrimônio de Beberibe: a gente olha, fotografa e não raspa.',
-    'Aqui a areia vira desenho dentro da garrafa. É trabalho de artesão, aprendido com paciência.',
-    'A jangada é a casa de trabalho do pescador. Quem escuta um jangadeiro aprende sobre vento, maré e coragem.',
-    'O labirinto é um bordado feito fio por fio. Cada peça guarda horas de vida de uma mulher da comunidade.',
-    'Praia limpa é responsabilidade de todo mundo: de quem mora, de quem visita e de quem trabalha aqui.',
-    'Ser guardião é conhecer o lugar, escutar quem chegou antes e cuidar do que é de todos.'
+  const NOMES = [
+    ['Mirante das Falésias', 'Casa da Areia Colorida', 'Porto das Jangadas', 'Casa das Labirinteiras', 'Praça da Praia Limpa', 'Ponte para o Centro'],
+    ['Praça Matriz', 'Prefeitura de Beberibe', 'Secretaria de Educação', 'Secretaria de Assistência Social', 'Escola de Futebol BEC', 'Ponte para o Sítio Lucas'],
+    ['Casa-grande do Sítio Lucas', 'Engenho', 'Casa de Farinha', 'Capelinha', 'Horta e Pomar', 'Ponte para as Praias'],
+    ['Bicas da Praia das Fontes', 'Lagoa do Uruaú', 'Duna do Pôr do Sol', 'Foz do Rio Choró', 'Barraca de Tapioca', 'Ponte para os Distritos do Mar'],
+    ['Igreja de Parajuru', 'Mirante do Pontal', 'Barra da Sucatinga', 'Rancho de Paripueira', 'Escola de Kitesurf', 'Ponte para o Interior'],
+    ['Cruzeiro de Itapeim', 'Serra do Félix', 'Forquilha', 'Memorial de Beberibe', 'Parque da Cidade', 'Casa dos Guardiões']
   ];
-  NOMES.forEach((n, i) => { LUGARES[n] = [txtLugar[i]]; });
+  const txtLugar = [
+    ['Do alto, dá para ver o mar e as cores da areia. As falésias são um patrimônio de Beberibe: a gente olha, fotografa e não raspa.',
+     'Aqui a areia vira desenho dentro da garrafa. É trabalho de artesão, aprendido com paciência.',
+     'A jangada é a casa de trabalho do pescador. Quem escuta um jangadeiro aprende sobre vento, maré e coragem.',
+     'O labirinto é um bordado feito fio por fio. Cada peça guarda horas de vida de uma mulher da comunidade.',
+     'Praia limpa é responsabilidade de todo mundo: de quem mora, de quem visita e de quem trabalha aqui.',
+     'Esta ponte liga Morro Branco ao Centro de Beberibe: dali começam as ruas, as escolas e os serviços da cidade.'],
+    ['A Praça Matriz é lugar de encontro, de festa e de conversa. Praça cuidada é praça de todos.',
+     'A Prefeitura cuida de ruas, escolas, saúde e serviços. Conhecer como ela funciona é parte de ser cidadão.',
+     'A Secretaria de Educação organiza escolas, professores, merenda e transporte escolar para quem estuda no município.',
+     'A Assistência Social apoia famílias que precisam de ajuda e garante direitos. Ninguém precisa enfrentar dificuldades sozinho.',
+     'No esporte a gente aprende a jogar em equipe, a ganhar, a perder e a respeitar o outro.',
+     'Esta ponte liga o Centro aos sítios de Beberibe, onde a vida do campo continua.'],
+    ['Casas antigas guardam a memória das famílias. Perguntar a quem mora lá é a melhor forma de conhecer essa história.',
+     'O engenho lembra o tempo em que a cana marcava a vida da região. O nome Beberibe, segundo a tradição, vem daí.',
+     'Na casa de farinha o trabalho é feito em mutirão: muita gente junta deixa o serviço leve.',
+     'A capelinha reúne a comunidade em festas e novenas. É lugar de encontro e de memória.',
+     'A horta e o pomar mostram que cuidar da terra é cuidar de todos.',
+     'Esta ponte leva do sítio até as praias de Beberibe.'],
+    ['Na Praia das Fontes, a água doce brota nas bicas, junto às falésias. Água é riqueza: use com cuidado.',
+     'A Lagoa do Uruaú atrai moradores e visitantes. Lagoa limpa é vida para os peixes e lazer para todos.',
+     'As dunas se movem com o vento e são frágeis. A gente aproveita onde é permitido e não destrói a vegetação.',
+     'O Rio Choró chega ao mar nesta foz. Rio limpo é mar limpo: lixo na rua um dia vai parar na água.',
+     'Tapioca, coco e caldo de cana: comida da nossa terra que sustenta famílias do litoral.',
+     'Esta ponte leva das praias aos distritos à beira-mar: Parajuru, Sucatinga e Paripueira.'],
+    ['Parajuru tem a Igreja de Bom Jesus dos Navegantes, de frente para o mar e para os pescadores.',
+     'Do mirante se enxerga a costa de longe. Ver de cima ajuda a entender o que precisamos proteger.',
+     'Em Sucatinga, o rio encontra o mar e a pesca sustenta muitas famílias.',
+     'Em Paripueira, pescadores consertam redes e jangadas juntos. Ninguém faz tudo sozinho.',
+     'O vento forte do litoral também virou esporte e turismo, com escolas de kitesurf.',
+     'Esta ponte leva do litoral ao interior de Beberibe.'],
+    ['Itapeim, antes conhecida como Cruzeiro, guarda no nome a lembrança da cruz da praça.',
+     'A Serra do Félix mostra o outro lado de Beberibe: o interior, com outro clima e outras histórias.',
+     'Forquilha é um dos distritos do município. Cada distrito tem escola, praça e gente que cuida.',
+     'Um memorial guarda a memória da cidade para quem ainda vai nascer.',
+     'Um parque cuidado é lugar de encontro para todas as idades.',
+     'Ser guardião é conhecer o lugar, escutar quem chegou antes e cuidar do que é de todos.']
+  ];
+  NOMES.forEach((arr, i) => arr.forEach((n, k) => { if (ILHAS[i] && ILHAS[i].cons[k]) { ILHAS[i].cons[k][0] = n; LUGARES[n] = [txtLugar[i][k]]; } }));
   ELOGIOS.splice(0, ELOGIOS.length, 'Boa!', 'Muito bem!', 'Arretado!', 'Que equipe!', 'Eita, coisa linda!', 'Guardião em ação!', 'Excelente!');
-  TITULOS.splice(0, TITULOS.length, [0, 'Curioso'], [2, 'Explorador'], [4, 'Aprendiz de Guardião'], [6, 'Guardião de Morro Branco']);
+  TITULOS.splice(0, TITULOS.length, [0, 'Curioso'], [2, 'Explorador'], [4, 'Aprendiz de Guardião'], [6, 'Guardião de Morro Branco'], [12, 'Guardião do Centro'], [18, 'Guardião do Sítio'], [24, 'Guardião do Litoral'], [30, 'Guardião do Interior'], [36, 'Guardião de Beberibe']);
 
   /* ---------- história ---------- */
   const f = (quem, q, texto) => fala('ilha-1', quem, q, texto);
+  const fi = n => (quem, q, texto) => fala('ilha-' + n, quem, q, texto);
   Object.keys(CENAS).forEach(k => { delete CENAS[k]; });
   CENAS.inicio = [
     f(['leo', 'lucia'], 'leo', 'Vó, por que as falésias de Morro Branco têm tantas cores?'),
@@ -28,13 +65,34 @@
   ];
   CENAS.batalha = [f(['davi', 'trolinho', 'leo'], 'trolinho', 'Pra que perguntar coisa velha para gente velha? Deixa isso pra lá... deixa tudo sumir...'),
                    f(['davi', 'trolinho', 'leo'], 'leo', 'O que a gente escuta, a gente não esquece. Junte os Búzios, e escute o mar!')];
-  CENAS.final = [f(['leo', 'lucia'], 'lucia', 'Você perguntou, Léo. E eu lembrei de tudo.'),
-                 f(['bia', 'leo', 'davi'], 'leo', 'Morro Branco está a salvo. Agora falta a parte de verdade: abrir o Álbum e cumprir as missões fora da tela.')];
+  const f6 = fi(6);
+  CENAS.final = [f6(['leo', 'lucia'], 'lucia', 'Você perguntou, Léo. E eu lembrei de tudo.'),
+                 f6(['bia', 'leo', 'davi'], 'leo', 'Beberibe está a salvo, do Morro Branco à Serra do Félix. Agora falta a parte de verdade: abrir o Álbum e cumprir as missões fora da tela.')];
+  const ENTRADAS = [null,
+    ['Centro de Beberibe', 'Aqui no Centro ficam a Praça Matriz, a Prefeitura, as secretarias e a escola de futebol. Quem cuida da cidade também precisa ser escutado.', 'Vamos conhecer quem faz a cidade funcionar!'],
+    ['Sítio Lucas', 'No sítio, a casa-grande, o engenho e a casa de farinha guardam a vida de quem plantou e trabalhou aqui.', 'Vamos escutar a história de quem trabalhou a terra!'],
+    ['Praia das Fontes e Uruaú', 'Água doce brotando na praia, lagoa, dunas e o rio chegando ao mar. É lindo, e é frágil.', 'Vamos cuidar de cada pedacinho!'],
+    ['os distritos do litoral', 'Parajuru, Sucatinga e Paripueira vivem do mar, do vento e da pesca.', 'Vamos aprender com os pescadores!'],
+    ['os distritos do interior', 'Itapeim, Serra do Félix e Forquilha mostram outro jeito de viver em Beberibe. Falta pouco para encontrar o Troll.', 'Vamos reunir tudo o que aprendemos!']];
+  ENTRADAS.forEach((e, i) => {
+    if (!e) return;
+    const g = fi(i + 1);
+    CENAS['dist' + i] = [g(['bia', 'leo'], 'bia', 'Chegamos a ' + e[0] + '! ' + e[1]), g(['leo', 'davi'], 'leo', e[2])];
+  });
   [CENA_ANTES, CENA_APOS].forEach(o => Object.keys(o).forEach(k => { delete o[k]; }));
   CENA_APOS[NF - 1] = 'final';
-  Object.assign(CAPITULOS[0], { nome: 'Morro Branco', intro: 'Léo e a turma descobrem que o lugar onde vivem tem histórias que podem sumir.', personagens: ['leo', 'bia', 'davi', 'lucia'], desafios: 'Falésias, areia colorida, jangadas, labirinto e praia limpa', recompensa: 'Certificado de Guardião(ã) de Beberibe', encerramento: 'As histórias voltaram. Agora é cumprir as missões do Álbum.', gancho: 'Outras regiões de Beberibe esperam pelos guardiões.' });
+  for (let i = 1; i < NI; i++) CENA_ANTES[INICIO[i]] = 'dist' + i;
+  Object.assign(CAPITULOS[0], { titulo: 'Morro Branco', nome: 'Morro Branco', intro: 'Léo e a turma descobrem que o lugar onde vivem tem histórias que podem sumir.', personagens: ['leo', 'bia', 'davi', 'lucia'], desafios: 'Falésias, areia colorida, jangadas, labirinto e praia limpa', recompensa: 'Certificado de Guardião(ã) de Beberibe', encerramento: 'As histórias voltaram. Agora é cumprir as missões do Álbum.', gancho: 'Outras regiões de Beberibe esperam pelos guardiões.' });
+  [['Centro de Beberibe', 'A turma descobre como a cidade funciona: praça, prefeitura, escolas, assistência e esporte.', 'Praça Matriz, Prefeitura, Educação, Assistência Social e Escola de Futebol BEC', 'Quem cuida da cidade também precisa ser escutado.', 'Os sítios de Beberibe guardam histórias antigas.'],
+    ['Sítio Lucas', 'No sítio, a casa-grande, o engenho e a casa de farinha guardam a vida de quem trabalhou a terra.', 'Casa-grande, engenho, casa de farinha, capelinha e horta', 'A memória do campo foi escutada e protegida.', 'Mais adiante, a água doce brota na praia.'],
+    ['Praia das Fontes e Uruaú', 'Bicas, lagoa, dunas e rio: a água e a areia precisam de cuidado.', 'Bicas, lagoa, dunas, foz do Choró e tapioca', 'As praias ficaram mais limpas e protegidas.', 'Os distritos do mar estão logo adiante.'],
+    ['Distritos do litoral', 'Parajuru, Sucatinga e Paripueira vivem do mar, do vento e da pesca.', 'Igreja, mirante, barra, rancho e escola de kitesurf', 'Os pescadores contaram suas histórias e a turma aprendeu com eles.', 'O interior de Beberibe espera os guardiões.'],
+    ['Distritos do interior', 'Itapeim, Serra do Félix e Forquilha mostram outro jeito de viver em Beberibe.', 'Cruzeiro, serra, escola rural, memorial e parque', 'Beberibe está a salvo. As histórias voltaram.', 'Agora é cumprir as missões do Álbum.']
+  ].forEach((c, k) => {
+    CAPITULOS[k + 1] = Object.assign(CAPITULOS[k + 1] || {}, { titulo: c[0], nome: c[0], intro: c[1], personagens: ['leo', 'bia', 'davi', 'lucia'], desafios: c[2], recompensa: 'Figurinhas do Álbum', encerramento: c[3], gancho: c[4], objetivo: 'conhecer, escutar e cuidar de ' + c[0] });
+  });
   CREDITOS.splice(0, CREDITOS.length,
-    { t: 'GUARDIÕES DE BEBERIBE', h: 'h2' }, { t: 'Missão Morro Branco', h: 'h4' },
+    { t: 'GUARDIÕES DE BEBERIBE', h: 'h2' }, { t: 'Missão Beberibe', h: 'h4' },
     { t: 'Idealização e projeto pedagógico', h: 'h4' }, 'Prof. Carlos André Tavares de Lima',
     { t: 'Uma mensagem', h: 'h4' }, 'Conhecer, escutar e cuidar.', 'Todo mundo pode ser guardião do seu lugar.',
     { t: 'Protótipo feito sobre o motor do Reino do Respeito · Edição Aventura.', h: 'h5' });
@@ -45,7 +103,14 @@
     ['Por que Morro Branco é conhecido no Brasil inteiro?', ['Pelas falésias de areias coloridas', 'Pela neve no inverno', 'Pelos prédios altos'], 0],
     ['Como se chama o bordado tradicional feito por mulheres da região?', ['Crochê de ferro', 'Labirinto', 'Mosaico'], 1],
     ['O que move uma jangada tradicional?', ['Motor de avião', 'Trilhos', 'O vento na vela'], 2],
-    ['O que um guardião faz nas falésias?', ['Raspa para levar areia para casa', 'Admira e ajuda a preservar', 'Escreve o nome na parede'], 1]
+    ['O que um guardião faz nas falésias?', ['Raspa para levar areia para casa', 'Admira e ajuda a preservar', 'Escreve o nome na parede'], 1],
+    ['O que a Secretaria de Educação organiza?', ['Só festas de rua', 'Escolas, professores, merenda e transporte escolar', 'Apenas obras de estrada'], 1],
+    ['Para que serve a Assistência Social?', ['Apoiar famílias e garantir direitos', 'Vender ingressos', 'Fechar escolas'], 0],
+    ['O que é mutirão?', ['Um tipo de peixe', 'Muita gente junta ajudando no mesmo trabalho', 'Uma festa de aniversário'], 1],
+    ['Como a gente deve tratar as dunas?', ['Arrancar as plantas delas', 'Brincar onde é permitido e não destruir a vegetação', 'Deixar lixo por lá'], 1],
+    ['Para onde pode ir o lixo jogado perto de um rio?', ['Para o rio e depois para o mar', 'Ele some sozinho', 'Vira areia'], 0],
+    ['Em qual distrito fica a Igreja de Bom Jesus dos Navegantes?', ['Forquilha', 'Serra do Félix', 'Parajuru'], 2],
+    ['Qual distrito era conhecido antes como Cruzeiro?', ['Itapeim', 'Paripueira', 'Sucatinga'], 0]
   ];
   S.missoes = S.missoes || {};
   const M = S.missoes, limpa = t => String(t || '').replace(/[&<>"']/g, '');
@@ -60,20 +125,30 @@
     livro: '<svg viewBox="0 0 48 48" width="46" height="46"><path d="M6 8h15a5 5 0 0 1 3 1 5 5 0 0 1 3-1h15v32H27a4 4 0 0 0-3 1.5A4 4 0 0 0 21 40H6z" fill="#fff6dc" stroke="#6b3e0c" stroke-width="3" stroke-linejoin="round"/><path d="M24 9v32" stroke="#6b3e0c" stroke-width="3"/><path d="M11 16h8M11 22h8M29 16h8M29 22h8" stroke="#d9a441" stroke-width="3" stroke-linecap="round"/></svg>',
     estrela: '<svg viewBox="0 0 48 48" width="22" height="22"><path d="M24 4l6 13 14 2-10 10 3 14-13-7-13 7 3-14L4 19l14-2z" fill="#ffd23f" stroke="#8a5a00" stroke-width="3" stroke-linejoin="round"/></svg>'
   };
+  let aba = -1;
+  const figUrl = (t, k) => {
+    const g = INICIO[t] + k;
+    if (t === 0) return ['assets/img/figurinhas/' + (k + 1) + '.webp', 0];
+    if (window.RR_CONSTRUCOES && window.RR_CONSTRUCOES.includes(g + 1)) return ['assets/img/construcoes/' + String(g + 1).padStart(3, '0') + '.webp', 1];
+    return ['assets/img/ilhas/ilha-' + (t + 1) + '.webp', 0];
+  };
   function album() {
-    const n = Math.min(S.prog, FIGS.length);
-    const fig = FIGS.map(([e, nome], i) => {
-      const on = S.prog > i, tilt = [-2.2, 1.6, -1.2][i % 3];
-      return `<div class="gbFig${on ? ' on' : ''}" style="--t:${tilt}deg"><img src="assets/img/figurinhas/${i + 1}.webp" alt="${on ? nome : 'Figurinha bloqueada'}"><i class="num">${i + 1}</i>${on ? '' : `<span class="lk">${SV.lock}<b>Fase ${i + 1}</b></span>`}<small>${on ? nome : 'Bloqueada'}</small></div>`;
+    if (aba < 0) aba = ilhaDe(Math.min(S.prog, NF - 1));
+    const n = Math.min(S.prog, NF), t = aba;
+    const nomeFig = (t, k) => t === 0 ? FIGS[k][1] : ILHAS[t].cons[k][0];
+    const chips = ILHAS.map((I, i) => { const done = Math.max(0, Math.min(QTD[i], S.prog - INICIO[i])); return `<button class="gbChip${i === t ? ' on' : ''}" data-a="t${i}"><b>${i + 1}</b><small>${done}/${QTD[i]}</small></button>`; }).join('');
+    const fig = Array.from({ length: QTD[t] }, (_, k) => {
+      const g = INICIO[t] + k, on = S.prog > g, tilt = [-2.2, 1.6, -1.2][k % 3], [src, cons] = figUrl(t, k), nome = nomeFig(t, k);
+      return `<div class="gbFig${on ? ' on' : ''}${cons ? ' c' : ''}" style="--t:${tilt}deg"><img src="${src}" alt="${on ? nome : 'Figurinha bloqueada'}"><i class="num">${g + 1}</i>${on ? '' : `<span class="lk">${SV.lock}<b>Fase ${g + 1}</b></span>`}<small>${on ? nome : 'Bloqueada'}</small></div>`;
     }).join('');
     const mis = (k, cor, ic, t, d) => `<button class="gbMis ${cor}${M[k] ? ' ok' : ''}" data-a="${k}"><span class="ic">${M[k] ? SV.ok : ic}</span><div><b>${t}</b><small>${M[k] ? 'Missão cumprida! Toque para rever' : d}</small></div></button>`;
     const feitas = ['conhecer', 'escutar', 'cuidar'].filter(k => M[k]).length;
-    janela(`<div class="gbAlb"><div class="gbE"><div class="gbTopo"><b>${n} de ${FIGS.length} figurinhas</b><span class="gbBarra"><i style="width:${n / FIGS.length * 100}%"></i></span><small>Vença uma fase para ganhar a próxima figurinha.</small></div>
-      <div class="gbFigs">${fig}</div></div><div class="gbD">
+    janela(`<div class="gbAlb"><div class="gbE"><div class="gbTopo"><b>${n} de ${NF} figurinhas</b><span class="gbBarra"><i style="width:${n / NF * 100}%"></i></span><small>${ILHAS[t].nome}</small></div>
+      <div class="gbChips">${chips}</div><div class="gbFigs">${fig}</div></div><div class="gbD">
       <h4 class="gbSub">Missões do guardião · ${feitas}/3</h4>
-      <div class="gbMissoes">${mis('conhecer', 'azul', SV.lupa, 'Conhecer', 'Acerte o quiz de Morro Branco')}${mis('escutar', 'laranja', SV.ouvir, 'Escutar', 'Converse com uma pessoa mais velha')}${mis('cuidar', 'verde', SV.muda, 'Cuidar', 'Faça uma ação de cuidado')}</div>
-      <button class="gbCert${tudo() ? ' pronto' : ''}" data-a="cert">${tudo() ? 'Ver meu certificado' : `Certificado · ${S.prog >= NF ? '' : 'vença as 6 fases e '}cumpra as 3 missões`}</button></div></div>`,
-      { rib: 'Meu Álbum', gb: true, acao: a => { if (a === 'conhecer') quiz(0); else if (a === 'escutar') escutar(); else if (a === 'cuidar') cuidar(); else if (a === 'cert') { if (tudo()) certificado(); else toast('Falta: ' + (S.prog < NF ? 'vencer as 6 fases' : 'cumprir as 3 missões')); } } });
+      <div class="gbMissoes">${mis('conhecer', 'azul', SV.lupa, 'Conhecer', 'Acerte o quiz de Beberibe')}${mis('escutar', 'laranja', SV.ouvir, 'Escutar', 'Converse com uma pessoa mais velha')}${mis('cuidar', 'verde', SV.muda, 'Cuidar', 'Faça uma ação de cuidado')}</div>
+      <button class="gbCert${tudo() ? ' pronto' : ''}" data-a="cert">${tudo() ? 'Ver meu certificado' : `Certificado · ${S.prog >= NF ? '' : `vença as ${NF} fases e `}cumpra as 3 missões`}</button></div></div>`,
+      { rib: 'Meu Álbum', gb: true, acao: a => { if (/^t\d$/.test(a)) { aba = +a[1]; album(); } else if (a === 'conhecer') quiz(0); else if (a === 'escutar') escutar(); else if (a === 'cuidar') cuidar(); else if (a === 'cert') { if (tudo()) certificado(); else toast('Falta: ' + (S.prog < NF ? `vencer as ${NF} fases` : 'cumprir as 3 missões')); } } });
   }
   function quiz(n, aviso) {
     if (n >= QUIZ.length) { M.conhecer = 1; guardar(); album(); toast('Missão Conhecer cumprida!'); return; }
@@ -95,7 +170,7 @@
     if (!tudo()) { album(); return; }
     janela(`<div class="cert"><p style="margin:0;font-weight:900;color:#8a5a00">Certificado</p><h3 class="t" style="font-size:27px">Guardião(ã) de Beberibe</h3>
       <input id="certNome" value="${limpa(S.cert)}" placeholder="Digite seu nome" aria-label="Seu nome" maxlength="40">
-      <p>completou a <b>Missão Morro Branco</b>: conheceu o seu lugar, escutou quem chegou antes e cuidou do que é de todos.</p>
+      <p>completou a <b>Missão Guardiões de Beberibe</b>, do Morro Branco aos distritos do interior: conheceu o seu lugar, escutou quem chegou antes e cuidou do que é de todos.</p>
       <p style="font-size:13px;color:#24365f">Guardiões de Beberibe · Prof. Carlos André Tavares de Lima</p></div>
       <div class="botoes"><button class="btn" data-a="ok">Guardar meu nome</button></div>`,
       { rib: 'Parabéns!', ribCor: 'verde', acao: a => { if (a === 'ok') { S.cert = $('certNome').value.trim(); guardar(); fecharJanela(); toast('Certificado guardado!'); } } });
@@ -129,6 +204,10 @@
   .gbFig small{position:absolute;left:0;right:0;bottom:0;padding:8px 4px 7px;text-align:center;font-weight:900;font-size:16px;color:#5a2a0a;background:linear-gradient(#fff3c9,#ffd467);border-top:3px solid #c98a12}
   .gbFig:not(.on) small{color:#fff;background:rgba(40,20,10,.8);border-top-color:#6b4b20}
   .gbFig .num{position:absolute;left:6px;top:6px;z-index:2;min-width:28px;height:28px;border-radius:50%;background:#e2663f;border:3px solid #fff;color:#fff;font:900 15px/22px inherit;font-style:normal;text-align:center;box-shadow:0 2px 0 #7a2e0e}
+  .gbChips{display:flex;gap:6px;justify-content:center;margin:0 0 10px;flex-wrap:wrap}
+  .gbChip{min-width:46px;padding:4px 8px;border-radius:14px;border:3px solid #ffc629;background:rgba(0,0,0,.3);color:#fff3d0;font:inherit;cursor:pointer;line-height:1.1}
+  .gbChip b{display:block;font-size:18px}.gbChip small{font-size:11px}.gbChip.on{background:linear-gradient(#e2663f,#b9381f);box-shadow:0 3px 0 #7a2e0e}
+  .gbFig.c img{object-fit:contain;padding:8px 6px 38px;background:linear-gradient(#bfe6ff,#ffe9b0)}
   .gbSub{margin:20px 0 8px;font-size:20px;text-align:center}
   .gbMissoes{display:flex;flex-direction:column;gap:12px}
   .gbMis{display:flex;gap:14px;align-items:center;width:100%;text-align:left;padding:12px 16px;min-height:72px;border-radius:20px;border:4px solid;color:#fff;font:inherit;cursor:pointer;transition:transform .1s}

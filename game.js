@@ -376,7 +376,7 @@ function abrirBau(i, depois) {
   S.bau[i] = 1; S.moedas += 200; S.inv.foguete++; S.inv.dinamite++; S.inv.martelo++; guardar(); som('bau');
   const novas = RRMeta.conquistas();
   janela(`<h3>Baú ${artI(i, 'da', 'do')} ${ILHAS[i].nome}</h3><div class="premio"><span>${IC.moeda(30)}+200</span></div><p>+1 Foguete · +1 Dinamite · +1 Martelo</p>
-    <p><b>${i === NI - 1 ? 'Você reconstruiu Morro Branco! Abra o Álbum para cumprir as missões.' : 'Distrito reconstruído! Todas as construções douradas estão de pé.'}</b></p>${novas.length ? htmlNovasConquistas(novas) : ''}
+    <p><b>${i === NI - 1 ? 'Você reconstruiu Beberibe! Abra o Álbum para cumprir as missões.' : 'Distrito reconstruído! Todas as construções douradas estão de pé.'}</b></p>${novas.length ? htmlNovasConquistas(novas) : ''}
     <div class="botoes"><button class="btn" data-a="fechar">Continuar</button></div>`, { rib: 'Baú aberto!', ribCor: 'verde', aoFechar: () => { renderTopo(); renderReino(); depois ? depois() : anunciarLiberacoes(); } });
   if (novas.length) setTimeout(() => som('levelup'), 500);
 }
@@ -1585,7 +1585,7 @@ function derrota() {
 function certificado() {
   janela(`<div class="cert"><p style="margin:0;font-weight:900;color:#8a5a00">Certificado</p><h3 class="t" style="font-size:28px">${S.prog >= NF ? 'Guardião(ã) de Beberibe' : 'Guardião(ã) de Beberibe'}</h3>
     <input id="certNome" value="${(S.cert || '').replace(/[&<>"']/g, '')}" placeholder="Digite seu nome" aria-label="Seu nome" maxlength="40">
-    ${S.prog >= NF ? '<p>concluiu as 23 ilhas e as 200 fases do <b>Reino do Respeito</b>, derrotou o Troll Supremo e mostrou que o respeito, a escuta e a coragem constroem a paz.</p>' : '<p>concluiu a <b>Parte 1</b> do <b>Reino do Respeito</b> (8 ilhas e 50 fases), derrotou o Grande Troll das Sombras e mostrou que, na escola e na internet, o respeito vence. A aventura continua no arquipélago vizinho!</p>'}
+    ${S.prog >= NF ? '<p>concluiu as 6 ilhas e as 36 fases dos <b>Guardiões de Beberibe</b>, derrotou o Grande Troll do Esquecimento e mostrou que conhecer, escutar e cuidar protegem o nosso lugar.</p>' : '<p>concluiu a <b>Parte 1</b> do <b>Reino do Respeito</b> (8 ilhas e 50 fases), derrotou o Grande Troll das Sombras e mostrou que, na escola e na internet, o respeito vence. A aventura continua no arquipélago vizinho!</p>'}
     <p style="font-size:13px;color:#24365f">Reino do Respeito · Edição Aventura · Prof. Carlos André Tavares de Lima</p></div>
     <div class="botoes"><button class="btn" data-a="ok">Guardar nome e ver os créditos</button></div>`,
     { rib: 'Parabéns!', ribCor: 'verde', fechar: false, acao: a => { if (a === 'ok') { S.cert = $('certNome').value.trim(); guardar(); fecharJanela(); RREfx.creditos(CREDITOS, () => { tocarMusica('exploracao'); anunciarLiberacoes(); }); } } });

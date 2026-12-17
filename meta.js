@@ -36,7 +36,7 @@
     C('troll_1', '👑', 'Coragem de verdade', 'Derrote o Troll do Esquecimento.', 1, () => S.prog > 5 ? 1 : 0),
     C('ilhas_3', '🏝️', 'Explorador', 'Conclua 3 ilhas.', 3, () => nIlhas()),
     C('ilhas_8', '🧭', 'Navegador de Morro Branco', 'Conclua a ilha de Morro Branco.', 1, () => nIlhas(), { moedas: 500, cristais: 50 }),
-    C('guardiao', '🛡️', 'Guardião de Morro Branco', 'Vença o Troll do Esquecimento (fase 6).', 1, () => S.prog >= 6 ? 1 : 0, { moedas: 600, cristais: 60 }),
+    C('guardiao', '🛡️', 'Guardião de Morro Branco', 'Conclua a ilha de Morro Branco (fase 6).', 1, () => S.prog >= 6 ? 1 : 0, { moedas: 600, cristais: 60 }),
     C('mestre', '🏆', 'Guardião de Beberibe', 'Conclua todas as fases.', 1, () => S.prog >= NF ? 1 : 0, { moedas: 2000, cristais: 200 }),
     C('estrelas_5', '⭐', 'Estrela em ascensão', 'Ganhe 3 estrelas em 5 fases. (Revela uma fase secreta!)', 5, () => nEst(3)),
     C('estrelas_20', '🌟', 'Constelação', 'Ganhe 3 estrelas em 20 fases.', 20, () => nEst(3), { moedas: 400, cristais: 40 }),

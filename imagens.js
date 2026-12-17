@@ -53,11 +53,11 @@
   /* posição dos três terrenos de cada ilha (centro do terreno, em % da imagem) */
   const LOTES = [
     [[37, 44], [45, 39], [53, 31]],
-    [[39, 39], [58, 35], [57, 59]],
-    [[60, 37], [66, 48], [56, 59]],
-    [[56, 26], [37, 44], [56, 56]],
-    [[40, 37], [55, 28], [63, 43]],
-    [[36, 34], [53, 26], [66, 40]],
+    [[40.6, 58.1], [28.5, 48.3], [33.2, 32.9], [46.1, 23.1], [64.5, 31.5]],
+    [[45.3, 44.1], [56.6, 34.3], [33.6, 53.2], [71.5, 42.7], [47.7, 61.6]],
+    [[40.6, 37.1], [50.8, 47.6], [72.7, 45.5], [28.9, 47.6], [53.9, 66.5]],
+    [[48.4, 61.6], [33.6, 45.5], [50.8, 31.5], [71.1, 45.5], [60.9, 53.9]],
+    [[25.8, 49], [36.7, 35.7], [43, 60.9], [49.2, 46.2], [63.3, 55.3], [53.1, 27.3]],
     [[46, 34], [60, 29], [60, 45]],
     [[45, 36], [67, 45], [55, 58]]
   ];
@@ -98,11 +98,11 @@
   /* quem passeia em cada ilha: alunos do álbum e gente da comunidade (os primeiros aparecem primeiro) */
   const GENTE_ILHA = [
     ['leo-corpo', 'merendeira'],
-    ['bia', 'vendedora'],
-    ['davi', 'porteiro'],
-    ['tito', 'conselheira', 'leo-corpo'],
-    ['bia', 'agente-saude', 'davi'],
-    ['professora-ana', 'rendeira', 'tito', 'agente-saude'],
+    [],
+    [],
+    [],
+    [],
+    [],
     ['dona-lucia', 'pescador', 'conselheira', 'leo-corpo'],
     ['leo-corpo', 'bia', 'vendedora', 'rendeira', 'merendeira']
   ];
@@ -120,7 +120,7 @@
   ];
   const W_GENTE = 2.6;
   /* ponte para a próxima ilha, na beira direita de cada ilha */
-  const PONTES = [[79, 58], [82, 52], [81, 48], [82, 48], [80, 52], [82, 54], [77, 50], [80, 50]];
+  const PONTES = [[79, 58], [88, 51], [88, 50], [89, 51], [88, 50], [80, 52], [77, 50], [80, 50]];
   const W_PONTE = 13, AR_PONTE = 283 / 768;
   const posPonte = p => ({ l: p[0] - W_PONTE / 2, t: p[1] - W_PONTE * AR_PONTE * AR / 2, w: W_PONTE });
   const maxGente = i => Math.min(RUAS[i].length, (GENTE_ILHA[i] || []).length, 2 + Math.floor(i * 3 / 7)); // poucas pessoas nas primeiras ilhas, mais nas últimas

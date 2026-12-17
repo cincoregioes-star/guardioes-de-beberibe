@@ -17,10 +17,15 @@
 
   const ILHAS = [
     { nome: 'Morro Branco', tema: 'Falésias, jangadas, renda e gente do mar', ceu: ['#3aa7f4', '#ffe3a8'],
-      cons: [['Mirante das Falésias', '1-patio', 20, 'predio'], ['Casa da Areia Colorida', '1-biblioteca', 25, 'predio'], ['Porto das Jangadas', '1-mural', 30, 'predio'], ['Casa das Labirinteiras', 'decor/canteiro', 10, 'enfeite'], ['Fonte de Água Doce', 'decor/fonte', 10, 'enfeite'], ['Praça dos Guardiões', 'decor/coreto', 10, 'enfeite']] }
+      cons: [['Mirante das Falésias', '1-patio', 20, 'predio'], ['Casa da Areia Colorida', '1-biblioteca', 25, 'predio'], ['Porto das Jangadas', '1-mural', 30, 'predio'], ['Casa das Labirinteiras', 'decor/canteiro', 10, 'enfeite'], ['Fonte de Água Doce', 'decor/fonte', 10, 'enfeite'], ['Praça dos Guardiões', 'decor/coreto', 10, 'enfeite']] },
+    { nome: 'Centro de Beberibe', tema: 'Praça Matriz, Prefeitura, escolas, assistência social e esporte', ceu: ['#3aa7f4', '#ffe3a8'], cons: [] },
+    { nome: 'Sítio Lucas', tema: 'Casa-grande, engenho, casa de farinha e a história das famílias', ceu: ['#3aa7f4', '#ffe3a8'], cons: [] },
+    { nome: 'Praia das Fontes e Uruaú', tema: 'Bicas, lagoa, dunas, rio e tapioca', ceu: ['#3aa7f4', '#ffe3a8'], cons: [] },
+    { nome: 'Distritos do Litoral', tema: 'Parajuru, Sucatinga e Paripueira', ceu: ['#3aa7f4', '#ffe3a8'], cons: [] },
+    { nome: 'Distritos do Interior', tema: 'Itapeim, Serra do Félix e Forquilha', ceu: ['#3aa7f4', '#ffe3a8'], cons: [] }
   ];
-  const QTD = [6];
-  const INICIO = [0];
+  const QTD = [6, 6, 6, 6, 6, 6];
+  const INICIO = [0, 6, 12, 18, 24, 30];
 
   const T = (hp, fraco, qtd, cada) => ({ hp, fraco, qtd: qtd || 2, cada: cada || 4 });
   const FASES = [
@@ -29,9 +34,39 @@
     { nome: 'As jangadas', cores: 6, moves: 29, mask: CANTOS, obs: ob({ 3: '..gggg..' }), goals: [G.gelo, cor(5, 12)], txt: 'Ninguém empurra uma jangada sozinho até o mar. Junte Jangadas e quebre o gelo batendo ao lado dele.' },
     { nome: 'As labirinteiras', cores: 5, moves: 29, mask: OVAL, obs: ob({ 3: '.kkkkkk.' }), goals: [G.corrente, cor(1, 12)], txt: 'O labirinto é um bordado que passa de mãe para filha. Solte os fios presos para esse saber não se perder.' },
     { nome: 'Praia limpa', cores: 5, moves: 28, mask: CHEIO, obs: ob({ 2: 'cc....cc', 5: '..cccc..' }), goals: [G.caixa, cor(4, 18)], txt: 'Depois do fim de semana, ficou lixo na areia. Junte Cocos e limpe a praia antes que a maré leve tudo para o mar.' },
-    { nome: 'O Troll do Esquecimento', cores: 5, moves: 32, mask: CHEIO, obs: ob({ 7: 'cc....cc' }), goals: [G.troll], troll: T(200, 3), txt: 'O Troll quer que ninguém pergunte mais nada aos mais velhos. O ponto fraco dele é o Búzio: quem escuta o búzio escuta o mar!' }
+    { nome: 'O Troll do Esquecimento', cores: 5, moves: 32, mask: CHEIO, obs: ob({ 7: 'cc....cc' }), goals: [G.troll], troll: T(200, 3), txt: 'O Troll quer que ninguém pergunte mais nada aos mais velhos. O ponto fraco dele é o Búzio: quem escuta o búzio escuta o mar!' },
+    { nome: 'A Praça Matriz', cores: 5, moves: 27, mask: CHEIO, obs: null, goals: [cor(0, 16), cor(2, 14)], txt: 'A Praça Matriz é onde Beberibe se encontra: festa, feira, conversa. Junte Estrelas-do-mar e Areia para reunir a turma.' },
+    { nome: 'A Prefeitura', cores: 5, moves: 29, mask: CANTOS, obs: ob({ 3: '..cccc..', 4: '..cccc..' }), goals: [G.caixa, cor(1, 12)], txt: 'A Prefeitura cuida das ruas, das escolas e dos serviços da cidade. Abra os caixotes dos pedidos e junte Rendas.' },
+    { nome: 'Secretaria de Educação', cores: 5, moves: 30, mask: OVAL, obs: ob({ 2: '.g....g.', 5: '.g....g.' }), goals: [G.gelo, cor(3, 14)], txt: 'Escola, merenda, transporte e professores: tudo passa pela Educação. Quebre o gelo e junte Búzios.' },
+    { nome: 'Assistência Social', cores: 5, moves: 30, mask: CHEIO, obs: ob({ 3: 'kk....kk', 4: 'kk....kk' }), goals: [G.corrente, cor(4, 14)], txt: 'A Assistência Social apoia famílias que precisam de ajuda e garante direitos. Solte as correntes e junte Cocos.' },
+    { nome: 'Escola de futebol BEC', cores: 6, moves: 31, mask: JANELAS, obs: ob({ 3: '.cc..cc.', 4: '.cc..cc.' }), goals: [G.caixa, cor(5, 14)], txt: 'No esporte a gente aprende a ganhar, a perder e a jogar em equipe. Quebre os caixotes e junte Jangadas.' },
+    { nome: 'A ponte do Centro', cores: 5, moves: 31, mask: CHEIO, obs: ob({ 2: 'cc....cc', 5: '..cccc..' }), goals: [G.caixa, cor(2, 16)], txt: 'O Centro se liga aos sítios e às praias por estradas e pontes. Abra os caixotes e siga viagem.' },
+    { nome: 'A Casa-grande', cores: 5, moves: 28, mask: CHEIO, obs: null, goals: [cor(0, 15), cor(1, 15)], txt: 'Casas antigas guardam a memória das famílias que fizeram Beberibe crescer. Junte Estrelas-do-mar e Rendas.' },
+    { nome: 'O engenho de cana', cores: 5, moves: 31, mask: OVAL, obs: ob({ 3: '..gggg..' }), goals: [G.gelo, cor(4, 14)], txt: 'O nome Beberibe, conta a história do município, lembra um lugar onde a cana crescia. Quebre o gelo e junte Cocos.' },
+    { nome: 'A casa de farinha', cores: 5, moves: 31, mask: CANTOS, obs: ob({ 2: 'k......k', 5: 'k......k' }), goals: [G.corrente, cor(2, 15)], txt: 'Na casa de farinha todo mundo ajuda: é trabalho em mutirão. Solte as correntes e junte Areia.' },
+    { nome: 'A capelinha', cores: 5, moves: 31, mask: JANELAS, obs: ob({ 3: '.cccccc.' }), goals: [G.caixa, cor(3, 14)], txt: 'As capelas e festas antigas reúnem a comunidade há muitos anos. Abra os caixotes e junte Búzios.' },
+    { nome: 'Horta e pomar', cores: 6, moves: 33, mask: CHEIO, obs: ob({ 2: 'g......g', 4: '..gggg..' }), goals: [G.gelo, cor(5, 14)], txt: 'Cuidar da terra é cuidar de todos: a horta alimenta a vizinhança. Quebre o gelo e junte Jangadas.' },
+    { nome: 'A ponte do Sítio', cores: 5, moves: 32, mask: CHEIO, obs: ob({ 1: 'cc....cc', 6: 'cc....cc' }), goals: [G.caixa, cor(1, 16)], txt: 'Dos sítios, a estrada segue até o mar. Abra os caixotes e atravesse a ponte.' },
+    { nome: 'Bicas da Praia das Fontes', cores: 5, moves: 29, mask: OVAL, obs: null, goals: [cor(4, 16), cor(5, 12)], txt: 'Na Praia das Fontes, a água doce brota nas bicas, ao pé das falésias. Junte Cocos e Jangadas.' },
+    { nome: 'Lagoa do Uruaú', cores: 5, moves: 32, mask: CHEIO, obs: ob({ 3: '..pppp..' }), goals: [G.celular, cor(2, 14)], txt: 'Lagoa limpa é vida: peixe, sombra e lazer. Tire os celulares que distraem a turma e junte Areia.' },
+    { nome: 'A Duna do Pôr do Sol', cores: 6, moves: 33, mask: DIAMANTE, obs: null, goals: [cor(0, 18), cor(2, 14)], txt: 'As dunas se movem com o vento e são frágeis: a gente brinca onde é permitido. Junte Estrelas e Areia.' },
+    { nome: 'Foz do Rio Choró', cores: 5, moves: 33, mask: PONTE, obs: ob({ 2: '..kkkk..' }), goals: [G.corrente, cor(3, 14)], txt: 'O rio chega ao mar e leva tudo o que a gente joga nele. Solte as correntes e junte Búzios.' },
+    { nome: 'Barraca de tapioca', cores: 5, moves: 32, mask: CHEIO, obs: ob({ 2: 'cc....cc', 3: 'cc....cc' }), goals: [G.caixa, cor(4, 15)], txt: 'Tapioca, côco e caldo de cana: comida que vem da nossa terra e sustenta famílias. Abra os caixotes e junte Cocos.' },
+    { nome: 'A ponte das Praias', cores: 6, moves: 34, mask: CHEIO, obs: ob({ 3: 'g.gggg.g' }), goals: [G.gelo, cor(1, 16)], txt: 'Do litoral das Fontes seguimos para os distritos do mar. Quebre o gelo e junte Rendas.' },
+    { nome: 'Igreja de Parajuru', cores: 5, moves: 30, mask: CANTOS, obs: null, goals: [cor(2, 16), cor(3, 14)], txt: 'Em Parajuru, a igreja de Bom Jesus dos Navegantes olha para o mar e para os pescadores. Junte Areia e Búzios.' },
+    { nome: 'Mirante do Pontal', cores: 5, moves: 32, mask: ESCADA, obs: ob({ 4: '.cccc...' }), goals: [G.caixa, cor(5, 14)], txt: 'Do alto do mirante se vê a costa inteira. Abra os caixotes e junte Jangadas.' },
+    { nome: 'Barra da Sucatinga', cores: 5, moves: 33, mask: CHEIO, obs: ob({ 3: 'k.kkkk.k' }), goals: [G.corrente, cor(0, 16)], txt: 'Em Sucatinga, o rio encontra o mar e a pesca ajuda a sustentar famílias. Solte as correntes e junte Estrelas.' },
+    { nome: 'Rancho de Paripueira', cores: 6, moves: 34, mask: OVAL, obs: ob({ 3: '.gggggg.' }), goals: [G.gelo, cor(5, 15)], txt: 'Em Paripueira, os pescadores consertam redes e jangadas juntos. Quebre o gelo e junte Jangadas.' },
+    { nome: 'Escola de kitesurf', cores: 5, moves: 33, mask: CHEIO, obs: ob({ 2: 'pp....pp' }), goals: [G.celular, cor(1, 16)], txt: 'O vento forte do litoral também vira esporte e turismo. Tire os celulares e junte Rendas.' },
+    { nome: 'A ponte do Litoral', cores: 6, moves: 35, mask: CHEIO, obs: ob({ 2: 'cc....cc', 5: 'kk....kk' }), goals: [G.caixa, G.corrente], txt: 'Falta pouco: o interior de Beberibe espera os guardiões. Abra os caixotes e solte as correntes.' },
+    { nome: 'Cruzeiro de Itapeim', cores: 5, moves: 31, mask: JANELAS, obs: null, goals: [cor(3, 16), cor(4, 14)], txt: 'Itapeim já se chamou Cruzeiro, nome que lembra a cruz da praça. Junte Búzios e Cocos.' },
+    { nome: 'Serra do Félix', cores: 6, moves: 34, mask: CHEIO, obs: ob({ 3: 'cc.gg.cc' }), goals: [G.caixa, G.gelo], txt: 'Na Serra do Félix, o interior de Beberibe tem outro clima e outras histórias. Abra os caixotes e quebre o gelo.' },
+    { nome: 'Forquilha', cores: 5, moves: 33, mask: CANTOS, obs: ob({ 2: 'k......k', 3: '.cccccc.' }), goals: [G.caixa, G.corrente], txt: 'Cada distrito tem escola, praça e gente que cuida. Abra os caixotes e solte as correntes.' },
+    { nome: 'Memorial de Beberibe', cores: 6, moves: 35, mask: CHEIO, obs: ob({ 2: 'g.gggg.g', 5: 'pp....pp' }), goals: [G.gelo, G.celular], txt: 'Um memorial guarda a memória da cidade para quem ainda vai nascer. Quebre o gelo e tire os celulares.' },
+    { nome: 'Parque da cidade', cores: 5, moves: 35, mask: DIAMANTE, obs: null, goals: [cor(1, 20), cor(5, 16)], txt: 'Um parque cuidado é lugar de encontro para todas as idades. Junte Rendas e Jangadas.' },
+    { nome: 'O Grande Troll do Esquecimento', cores: 5, moves: 38, mask: CHEIO, obs: ob({ 7: 'cc....cc' }), goals: [G.troll], troll: T(320, 3), txt: 'O Troll quer que Beberibe esqueça suas histórias, seus lugares e sua gente. Quem escuta o búzio escuta o mar: acerte o Búzio!' }
   ];
-  const DICAS = ['Não suba nas falésias nem raspe a areia delas: elas são protegidas e se desgastam.', 'Comprar do artesão da cidade faz o dinheiro ficar na comunidade.', 'Pergunte a um pescador como ele sabe que o tempo vai mudar. Isso também é Geografia.', 'Na sua família alguém borda, pesca, planta ou cozinha algo especial? Peça para aprender.', 'Leve uma sacola quando for à praia e volte com o seu lixo e mais três.', 'Sente com uma pessoa idosa e pergunte: como era aqui quando você era criança?'];
+  const DICAS = ['Não suba nas falésias nem raspe a areia delas: elas são protegidas e se desgastam.', 'Comprar do artesão da cidade faz o dinheiro ficar na comunidade.', 'Pergunte a um pescador como ele sabe que o tempo vai mudar. Isso também é Geografia.', 'Na sua família alguém borda, pesca, planta ou cozinha algo especial? Peça para aprender.', 'Leve uma sacola quando for à praia e volte com o seu lixo e mais três.', 'Sente com uma pessoa idosa e pergunte: como era aqui quando você era criança?', 'Pergunte na sua escola quem já foi à Praça Matriz em festa antiga e o que mudou.', 'Pergunte onde a sua família resolve documentos e serviços da cidade.', 'Conheça a escola do seu bairro: quem a faz funcionar todos os dias?', 'Ajudar quem precisa é um direito e também um gesto de vizinhança.', 'Esporte é para todo mundo: convide quem costuma ficar de fora.', 'Pergunte a um vizinho como era a estrada quando ele era criança.', 'Visite uma casa antiga com um adulto e peça para contarem a história dela.', 'Pergunte quem na família já trabalhou com cana, mandioca ou roçado.', 'Mutirão é quando muita gente junta faz o trabalho ficar leve.', 'Peça para um mais velho contar uma festa de igreja de antigamente.', 'Plante uma muda: um pé de fruta pode alimentar a rua inteira.', 'Estradas e pontes ligam lugares e também pessoas.', 'Água doce é rara e preciosa: use só o necessário.', 'Lagoa limpa: leve de volta o seu lixo.', 'Dunas são frágeis: fique nas trilhas permitidas.', 'Rio sujo chega ao mar: não jogue lixo na rua nem na água.', 'Prefira comprar comida de quem produz na região.', 'Quem viaja também precisa cuidar do lugar que visita.', 'Pergunte a um pescador como se prepara uma ida ao mar.', 'Os mirantes mostram como a nossa costa é bonita e frágil.', 'Peça a um pescador para explicar como ele lê o vento.', 'Redes e jangadas são consertadas em grupo: ninguém faz tudo sozinho.', 'O vento é força da natureza e pode virar energia e esporte.', 'Cada distrito tem um nome com história: pergunte de onde veio o do seu.', 'Descubra qual é a serra ou o morro mais próximo de você.', 'Escola rural também é lugar de encontro da comunidade.', 'Visite o museu ou a biblioteca da sua cidade: é de graça e é de todos.', 'Parque limpo é parque bonito: cada um faz a sua parte.', 'Você aprendeu, escutou e cuidou: agora conte para alguém!'];
   FASES.forEach((f, i) => { f.dica = DICAS[i] || ''; f.id = i; });
 
   /* ================= FASES ESPECIAIS =================
@@ -54,7 +89,7 @@
      [índice da fase (0 = fase 1), jogadas até explodir, posições [linha, coluna] ou fila: linha inteira] */
   /* Desde a fase 7: uma fase com bomba a cada 3 fases (7, 10, 13...). A dificuldade sobe a cada uma: o pavio encurta (9 jogadas até 3) e aparecem mais bombas. As fases-prêmio (75, 125, 155, 195) têm uma fileira inteira. */
   const BOMBAS = [];
-  for (let n = 0, i = 6; i < 199; n++, i += 3) {
+  for (const [n, i] of [[0, 9], [4, 21], [8, 33]]) {
     const cd = Math.max(3, 9 - Math.floor(n / 7)), qtd = Math.min(5, 1 + Math.floor(n / 4)), pos = [];
     for (let k = 0; k < qtd; k++) pos.push([[5, 4, 6, 3][(n + k) % 4], [3, 4, 2, 5, 1, 6][(n * 2 + k * 3) % 6]]);
     if (FASES[i] && !FASES[i].obs) FASES[i].obs = Array(8).fill('........');
