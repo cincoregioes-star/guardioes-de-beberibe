@@ -51,7 +51,7 @@
   const M = S.missoes, limpa = t => String(t || '').replace(/[&<>"']/g, '');
   const tudo = () => S.prog >= NF && M.conhecer && M.escutar && M.cuidar;
   function album() {
-    const fig = FIGS.map(([e, n], i) => `<div class="gbFig${S.prog > i ? ' on' : ''}"><span>${S.prog > i ? e : '?'}</span><small>${S.prog > i ? n : 'Fase ' + (i + 1)}</small></div>`).join('');
+    const fig = FIGS.map(([e, n], i) => `<div class="gbFig${S.prog > i ? ' on' : ''}">${S.prog > i ? `<img src="assets/img/figurinhas/${i + 1}.webp" alt="">` : '<span>?</span>'}<small>${S.prog > i ? n : 'Fase ' + (i + 1)}</small></div>`).join('');
     const mis = (k, ic, t, d) => `<button class="gbMis${M[k] ? ' ok' : ''}" data-a="${k}"><span>${M[k] ? '✅' : ic}</span><div><b>${t}</b><small>${d}</small></div></button>`;
     janela(`<h3>Meu Álbum</h3><div class="gbFigs">${fig}</div><p style="margin:10px 0 6px;font-weight:900">Missões do guardião</p>
       ${mis('conhecer', '🔎', 'Conhecer', 'Acerte o quiz de Morro Branco')}
@@ -87,12 +87,13 @@
     festaFogos(45);
   };
   const css = document.createElement('style');
-  css.textContent = `#gbAlbum{position:absolute;right:10px;top:132px;z-index:6;width:74px;padding:8px 2px 6px;border-radius:20px;border:3px solid #ffc629;background:linear-gradient(#e2663f,#b9381f);color:#fff;font-weight:900;font-size:13px;box-shadow:0 5px 0 #7a2e0e;cursor:pointer}
+  css.textContent = `#sAbertura{background:url("assets/img/interface/abertura.webp") center bottom/cover !important;justify-content:space-between !important}#heroIlha{visibility:hidden}
+  #gbAlbum{position:absolute;right:10px;top:132px;z-index:6;width:74px;padding:8px 2px 6px;border-radius:20px;border:3px solid #ffc629;background:linear-gradient(#e2663f,#b9381f);color:#fff;font-weight:900;font-size:13px;box-shadow:0 5px 0 #7a2e0e;cursor:pointer}
   #gbAlbum span{display:block;font-size:34px;line-height:1.1}
   .gbFigs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
   .gbFig{aspect-ratio:3/4;border-radius:14px;border:2px dashed #c9a46a;background:#f3e6c8;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#9b7b45}
   .gbFig.on{border:3px solid #ffc629;background:linear-gradient(#bfe6ff,#ffe9b8);color:#5a2a0a;box-shadow:0 3px 8px rgba(0,0,0,.18)}
-  .gbFig span{font-size:38px;line-height:1.1}.gbFig small{font-weight:900;font-size:11px;text-align:center;padding:4px}
+  .gbFig{overflow:hidden;position:relative}.gbFig img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.gbFig.on small{position:absolute;left:0;right:0;bottom:0;background:rgba(255,248,230,.92)}.gbFig span{font-size:38px;line-height:1.1}.gbFig small{font-weight:900;font-size:11px;text-align:center;padding:4px}
   .gbMis{display:flex;gap:10px;align-items:center;width:100%;text-align:left;margin:6px 0;padding:9px 10px;border-radius:14px;border:2px solid #e3c995;background:#fff;color:#24365f;font:inherit;cursor:pointer}
   .gbMis.ok{background:#e6f6e6;border-color:#43b95a}.gbMis>span{font-size:26px}.gbMis b{display:block}.gbMis small{font-size:12px}
   #gbTxt{box-sizing:border-box;width:100%;border-radius:14px;border:2px solid #e3c995;padding:10px;font:inherit;user-select:text;-webkit-user-select:text}`;
