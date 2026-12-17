@@ -87,7 +87,7 @@
     festaFogos(45);
   };
   const css = document.createElement('style');
-  css.textContent = `#sAbertura{background:url("assets/img/interface/abertura.webp") center bottom/cover !important;justify-content:space-between !important}#heroIlha{visibility:hidden}
+  css.textContent = `#sAbertura{background:url("assets/img/interface/abertura.webp") center bottom/cover !important}@media (orientation:portrait){#sAbertura{justify-content:space-between !important}}@media (orientation:landscape){#sAbertura{background-position:center 58% !important}}#heroIlha{visibility:hidden}
   #gbAlbum{position:absolute;right:10px;top:132px;z-index:6;width:74px;padding:8px 2px 6px;border-radius:20px;border:3px solid #ffc629;background:linear-gradient(#e2663f,#b9381f);color:#fff;font-weight:900;font-size:13px;box-shadow:0 5px 0 #7a2e0e;cursor:pointer}
   #gbAlbum span{display:block;font-size:34px;line-height:1.1}
   .gbFigs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
