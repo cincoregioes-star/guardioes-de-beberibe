@@ -21,8 +21,8 @@
     { nome: 'Centro de Beberibe', tema: 'Praça Matriz, Prefeitura, escolas, assistência social e esporte', ceu: ['#3aa7f4', '#ffe3a8'], cons: [] },
     { nome: 'Sítio Lucas', tema: 'Casa-grande, engenho, casa de farinha e a história das famílias', ceu: ['#3aa7f4', '#ffe3a8'], cons: [] },
     { nome: 'Praia das Fontes e Uruaú', tema: 'Bicas, lagoa, dunas, rio e tapioca', ceu: ['#3aa7f4', '#ffe3a8'], cons: [] },
-    { nome: 'Distritos do Litoral', tema: 'Parajuru, Sucatinga e Paripueira', ceu: ['#3aa7f4', '#ffe3a8'], cons: [] },
-    { nome: 'Distritos do Interior', tema: 'Itapeim, Serra do Félix e Forquilha', ceu: ['#3aa7f4', '#ffe3a8'], cons: [] }
+    { nome: 'Litoral de Beberibe', tema: 'Parajuru, Sucatinga e Paripueira', ceu: ['#3aa7f4', '#ffe3a8'], cons: [] },
+    { nome: 'Interior de Beberibe', tema: 'Itapeim, Serra do Félix e Forquilha', ceu: ['#3aa7f4', '#ffe3a8'], cons: [] }
   ];
   const QTD = [6, 6, 6, 6, 6, 6];
   const INICIO = [0, 6, 12, 18, 24, 30];
@@ -111,6 +111,7 @@
   FASES.forEach(f => { if (!f.troll && f.moves > 40) f.moves = 40 + Math.round((f.moves - 40) * .45); });
   /* Mais desafio: menos jogadas. O fator cai de 0,88 (fase 1) até 0,64 (fase 200); as 3 primeiras fases ficam suaves. */
   FASES.forEach((f, i) => { const k = i < 3 ? .95 : .88 - .24 * (i / 199); f.moves = Math.max(i < 3 ? 15 : 11, Math.round(f.moves * k)); });
+  [10, 16, 17, 18, 25, 26, 27, 33].forEach(i => { FASES[i].moves += 3; });
   const CAP_EXTRA = EX ? EX.CAP : [];
   const ilhaDe = L => { let i = 0; while (i < INICIO.length - 1 && L >= INICIO[i + 1]) i++; return i; };
   /* acesso unificado: número = fase principal; texto ("B1") = fase especial */
