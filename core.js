@@ -18,7 +18,7 @@
   function makeGame(L, H, rng) {
     H = H || NOOP;
     rng = rng || Math.random;
-    const G = { L, moves: L.moves, movesUsed: 0, goals: [], cells: [], busy: false, state: 'play', troll: null, torres: [], fogos: [], aguaResta: 0, pontos: 0, pid: 1, combo: 0, ncol: L.cores, ROWS, COLS };
+    const G = { L, moves: L.moves, movesUsed: 0, goals: [], cells: [], busy: false, state: 'play', troll: null, torres: [], fogos: [], aguaResta: 0, pontos: 0, pid: 1, combo: 0, ncol: Math.max(L.cores, ...(L.goals || []).filter(g => g.t === 'cor').map(g => g.c + 1)), ROWS, COLS };
     const cells = G.cells;
     for (let r = 0; r < ROWS; r++) {
       const row = [];

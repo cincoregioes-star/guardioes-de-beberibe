@@ -31,12 +31,11 @@
   const C = (id, icone, nome, desc, meta, valor, premio) => ({ id, icone, nome, desc, meta, valor, premio: premio || { moedas: 100, cristais: 10 } });
   const CONQUISTAS = [
     C('primeiro', '🌱', 'Primeiro passo', 'Vença a primeira fase.', 1, () => Math.min(1, S.prog)),
-    C('troll_1', '👑', 'Coragem de verdade', 'Derrote o primeiro Troll das Sombras.', 1, () => S.prog > 5 ? 1 : 0),
+    C('troll_1', '👑', 'Coragem de verdade', 'Derrote o Troll do Esquecimento.', 1, () => S.prog > 5 ? 1 : 0),
     C('ilhas_3', '🏝️', 'Explorador', 'Conclua 3 ilhas.', 3, () => nIlhas()),
-    C('ilhas_8', '🧭', 'Navegador do Reino', 'Conclua 8 ilhas.', 8, () => nIlhas(), { moedas: 500, cristais: 50 }),
-    C('ilhas_23', '🌍', 'Explorador do Arquipélago', 'Conclua as 23 ilhas.', 23, () => nIlhas(), { moedas: 1500, cristais: 150 }),
-    C('guardiao', '🛡️', 'Guardião do Respeito', 'Vença o Grande Troll das Sombras (fase 50).', 1, () => S.prog >= 50 ? 1 : 0, { moedas: 600, cristais: 60 }),
-    C('mestre', '🏆', 'Mestre do Respeito', 'Vença o Troll Supremo e conclua as 200 fases.', 1, () => S.prog >= NF ? 1 : 0, { moedas: 2000, cristais: 200 }),
+    C('ilhas_8', '🧭', 'Navegador de Morro Branco', 'Conclua a ilha de Morro Branco.', 1, () => nIlhas(), { moedas: 500, cristais: 50 }),
+    C('guardiao', '🛡️', 'Guardião de Morro Branco', 'Vença o Troll do Esquecimento (fase 6).', 1, () => S.prog >= 6 ? 1 : 0, { moedas: 600, cristais: 60 }),
+    C('mestre', '🏆', 'Guardião de Beberibe', 'Conclua todas as fases.', 1, () => S.prog >= NF ? 1 : 0, { moedas: 2000, cristais: 200 }),
     C('estrelas_5', '⭐', 'Estrela em ascensão', 'Ganhe 3 estrelas em 5 fases. (Revela uma fase secreta!)', 5, () => nEst(3)),
     C('estrelas_20', '🌟', 'Constelação', 'Ganhe 3 estrelas em 20 fases.', 20, () => nEst(3), { moedas: 400, cristais: 40 }),
     C('combo_5', '💥', 'Mestre dos combos', 'Faça uma reação em cadeia de 5 combos. (Revela uma fase secreta!)', 1, () => S.cont.combo5 || 0),
@@ -105,7 +104,7 @@
   }
   function textoReq(F) {
     const r = F.req || {};
-    if (r.prog !== undefined) return r.prog >= NF ? 'Derrote o Grande Troll das Sombras' : `Conclua a fase ${r.prog}`;
+    if (r.prog !== undefined) return r.prog >= NF ? 'Derrote o Troll do Esquecimento' : `Conclua a fase ${r.prog}`;
     if (r.esp) return `Conclua "${FASE(r.esp).nome}"`;
     if (r.conq) { const c = CONQUISTAS.find(x => x.id === r.conq); return c ? `Conquista: ${c.nome}` : 'Conquista especial'; }
     return '';

@@ -101,5 +101,15 @@
   const bt = document.createElement('button'); bt.id = 'gbAlbum'; bt.innerHTML = '<span>📒</span>Álbum';
   bt.onclick = () => { som('click'); album(); };
   document.getElementById('sReino').appendChild(bt);
+  /* toque em qualquer lugar: encerra a leitura da fase e começa o jogo; na história, avança a cena */
+  $('modal').addEventListener('click', e => {
+    if (!$('mCard').classList.contains('preCard')) return;
+    if (e.target.closest('[data-a="pre"],[data-a="fechar"],[data-a="jogar"]')) return;
+    const j = $('mCard').querySelector('[data-a="jogar"]'); if (j) j.click();
+  });
+  $('historia').addEventListener('click', e => {
+    if (e.target.closest('#hBtn,#hPular')) return;
+    const b = $('hBtn'); if (b) b.click();
+  });
   window.GB = { album };
 })();

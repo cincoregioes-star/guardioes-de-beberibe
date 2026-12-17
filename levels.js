@@ -26,7 +26,7 @@
   const FASES = [
     { nome: 'As falésias', cores: 5, moves: 24, mask: CHEIO, obs: null, goals: [cor(2, 15), cor(0, 15)], txt: 'As falésias de Morro Branco levaram muito tempo para ganhar essas cores. Junte Natureza e Memória para acordar a primeira cor.' },
     { nome: 'Areia na garrafa', cores: 5, moves: 24, mask: CHEIO, obs: ob({ 3: '..cccc..', 4: '..cccc..' }), goals: [G.caixa], txt: 'Os artesãos desenham paisagens inteiras com areia colorida dentro de uma garrafa. Abra os caixotes e encontre as garrafinhas.' },
-    { nome: 'As jangadas', cores: 5, moves: 24, mask: CANTOS, obs: ob({ 3: '..gggg..' }), goals: [G.gelo, cor(5, 12)], txt: 'Ninguém empurra uma jangada sozinho até o mar. Junte União e quebre o gelo batendo ao lado dele.' },
+    { nome: 'As jangadas', cores: 6, moves: 24, mask: CANTOS, obs: ob({ 3: '..gggg..' }), goals: [G.gelo, cor(5, 12)], txt: 'Ninguém empurra uma jangada sozinho até o mar. Junte União e quebre o gelo batendo ao lado dele.' },
     { nome: 'As labirinteiras', cores: 5, moves: 24, mask: OVAL, obs: ob({ 3: '.kkkkkk.' }), goals: [G.corrente, cor(1, 12)], txt: 'O labirinto é um bordado que passa de mãe para filha. Solte os fios presos para esse saber não se perder.' },
     { nome: 'Praia limpa', cores: 5, moves: 24, mask: CHEIO, obs: ob({ 2: 'cc....cc', 5: '..cccc..' }), goals: [G.caixa, cor(4, 18)], txt: 'Depois do fim de semana, ficou lixo na areia. Junte Cuidado e limpe a praia antes que a maré leve tudo para o mar.' },
     { nome: 'O Troll do Esquecimento', cores: 5, moves: 26, mask: CHEIO, obs: ob({ 7: 'cc....cc' }), goals: [G.troll], troll: T(200, 3), txt: 'O Troll quer que ninguém pergunte mais nada aos mais velhos. O ponto fraco dele é a Escuta!' }
@@ -49,16 +49,7 @@
   const EST_ESP = {"B1": [2250, 2750], "B2": [2050, 2400], "B3": [2700, 3000], "S1": [2050, 2750], "S2": [2650, 3400], "S3": [1700, 2050], "D1": [1450, 1800], "V1": [2600, 3450], "C1": [3500, 3950], "C2": [4000, 4350]};
   ESPECIAIS.forEach(f => { f.especial = true; f.estrelas = EST_ESP[f.id]; });
 
-  /* Parte 2: 15 ilhas e 150 fases novas (levels_extra.js) */
-  const EX = (typeof module !== 'undefined' && module.exports) ? require('./levels_extra.js') : root.RR_EXTRA;
-  if (EX) {
-    ILHAS[7].cons.push(['Ponte para ' + EX.ILHAS[0].nome, 'ponte', 60, 'ponte']); // a Parte 1 passa a ter ponte para a Parte 2
-    EX.ILHAS.forEach(i => ILHAS.push(i)); EX.FASES.forEach(f => FASES.push(f));
-    EX.QTD.forEach(q => { INICIO.push(INICIO[INICIO.length - 1] + QTD[QTD.length - 1]); QTD.push(q); });
-  }
-  /* obstáculos do catálogo (colunas, muros, vasos, tartarugas...), distribuídos pelas fases: obst_dados.js */
-  const OBD = (typeof module !== 'undefined' && module.exports) ? require('./obst_dados.js') : root.RR_OBST;
-  if (OBD) FASES.forEach((f, i) => { const o = OBD[i]; if (o) { f.obs = o.obs; f.goals = o.goals; f.moves = o.moves; } });
+  const EX = null, OBD = null;
   /* Bombas com contagem regressiva: umas fases com 3 jogadas, outras com 5; algumas fases-prêmio têm uma fileira inteira de bombas.
      [índice da fase (0 = fase 1), jogadas até explodir, posições [linha, coluna] ou fila: linha inteira] */
   /* Desde a fase 7: uma fase com bomba a cada 3 fases (7, 10, 13...). A dificuldade sobe a cada uma: o pavio encurta (9 jogadas até 3) e aparecem mais bombas. As fases-prêmio (75, 125, 155, 195) têm uma fileira inteira. */

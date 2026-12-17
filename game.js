@@ -12,7 +12,7 @@ IC.aviao = s => `<img src="${IMG('ui/aviao')}" width="${s}" height="${s}" alt=""
 IC.aviaoSvg = s => `<svg viewBox="0 0 48 48" width="${s}" height="${s}"><path d="M3 22 L45 5 L33 42 L23 29 Z" fill="#ffffff" stroke="#1f5fbf" stroke-width="2.6" stroke-linejoin="round"/><path d="M45 5 L23 29 L21 41 L28 33" fill="#cfe6ff" stroke="#1f5fbf" stroke-width="2.6" stroke-linejoin="round"/><path d="M3 22 L23 29" stroke="#1f5fbf" stroke-width="2"/><circle cx="10" cy="38" r="6" fill="#2b2b38" stroke="#000" stroke-width="1.5"/><path d="M13 33 L16 29" stroke="#ff9a2f" stroke-width="2.4" stroke-linecap="round"/><circle cx="17" cy="28" r="2" fill="#ffd23f"/></svg>`;
 const $ = id => document.getElementById(id);
 const VIDA_MS = 30 * 60 * 1000;
-const ELOGIOS = ['Boa!', 'Muito bem!', 'Incrível!', 'Que equipe!', 'Respeito total!', 'Empatia em ação!', 'Excelente!'];
+const ELOGIOS = ['Boa!', 'Muito bem!', 'Incrível!', 'Que equipe!', 'Arretado!', 'Guardião em ação!', 'Excelente!'];
 const LOJA = [
   { k: 'foguete', nome: 'Foguete', d: 'Começa a fase com um foguete no tabuleiro.', preco: 150, sp: 'rh' },
   { k: 'dinamite', nome: 'Dinamite', d: 'Começa a fase com uma dinamite no tabuleiro.', preco: 200, sp: 'din' },
@@ -84,7 +84,7 @@ function iconeMeta(g) {
   if (g.t === 'viral') return `<img src="${URL_IC.celular1}" alt="Celulares que se multiplicam" style="filter:drop-shadow(0 0 4px #ff3b5c)">`;
   if (window.RR_OB_INFO && RR_OB_INFO[g.t]) return `<img src="${URL_IC[RR_OB_INFO[g.t].k]}" alt="${RR_OB_INFO[g.t].nome}" style="object-fit:contain">`;
   if (g.t === 'torre') return `<img src="${IMG('predios/troll-torre')}" alt="Torres da Fofoca" style="object-fit:contain">`;
-  return `<img src="${urlTroll}" alt="Troll das Sombras" style="border-radius:50%">`;
+  return `<img src="${urlTroll}" alt="Troll do Esquecimento" style="border-radius:50%">`;
 }
 const NOME_META = { gigante: 'Troll Gigante e seus filhotes', carta: 'Cartas de amizade', gelo: 'Blocos de gelo', fogo: 'Fogos da raiva', viral: 'Celulares que se multiplicam', torre: 'Torres da Fofoca (amigos presos)', caixa: 'Caixas de fofoca', celular: 'Celulares tóxicos', corrente: 'Correntes do silêncio', troll: 'Troll das Sombras' };
 if (window.RR_OB_INFO) for (const k in RR_OB_INFO) NOME_META[k] = RR_OB_INFO[k].nome;
@@ -610,7 +610,7 @@ function textoRelatorio() {
   const c = S.cont || {}, ilhas = ILHAS.filter((_, i) => S.prog >= INICIO[i] + QTD[i]).length;
   const min = Math.round((c.tempo || 0) / 60);
   const nome = (S.certNome || S.cert || '').trim();
-  return [`RELATÓRIO · REINO DO RESPEITO · EDIÇÃO AVENTURA`, nome ? `Jogador(a): ${nome}` : 'Jogador(a): (nome não informado)', `Data: ${new Date().toLocaleDateString('pt-BR')}`, '',
+  return [`RELATÓRIO · GUARDIÕES DE BEBERIBE · MISSÃO MORRO BRANCO`, nome ? `Jogador(a): ${nome}` : 'Jogador(a): (nome não informado)', `Data: ${new Date().toLocaleDateString('pt-BR')}`, '',
     `Fases vencidas: ${Math.min(S.prog, NF)} de ${NF}`, `Ilhas concluídas: ${ilhas} de ${NI}`, `Estrelas: ${est} (${tres} fases com 3 estrelas)`,
     `Vitórias registradas: ${c.vitorias || 0} · Derrotas: ${c.derrotas || 0}`, `Maior pontuação em uma fase: ${RRMeta.fmtN(c.maxPts || 0)}`,
     `Tempo de jogo nas vitórias: ${min} min`, `Conquistas: ${Object.keys(S.conq || {}).length} de ${RRMeta.CONQUISTAS.length}`, `Personagens desbloqueados: ${Object.keys(S.herois || {}).length}`].join('\n');
@@ -658,7 +658,7 @@ function iconePremio(p, s) {
   return IC.bau(s);
 }
 function textoPremio(p) {
-  return p.t === 'moedas' ? `${p.n} moedas` : p.t === 'cristais' ? `${p.n} joias` : p.t === 'vidas' ? 'Vidas cheias' : p.t === 'ref' ? `+${p.n} ${NOMES_REF[p.k]}` : p.t === 'bau' ? 'Baú do Passe' : 'Baú Real do Reino';
+  return p.t === 'moedas' ? `${p.n} moedas` : p.t === 'cristais' ? `${p.n} joias` : p.t === 'vidas' ? 'Vidas cheias' : p.t === 'ref' ? `+${p.n} ${NOMES_REF[p.k]}` : p.t === 'bau' ? 'Baú do Passe' : 'Baú do Guardião';
 }
 function darPremio(p) {
   if (p.t === 'moedas') S.moedas += p.n; else if (p.t === 'cristais') S.cristais += p.n; else if (p.t === 'vidas') S.vidas = Math.max(S.vidas, 5);
@@ -1155,7 +1155,7 @@ $('btPausa').onclick = () => {
   janela(`${htmlVolume()}
     <div class="botoes menuPausa"><button class="btn" data-a="fechar">Continuar</button>
     <button class="btn laranja peq" data-a="reiniciar">Jogar de novo</button>
-    <button class="btn azul peq" data-a="reino">Voltar ao reino</button>
+    <button class="btn azul peq" data-a="reino">Voltar ao mapa</button>
     <button class="btn azul peq" data-a="cheia">${document.fullscreenElement ? 'Sair da tela cheia' : 'Tela cheia'}</button>
     <p class="peqAviso">Jogar de novo ou sair da fase custa 1 vida.</p></div>`,
     { rib: 'Configurações', aoFechar: volta, acao: a => {
@@ -1168,8 +1168,8 @@ $('btPausa').onclick = () => {
 function sairDaFase() { RREfx.cobrir('fade', () => { G = null; mostrar(typeof faseL === 'string' ? 'sMapa' : 'sReino'); }).then(() => anunciarLiberacoes()); }
 $('btSair').onclick = () => {
   som('click');
-  janela(`<p style="font-weight:900;margin-top:0">Quer sair desta fase?</p><p style="font-size:14px">Se sair agora, você perde 1 vida. Seu progresso no reino continua salvo.</p>
-    <div class="botoes"><button class="btn" data-a="fechar">Continuar jogando</button><button class="btn azul peq" data-a="reino">Voltar ao reino</button></div>`,
+  janela(`<p style="font-weight:900;margin-top:0">Quer sair desta fase?</p><p style="font-size:14px">Se sair agora, você perde 1 vida. Seu progresso continua salvo.</p>
+    <div class="botoes"><button class="btn" data-a="fechar">Continuar jogando</button><button class="btn azul peq" data-a="reino">Voltar ao mapa</button></div>`,
     { rib: 'Sair', acao: a => { if (a === 'reino') { perderVida(); fecharJanela(); sairDaFase(); } } });
 };
 
@@ -1574,7 +1574,7 @@ function derrota() {
   const L = faseL, esp = typeof L === 'string'; G = null; RRMeta.derrota();
   const novas = RRMeta.conquistas(); if (novas.length) setTimeout(() => toast('Conquista: ' + novas[0].nome), 1500);
   const janelaFim = () => janela(`<div style="display:flex;justify-content:center">${IC.coracao(64)}</div><p>Você perdeu uma vida. Restam <b>${S.vidas}</b>.</p><p>Toda pessoa merece uma nova chance. Tente de novo!</p>
-    <div class="botoes"><button class="btn" data-a="de-novo" ${S.vidas > 0 ? '' : 'disabled'}>Tentar de novo</button>${S.vidas <= 0 ? `<button class="btn laranja peq" data-a="rec" ${S.moedas < 500 ? 'disabled' : ''}>Recarregar vidas · ${IC.moeda(18)} 500</button>` : ''}<button class="btn azul peq" data-a="voltar">${esp ? 'Voltar às fases' : 'Voltar ao reino'}</button></div>`,
+    <div class="botoes"><button class="btn" data-a="de-novo" ${S.vidas > 0 ? '' : 'disabled'}>Tentar de novo</button>${S.vidas <= 0 ? `<button class="btn laranja peq" data-a="rec" ${S.moedas < 500 ? 'disabled' : ''}>Recarregar vidas · ${IC.moeda(18)} 500</button>` : ''}<button class="btn azul peq" data-a="voltar">${esp ? 'Voltar às fases' : 'Voltar ao mapa'}</button></div>`,
     { rib: S.vidas > 0 ? 'Fim da fase' : 'Game over', ribCor: 'roxo', fechar: false, acao: a => {
       if (a === 'rec') { if (S.moedas >= 500) { S.moedas -= 500; S.vidas = 5; guardar(); renderTopo(); fecharJanela(); preFase(L); } return; }
       fecharJanela();
@@ -1583,7 +1583,7 @@ function derrota() {
   RREfx.derrota().then(() => { if (S.vidas <= 0) RREfx.gameOver(janelaFim, 'Você ficou sem vidas. Uma nova vida chega em 30 minutos, ou use 500 moedas.'); else janelaFim(); });
 }
 function certificado() {
-  janela(`<div class="cert"><p style="margin:0;font-weight:900;color:#8a5a00">Certificado</p><h3 class="t" style="font-size:28px">${S.prog >= NF ? 'Mestre(a) do Respeito' : 'Guardião(ã) do Respeito'}</h3>
+  janela(`<div class="cert"><p style="margin:0;font-weight:900;color:#8a5a00">Certificado</p><h3 class="t" style="font-size:28px">${S.prog >= NF ? 'Guardião(ã) de Beberibe' : 'Guardião(ã) de Beberibe'}</h3>
     <input id="certNome" value="${(S.cert || '').replace(/[&<>"']/g, '')}" placeholder="Digite seu nome" aria-label="Seu nome" maxlength="40">
     ${S.prog >= NF ? '<p>concluiu as 23 ilhas e as 200 fases do <b>Reino do Respeito</b>, derrotou o Troll Supremo e mostrou que o respeito, a escuta e a coragem constroem a paz.</p>' : '<p>concluiu a <b>Parte 1</b> do <b>Reino do Respeito</b> (8 ilhas e 50 fases), derrotou o Grande Troll das Sombras e mostrou que, na escola e na internet, o respeito vence. A aventura continua no arquipélago vizinho!</p>'}
     <p style="font-size:13px;color:#24365f">Reino do Respeito · Edição Aventura · Prof. Carlos André Tavares de Lima</p></div>

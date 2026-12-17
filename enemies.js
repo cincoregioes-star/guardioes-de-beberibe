@@ -6,7 +6,7 @@
 (function (root) {
   /* catálogo: aparece na aba "Inimigos" da tela de Prêmios (cada um é revelado na primeira vez que aparece) */
   const CATALOGO = [
-    { id: 'troll', nome: 'Troll das Sombras', img: 'personagens/troll-corpo', comp: ['Ataque: a cada poucas jogadas, lança caixas sobre o tabuleiro.', 'Defesa: peças da cor do ponto fraco causam dano em dobro.', 'Reação: quando perde energia, muda de comportamento (3 fases de combate).'], dica: 'Concentre as combinações na cor do ponto fraco e use reforços no começo da luta.' },
+    { id: 'troll', nome: 'Troll do Esquecimento', img: 'personagens/troll-corpo', comp: ['Ataque: a cada poucas jogadas, lança caixas sobre o tabuleiro.', 'Defesa: peças da cor do ponto fraco causam dano em dobro.', 'Reação: quando perde energia, muda de comportamento (3 fases de combate).'], dica: 'Concentre as combinações na cor do ponto fraco e use reforços no começo da luta.' },
     { id: 'trolinho', nome: 'Trolinhos', img: 'personagens/trolinho', comp: ['Fuga: tentam escapar com a última fofoca.', 'Reação a obstáculos: se dividem quando o Troll Gigante é atingido.'], dica: 'Quebre os filhotes antes que se espalhem.' },
     { id: 'gigante', nome: 'Troll Gigante', img: 'ui/troll-gigante', comp: ['Defesa: aguenta vários golpes.', 'Reação: a cada golpe se divide em trolls menores.'], dica: 'Ataque pelas bordas e use foguetes e dinamites.' },
     { id: 'celular', nome: 'Celulares da Fofoca', img: 'obstaculos/celular1', comp: ['Perseguição: se espalham pelas colunas.', 'Se passarem 3 jogadas sem quebrar nenhum, se multiplicam.'], dica: 'Quebre os celulares combinando peças ao lado deles.' },
