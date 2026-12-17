@@ -24,12 +24,12 @@
 
   const T = (hp, fraco, qtd, cada) => ({ hp, fraco, qtd: qtd || 2, cada: cada || 4 });
   const FASES = [
-    { nome: 'As falésias', cores: 5, moves: 24, mask: CHEIO, obs: null, goals: [cor(2, 15), cor(0, 15)], txt: 'As falésias de Morro Branco levaram muito tempo para ganhar essas cores. Junte Natureza e Memória para acordar a primeira cor.' },
+    { nome: 'As falésias', cores: 5, moves: 24, mask: CHEIO, obs: null, goals: [cor(2, 15), cor(0, 15)], txt: 'As falésias de Morro Branco levaram muito tempo para ganhar essas cores. Junte Areia e Estrela-do-mar para acordar a primeira cor.' },
     { nome: 'Areia na garrafa', cores: 5, moves: 24, mask: CHEIO, obs: ob({ 3: '..cccc..', 4: '..cccc..' }), goals: [G.caixa], txt: 'Os artesãos desenham paisagens inteiras com areia colorida dentro de uma garrafa. Abra os caixotes e encontre as garrafinhas.' },
-    { nome: 'As jangadas', cores: 6, moves: 24, mask: CANTOS, obs: ob({ 3: '..gggg..' }), goals: [G.gelo, cor(5, 12)], txt: 'Ninguém empurra uma jangada sozinho até o mar. Junte União e quebre o gelo batendo ao lado dele.' },
-    { nome: 'As labirinteiras', cores: 5, moves: 24, mask: OVAL, obs: ob({ 3: '.kkkkkk.' }), goals: [G.corrente, cor(1, 12)], txt: 'O labirinto é um bordado que passa de mãe para filha. Solte os fios presos para esse saber não se perder.' },
-    { nome: 'Praia limpa', cores: 5, moves: 24, mask: CHEIO, obs: ob({ 2: 'cc....cc', 5: '..cccc..' }), goals: [G.caixa, cor(4, 18)], txt: 'Depois do fim de semana, ficou lixo na areia. Junte Cuidado e limpe a praia antes que a maré leve tudo para o mar.' },
-    { nome: 'O Troll do Esquecimento', cores: 5, moves: 26, mask: CHEIO, obs: ob({ 7: 'cc....cc' }), goals: [G.troll], troll: T(200, 3), txt: 'O Troll quer que ninguém pergunte mais nada aos mais velhos. O ponto fraco dele é a Escuta!' }
+    { nome: 'As jangadas', cores: 6, moves: 29, mask: CANTOS, obs: ob({ 3: '..gggg..' }), goals: [G.gelo, cor(5, 12)], txt: 'Ninguém empurra uma jangada sozinho até o mar. Junte Jangadas e quebre o gelo batendo ao lado dele.' },
+    { nome: 'As labirinteiras', cores: 5, moves: 29, mask: OVAL, obs: ob({ 3: '.kkkkkk.' }), goals: [G.corrente, cor(1, 12)], txt: 'O labirinto é um bordado que passa de mãe para filha. Solte os fios presos para esse saber não se perder.' },
+    { nome: 'Praia limpa', cores: 5, moves: 28, mask: CHEIO, obs: ob({ 2: 'cc....cc', 5: '..cccc..' }), goals: [G.caixa, cor(4, 18)], txt: 'Depois do fim de semana, ficou lixo na areia. Junte Cocos e limpe a praia antes que a maré leve tudo para o mar.' },
+    { nome: 'O Troll do Esquecimento', cores: 5, moves: 32, mask: CHEIO, obs: ob({ 7: 'cc....cc' }), goals: [G.troll], troll: T(200, 3), txt: 'O Troll quer que ninguém pergunte mais nada aos mais velhos. O ponto fraco dele é o Búzio: quem escuta o búzio escuta o mar!' }
   ];
   const DICAS = ['Não suba nas falésias nem raspe a areia delas: elas são protegidas e se desgastam.', 'Comprar do artesão da cidade faz o dinheiro ficar na comunidade.', 'Pergunte a um pescador como ele sabe que o tempo vai mudar. Isso também é Geografia.', 'Na sua família alguém borda, pesca, planta ou cozinha algo especial? Peça para aprender.', 'Leve uma sacola quando for à praia e volte com o seu lixo e mais três.', 'Sente com uma pessoa idosa e pergunte: como era aqui quando você era criança?'];
   FASES.forEach((f, i) => { f.dica = DICAS[i] || ''; f.id = i; });

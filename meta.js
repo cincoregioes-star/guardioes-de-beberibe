@@ -28,7 +28,9 @@
   const nIlhas = () => ILHAS.filter((_, i) => S.prog >= INICIO[i] + QTD[i]).length;
   const nEst = k => Object.values(S.est || {}).filter(v => v === k).length + Object.values(S.esp || {}).filter(v => v.est === k).length;
   const nEsp = () => Object.values(S.esp || {}).filter(v => v.est > 0).length;
-  const C = (id, icone, nome, desc, meta, valor, premio) => ({ id, icone, nome, desc, meta, valor, premio: premio || { moedas: 100, cristais: 10 } });
+  const MED_SVG = '<svg viewBox="0 0 48 48" width="30" height="30" style="vertical-align:middle"><circle cx="24" cy="24" r="19" fill="#ffd23f" stroke="#8a5a00" stroke-width="3.5"/><path d="M24 11l4 9 10 1-7.500 6.500 2.500 10L24 32l-9 5.500 2.500-10L10 21l10-1z" fill="#fff6c9" stroke="#8a5a00" stroke-width="2.200" stroke-linejoin="round"/></svg>';
+  const LOCK_SVG = '<svg viewBox="0 0 48 48" width="28" height="28" style="vertical-align:middle"><rect x="9" y="21" width="30" height="22" rx="6" fill="#ffd34d" stroke="#8a5a00" stroke-width="3.500"/><path d="M15 21v-6a9 9 0 0 1 18 0v6" fill="none" stroke="#8a5a00" stroke-width="4"/></svg>';
+  const C = (id, icone, nome, desc, meta, valor, premio) => ({ id, icone: MED_SVG, nome, desc, meta, valor, premio: premio || { moedas: 100, cristais: 10 } });
   const CONQUISTAS = [
     C('primeiro', '🌱', 'Primeiro passo', 'Vença a primeira fase.', 1, () => Math.min(1, S.prog)),
     C('troll_1', '👑', 'Coragem de verdade', 'Derrote o Troll do Esquecimento.', 1, () => S.prog > 5 ? 1 : 0),
@@ -143,7 +145,7 @@
   }
 
   /* ---------- TELAS ---------- */
-  const ABAS = [['missoes', '📅 Missões'], ['conquistas', '🏅 Conquistas'], ['medalhas', '🥇 Medalhas'], ['recordes', '📈 Recordes'], ['inventario', '🎒 Inventário'], ['herois', '🎭 Personagens'], ['inimigos', '👹 Inimigos']];
+  const ABAS = [['missoes', 'Missões'], ['conquistas', 'Conquistas'], ['medalhas', 'Medalhas'], ['recordes', 'Recordes'], ['inventario', 'Inventário']];
   let aba = 'missoes';
   const fmtT = s => { s = Math.round(s); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
   const barra = (v, m) => `<i class="barraP"><u style="width:${Math.min(100, Math.round(100 * v / m))}%"></u></i>`;
@@ -159,7 +161,7 @@
   function abaConquistas() {
     const n = Object.keys(S.conq).length;
     return `<p class="info"><b>${n}</b> de ${CONQUISTAS.length} conquistas.</p>` + CONQUISTAS.map(c => { const ok = !!S.conq[c.id], v = Math.min(c.meta, c.valor());
-      return `<div class="linhaP ${ok ? 'ok' : 'trav'}"><span class="ico">${ok ? c.icone : '🔒'}</span><div class="tx"><b>${c.nome}</b><span>${c.desc}</span>${ok ? `<small>Conquistada em ${c.data || S.conq[c.id]}</small>` : barra(v, c.meta) + `<small>${fmtN(v)} / ${fmtN(c.meta)}</small>`}</div></div>`; }).join('');
+      return `<div class="linhaP ${ok ? 'ok' : 'trav'}"><span class="ico">${ok ? c.icone : LOCK_SVG}</span><div class="tx"><b>${c.nome}</b><span>${c.desc}</span>${ok ? `<small>Conquistada em ${c.data || S.conq[c.id]}</small>` : barra(v, c.meta) + `<small>${fmtN(v)} / ${fmtN(c.meta)}</small>`}</div></div>`; }).join('');
   }
   function abaMedalhas() {
     const cel = (L, nome) => { const e = typeof L === 'string' ? (S.esp[L] || {}).est || 0 : (S.est || {})[L] || 0; return `<div class="cm ${e ? '' : 'vz'}" title="${nome}">${medalhaHtml(e, 38)}<small>${typeof L === 'string' ? L : L + 1}</small></div>`; };
@@ -180,7 +182,7 @@
     const total = [['Moedas', IC.moeda(28), S.moedas], ['Joias', IC.cristal(28), S.cristais], ['Chaves do Passe', CHAVE(28), S.chaves || 0], ['Vidas', IC.coracao(28), S.vidas]].map(([n, ic, v]) => `<div class="itemInv"><span class="ic">${ic}</span><b>${n}</b><em>${fmtN(v)}</em></div>`).join('');
     const baus = S.bau.filter(Boolean).length, pers = Object.keys(S.herois).length, med = nEst(1) + nEst(2) + nEst(3);
     return `<h4 class="sub">Tesouros</h4><div class="gradeInv">${total}</div><h4 class="sub">Reforços</h4><div class="gradeInv">${itens}</div>
-      <h4 class="sub">Coleção</h4><p class="info">🧰 Baús abertos: <b>${baus}/${NI}</b> · 🎭 Personagens: <b>${pers}/6</b> · 🏅 Medalhas: <b>${med}</b> · 🏆 Conquistas: <b>${Object.keys(S.conq).length}/${CONQUISTAS.length}</b><br>⏱️ Tempo de jogo: <b>${fmtT(S.cont.tempo || 0)}</b> · ✅ Fases vencidas: <b>${S.cont.vitorias || 0}</b></p>`;
+      <h4 class="sub">Coleção</h4><p class="info">Medalhas: <b>${med}</b> · Conquistas: <b>${Object.keys(S.conq).length}/${CONQUISTAS.length}</b><br>Tempo de jogo: <b>${fmtT(S.cont.tempo || 0)}</b> · Fases vencidas: <b>${S.cont.vitorias || 0}</b></p>`;
   }
   function abaHerois() {
     return `<p class="info">Escolha quem aparece no seu retrato durante as fases. Outros personagens são liberados nas fases especiais.</p><div class="gradeH">` + Object.keys(HEROIS).map(id => { const h = HEROIS[id], tem = !!S.herois[id], sel = S.heroi === id;
@@ -209,5 +211,5 @@
   }
   const dicaSecreta = id => { const F = FASE(id), r = F.req || {}; const c = r.conq && CONQUISTAS.find(x => x.id === r.conq); return c ? `Pista: ${c.desc.replace(' (Revela uma fase secreta!)', '')}` : textoReq(F); };
 
-  root.RRMeta = { iniciar, evento, conquistas, registrarFase, derrota, liberada, novasLiberacoes, textoReq, dicaSecreta, medalhaHtml, nomeMedalha, renderPremios, abrirAba, htmlEspeciais, missoes, HEROIS, retratoUrl, CONQUISTAS, fmtT, fmtN };
+  root.RRMeta = { MED_SVG, iniciar, evento, conquistas, registrarFase, derrota, liberada, novasLiberacoes, textoReq, dicaSecreta, medalhaHtml, nomeMedalha, renderPremios, abrirAba, htmlEspeciais, missoes, HEROIS, retratoUrl, CONQUISTAS, fmtT, fmtN };
 })(window);

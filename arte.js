@@ -2,9 +2,9 @@
    Tudo desenhado aqui, sem imagens externas. */
 (function (root) {
   const PECAS = [
-    { nome: 'Natureza' }, { nome: 'Arte' }, { nome: 'Memória' }, { nome: 'Escuta' }, { nome: 'Cuidado' }, { nome: 'União' }
+    { nome: 'Estrela-do-mar' }, { nome: 'Renda' }, { nome: 'Areia' }, { nome: 'Búzio' }, { nome: 'Coco' }, { nome: 'Jangada' }
   ];
-  const COR_PARTICULA = ['#ffd23f', '#ff3d6a', '#ff9a2f', '#3fa4ff', '#3fd05a', '#b06bff'];
+  const COR_PARTICULA = ['#ff7a3d', '#ffd23f', '#3fa4ff', '#ff8fb0', '#5ccc3a', '#c98a4a'];
 
   /* ---------- utilidades ---------- */
   const hx = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));

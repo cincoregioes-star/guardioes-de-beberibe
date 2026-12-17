@@ -1530,7 +1530,7 @@ async function vitoria() {
     ${primeiraEsp && F.premio.inv ? `<p class="itensGanhos">Itens: ${Object.keys(F.premio.inv).map(k => `+${F.premio.inv[k]} ${NOMES_REF[k]}`).join(' · ')}</p>` : ''}
     ${novosHerois.map(h => `<div class="novoHeroi"><img src="${RRMeta.retratoUrl(h)}" alt=""><div><b>Personagem desbloqueado!</b><span>${RRMeta.HEROIS[h].nome}: ${RRMeta.HEROIS[h].desc}</span></div></div>`).join('')}
     ${meta.novas.length ? htmlNovasConquistas(meta.novas) : ''}
-    ${meta.feitas.length ? `<div class="novasConq">${meta.feitas.map(m => `<div class="nc"><span>🎯</span><div><b>Missão do dia cumprida</b><small>${m.txt} · +100 moedas, +10 joias</small></div></div>`).join('')}</div>` : ''}
+    ${meta.feitas.length ? `<div class="novasConq">${meta.feitas.map(m => `<div class="nc"><span>${typeof RRMeta.MED_SVG}</span><div><b>Missão do dia cumprida</b><small>${m.txt} · +100 moedas, +10 joias</small></div></div>`).join('')}</div>` : ''}
     ${ilhaFim ? `<div class="capFim"><b>Capítulo concluído: ${cap.titulo}</b><p>${cap.encerramento}</p><p class="gancho">${cap.gancho}</p></div>` : ''}
     ${primeira && !esp ? (() => { const iL = ilhaDe(L), cc = ILHAS[iL].cons[L - INICIO[iL]]; return cc ? `<div class="novaCons"><img src="${RRConst.url(cc, IMG)}" alt=""><div><small>${cc[3] === 'ponte' ? 'A ponte será erguida agora' : 'Conquista: construção erguida'}</small><b>${cc[0]}</b></div></div>` : ''; })() : ''}
     ${ilhaNova ? `<p style="font-weight:900;color:#1d6b12">Nova ilha liberada: ${ILHAS[ilhaDe(L + 1)].nome}!</p>` : ''}
