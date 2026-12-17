@@ -3,7 +3,7 @@ const SAVE_KEY = 'guardioes_beberibe_v1';
 const { ILHAS, FASES, ESPECIAIS, TIPOS, INICIO, QTD, ilhaDe, ilhaDeFase, FASE } = RRFases;
 RRConst.aplicar(ILHAS, QTD, INICIO);            // uma construção dourada por fase; a última de cada distrito é a ponte
 const NI = ILHAS.length, NF = FASES.length;
-const FINAL1 = NF - 1, FINAL2 = NF - 1;                 // fim da Parte 1 (Grande Troll) e fim do jogo (Troll Supremo)
+const FINAL1 = NF - 1, FINAL2 = -1;                 // fim da Parte 1 (Grande Troll) e fim do jogo (Troll Supremo)
 const ARTE_IMG = i => (window.RR_ILHAS_PROPRIAS || []).includes(i + 1) ? i : ARTE(i);
 const CENARIO_IMG = i => (window.RR_CENARIOS || []).includes(i + 1) ? i : ARTE(i);
 const ARTE = i => ILHAS[i].art !== undefined ? ILHAS[i].art : i; // ilhas novas reutilizam a arte de uma ilha original

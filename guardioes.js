@@ -107,6 +107,10 @@
     if (e.target.closest('[data-a="pre"],[data-a="fechar"],[data-a="jogar"]')) return;
     const j = $('mCard').querySelector('[data-a="jogar"]'); if (j) j.click();
   });
+  $('modal').addEventListener('click', e => {
+    const c = $('mCard').querySelector('[data-a="cont"]'); if (!c || e.target.closest('[data-a]')) return;
+    c.click();
+  });
   $('historia').addEventListener('click', e => {
     if (e.target.closest('#hBtn,#hPular')) return;
     const b = $('hBtn'); if (b) b.click();
