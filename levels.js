@@ -109,30 +109,30 @@
   /* Bombas com contagem regressiva: umas fases com 3 jogadas, outras com 5; algumas fases-prêmio têm uma fileira inteira de bombas.
      [índice da fase (0 = fase 1), jogadas até explodir, posições [linha, coluna] ou fila: linha inteira] */
   /* Desde a fase 7: uma fase com bomba a cada 3 fases (7, 10, 13...). A dificuldade sobe a cada uma: o pavio encurta (9 jogadas até 3) e aparecem mais bombas. As fases-prêmio (75, 125, 155, 195) têm uma fileira inteira. */
-  const BOMBAS = [];
-  for (const [n, i] of [[0, 9], [4, 21], [8, 33]]) {
-    const cd = Math.max(3, 9 - Math.floor(n / 7)), qtd = Math.min(5, 1 + Math.floor(n / 4)), pos = [];
-    for (let k = 0; k < qtd; k++) pos.push([[5, 4, 6, 3][(n + k) % 4], [3, 4, 2, 5, 1, 6][(n * 2 + k * 3) % 6]]);
-    if (FASES[i] && !FASES[i].obs) FASES[i].obs = Array(8).fill('........');
-    BOMBAS.push([i, cd, pos]);
-  }
-  BOMBAS.push([74, 10, 'fila:5', 150], [124, 10, 'fila:5', 200], [154, 10, 'fila:5', 250], [194, 10, 'fila:5', 300]);
-  BOMBAS.forEach(([i, cd, pos, premio]) => {
-    const f = FASES[i]; if (!f || !f.obs) return; f.bcd = cd;
-    const lista = typeof pos === 'string' ? Array.from({ length: 8 }, (_, c) => [+pos.split(':')[1], c]) : (pos || []);
-    f.obs = f.obs.slice();
-    let colocadas = 0;
-    const poe = (r, c) => { const row = f.obs[r], on = !f.mask || f.mask[r][c] !== '0'; if (on && row[c] === '.') { f.obs[r] = row.slice(0, c) + 'z' + row.slice(c + 1); colocadas++; return true; } return false; };
-    lista.forEach(([r, c]) => poe(r, c));
-    if (!colocadas && pos) for (const r of [5, 4, 6, 3, 2]) { if ([3, 4, 2, 5, 1, 6].some(c => poe(r, c))) break; }
-    if (!f.goals.some(g => g.t === 'bomba')) f.goals = f.goals.concat([{ t: 'bomba' }]);
-    if (premio) f.premioBomba = premio;
-  });
   /* fases com jogadas demais: reduz o excesso (acima de 40), sem mexer nas fases de Troll */
   FASES.forEach(f => { if (!f.troll && f.moves > 40) f.moves = 40 + Math.round((f.moves - 40) * .45); });
   /* Mais desafio: menos jogadas. O fator cai de 0,88 (fase 1) até 0,64 (fase 200); as 3 primeiras fases ficam suaves. */
   FASES.forEach((f, i) => { const k = i < 3 ? .95 : .88 - .24 * (i / Math.max(1, FASES.length - 1)); f.moves = Math.max(i < 3 ? 15 : 11, Math.round(f.moves * k)); });
   [10, 16, 17, 18, 25, 26, 27, 33].forEach(i => { FASES[i].moves += 3; });
+  /* ainda menos jogadas (pedido: tinha jogadas demais) */
+  FASES.forEach((f, i) => { if (!f.troll) f.moves = Math.max(i < 3 ? 14 : 11, Math.round(f.moves * .88)); });
+  /* BOMBAS DE CONTAGEM REGRESSIVA EM TODAS AS FASES: o último algarismo do número da fase diz quantas (fase 1 = 1 bomba, fase 5 = 5, fase 10 = 10, fase 21 = 1...). */
+  FASES.forEach((f, i) => {
+    if (f.especial) return;
+    const qtd = (i + 1) % 10 || 10, cd = Math.max(9, Math.min(20, Math.round(f.moves * .55)));
+    if (!f.obs) f.obs = Array(8).fill('........');
+    f.obs = f.obs.slice(); f.bcd = cd;
+    const cand = []; for (let r = 1; r <= 6; r++) for (let c = 0; c < 8; c++) cand.push([r, c, (r * 7 + c * 13 + i * 5) % 17]);
+    cand.sort((p, q) => p[2] - q[2] || p[0] - q[0] || p[1] - q[1]);
+    let colocadas = 0;
+    for (const [r, c] of cand) {
+      if (colocadas >= qtd) break;
+      const row = f.obs[r], on = !f.mask || f.mask[r][c] !== '0';
+      if (on && row[c] === '.') { f.obs[r] = row.slice(0, c) + 'z' + row.slice(c + 1); colocadas++; }
+    }
+    if (!f.goals.some(g => g.t === 'bomba')) f.goals = f.goals.concat([{ t: 'bomba' }]);
+    if (i === 74) f.premioBomba = 150;
+  });
   const CAP_EXTRA = EX ? EX.CAP : [];
   const ilhaDe = L => { let i = 0; while (i < INICIO.length - 1 && L >= INICIO[i + 1]) i++; return i; };
   /* acesso unificado: número = fase principal; texto ("B1") = fase especial */

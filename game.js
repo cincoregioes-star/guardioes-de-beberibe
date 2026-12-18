@@ -1053,6 +1053,14 @@ const Hk = {
 let avisoT;
 
 /* bomba de contagem regressiva: número no centro do círculo branco e pavio que encurta a cada jogada */
+let bombaVista = 0;
+const pavioAudio = new Audio('assets/audio/effects/pavio.mp3'); pavioAudio.loop = true; pavioAudio.preload = 'auto';
+/* barulho de pavio aceso enquanto houver bomba na tela */
+function pavioSom() {
+  const quer = telaAtual === 'sJogo' && G && agora() - bombaVista < 300 && S.som && !S.mudo;
+  if (quer) { pavioAudio.volume = Math.min(1, .4 * (S.volSom == null ? 70 : S.volSom) / 70); if (pavioAudio.paused) pavioAudio.play().catch(() => { }); }
+  else if (!pavioAudio.paused) pavioAudio.pause();
+}
 function desenharBomba(x, b, cx0, cy0, cel) {
   const k = cel * 1.12 / 512, ox = cx0 - cel * .06, oy = cy0 - cel * .06, t0 = agora();
   const cd0 = b.cd0 || Math.max(b.cd, 1), f = Math.max(.05, Math.min(1, b.cd / cd0)), perigo = b.cd <= 2;
@@ -1060,6 +1068,8 @@ function desenharBomba(x, b, cx0, cy0, cel) {
   const bez = t => { const u = 1 - t; return [0, 1].map(i => u * u * u * P[0][i] + 3 * u * u * t * P[1][i] + 3 * u * t * t * P[2][i] + t * t * t * P[3][i]); };
   const tr = perigo ? Math.sin(t0 / 40) * cel * .012 : 0;
   x.save(); x.translate(tr, 0); x.lineCap = 'round'; x.lineJoin = 'round';
+  bombaVista = t0;   // pisca o tempo todo
+  { const pis = (Math.sin(t0 / 140) + 1) / 2; x.save(); x.globalCompositeOperation = 'lighter'; x.globalAlpha = .08 + .38 * pis; x.fillStyle = '#ff4a2e'; x.beginPath(); x.arc(ox + 232 * k, oy + 322 * k, cel * .5, 0, 6.29); x.fill(); x.restore(); }
   const N = 20, pts = []; for (let i = 0; i <= N; i++) { const [px, py] = bez(f * i / N); pts.push([ox + px * k, oy + py * k]); }
   const traco = (larg, cor) => { x.beginPath(); pts.forEach(([a, c], i) => i ? x.lineTo(a, c) : x.moveTo(a, c)); x.lineWidth = larg; x.strokeStyle = cor; x.stroke(); };
   traco(34 * k, '#5a2e0e'); traco(26 * k, '#d9a766'); traco(8 * k, '#f1cf9a');
@@ -1230,6 +1240,7 @@ let tAnt = agora();
 function quadro() {
   requestAnimationFrame(quadro);
   const t = agora(), dt = Math.min(.05, (t - tAnt) / 1000) * VEL_JOGO; tAnt = t;
+  pavioSom();
   if (telaAtual !== 'sJogo' || !G) return;
   if (hudSujo) { atualizarHud(); hudSujo = false; }
   let parado = true;

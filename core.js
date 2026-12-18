@@ -678,7 +678,7 @@
         if (!c.length) break;
         const y = c[Math.floor(rng() * c.length)];
         y.p.sp = rng() < .5 ? 'rh' : 'rv'; y.p.col = -1; H.spawn(y.p); H.sound('especial');
-        G.moves--; H.moves();
+        G.moves--; ponto(60); H.moves();
         await H.wait(120);
       }
       for (let k = 0; k < 6; k++) {
