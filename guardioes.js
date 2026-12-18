@@ -70,7 +70,7 @@
     f(['joaquim', 'nina', 'dandara'], 'joaquim', 'Gente, olhem! Achei uma garrafa de areia colorida, com um mapa dentro!'),
     f(['joaquim', 'nina', 'dandara'], 'nina', 'Esse desenho é daqui de Beberibe. Mas falta um pedaço. Vamos mostrar para a Vovó Zefa?'),
     f(['zefa', 'joaquim'], 'zefa', 'Esse mapa... Faz tempo que não vejo. Cuidado, meus filhos: tem gente que quer que essa história seja esquecida.'),
-    f(['dandara', 'tico', 'duda'], 'dandara', 'Então a gente não deixa! Somos seis, e juntos vamos achar esse tesouro. Bora!')
+    f(['dandara', 'nina', 'tico', 'henrique', 'duda', 'joaquim'], 'dandara', 'Então a gente não deixa! Somos seis, e juntos vamos achar esse tesouro. Bora!')
   ];
   CENAS.batalha = [f(['duda', 'trolinho', 'dandara'], 'trolinho', 'Pra que lembrar coisa velha? Deixa tudo sumir... deixa tudo sumir...'),
                    f(['duda', 'trolinho', 'dandara'], 'dandara', 'O que a gente escuta, a gente não esquece. Juntos, a gente lembra!')];
