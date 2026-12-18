@@ -8,7 +8,7 @@
     gelo1: 'obstaculos/gelo1', gelo2: 'obstaculos/gelo2', gelo3: 'obstaculos/gelo3', gota: 'especiais/gota', fogo: 'obstaculos/fogo'
   };
   PECA.forEach((n, i) => ARQ['p' + i] = 'pecas/' + n);
-  const img = c => B + c + '.webp?v=3';
+  const img = c => B + c + '.webp?v=4';
   const URL = {}; for (const k in ARQ) URL[k] = img(ARQ[k]);
   /* Bomba e Catavento: só usam a imagem do Flow se o arquivo estiver listado em assets/img/especiais/lista.js; senão ficam com o desenho em código */
   const ESP = root.RR_ESP_ARQUIVOS || [];
@@ -36,7 +36,7 @@
 
   const tag = (c, w, alt, extra) => `<img src="${img(c)}" alt="${alt || ''}" style="width:${w};height:auto;display:block${extra || ''}" draggable="false">`;
   const px = s => typeof s === 'number' ? s + 'px' : s;
-  const TROLL = (w, pose) => tag('personagens/troll-' + (pose || 'corpo'), px(w), 'Troll das Sombras');
+  const TROLL = (w, pose) => tag('personagens/troll-' + (pose || 'corpo'), px(w), 'Troll do Esquecimento');
   const HEROI = (w, humor) => tag('personagens/leo-' + (humor || 'retrato'), px(w), 'Léo');
 
   const ic = (c, alt) => s => `<img class="icImg" src="${img('interface/' + c)}" alt="${alt}" width="${s}" height="${s}" style="width:${s}px;height:${s}px;object-fit:contain;flex:none" draggable="false">`;
