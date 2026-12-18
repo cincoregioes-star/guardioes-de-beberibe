@@ -825,7 +825,7 @@ function comecarFase(L) {
 }
 function retratoHtml(F, i, L) {
   if (F.troll) return TROLL('100%', 'retrato');
-  if (S.heroi && S.heroi !== 'leo') return `<img class="retHeroi" src="${RRMeta.retratoUrl(S.heroi)}" alt="${RRMeta.HEROIS[S.heroi].nome}">`;
+  { const hid = S.heroi || 'leo'; return `<img class="retHeroi" src="${RRMeta.retratoUrl(hid)}" alt="${RRMeta.HEROIS[hid].nome}">`; }
   return HEROI('100%', typeof L === 'number' && i === 5 && L < INICIO[5] + 3 ? 'triste' : 'retrato');
 }
 /* contadores da partida (tela de resultados) */
