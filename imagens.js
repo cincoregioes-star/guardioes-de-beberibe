@@ -8,7 +8,7 @@
     gelo1: 'obstaculos/gelo1', gelo2: 'obstaculos/gelo2', gelo3: 'obstaculos/gelo3', gota: 'especiais/gota', fogo: 'obstaculos/fogo'
   };
   PECA.forEach((n, i) => ARQ['p' + i] = 'pecas/' + n);
-  const img = c => B + c + '.webp?v=8';
+  const img = c => B + c + '.webp?v=9';
   const URL = {}; for (const k in ARQ) URL[k] = img(ARQ[k]);
   /* Bomba e Catavento: só usam a imagem do Flow se o arquivo estiver listado em assets/img/especiais/lista.js; senão ficam com o desenho em código */
   const ESP = root.RR_ESP_ARQUIVOS || [];
@@ -131,15 +131,15 @@
   const EXTRA = [[50, 50], [44, 46], [58, 52], [40, 56], [62, 40], [36, 40]];
   /* lugares das 15 construções de cada ilha (arte nova): centros dos terrenos cercados, com 2 ou 3 prédios por terreno */
   const TERRENOS = [null,
-    [[45,22],[34,33],[63,31],[27,48],[73,45],[40,59],[62,55]],
-    [[55,34],[45,45],[71,43],[34,52],[60,53],[48,62]],
+    [[45.9,23.4],[34.7,32.8],[62.3,30.9],[29.3,48.4],[72.7,44.4],[41.1,58.7],[61.2,56.1]],
+    [[54.5,35.8],[47.7,46.7],[70,44.8],[36.7,54.7],[57.9,50.8],[46,60.4]],
     [[30,47],[40,37],[51,46],[73,46],[41,56],[62,56],[53,66]],
     [[52,32],[35,46],[69,45],[57,55],[48,63],[45,42],[76,52]],
     [[53,27],[37,36],[67,36],[27,48],[51,46],[62,55],[43,62]]];
-  const SLOT = [[-3.2,.2],[3.2,1.8],[0,4.2]], W_SPOT = 8;
+  const SLOT = [[-1.8,-.8],[1.8,.6],[0,2]], W_SPOT = 6.2;
   const SPOTS = TERRENOS.map((T, i) => {
     if (!T) return i === 0 ? [[46,33],[58,32],[40,40],[52,40],[64,40],[34,47],[46,47],[58,47],[70,47],[40,54],[52,54],[64,54],[76,54],[28,61],[64,61]].map(p => [p[0], p[1], W_SPOT]) : null;
-    return Array.from({ length: 15 }, (_, k) => { const t = T[k % T.length], s = SLOT[Math.floor(k / T.length)] || SLOT[2]; return [t[0] + s[0], t[1] + s[1] + 3, W_SPOT]; });
+    return Array.from({ length: 15 }, (_, k) => { const t = T[k % T.length], s = SLOT[Math.floor(k / T.length)] || SLOT[2]; return [t[0] + s[0], t[1] + s[1] + 2.2, W_SPOT]; });
   });
   const spotCons = (art, k) => {   // [x, y do chão, largura em % da ilha]
     if (SPOTS[art] && SPOTS[art][k]) return SPOTS[art][k];
@@ -165,7 +165,7 @@
       if (c[3] === 'ponte') return;
       const ok = built && built[k], sp = spotCons(i, k);
       if (ok) { const q = posCons(sp, c); pecas.push(`<img class="lote pronto dourada" data-k="${k}" src="${root.RRConst.url(c, img)}" alt="${c[0]}" style="left:${q.l}%;top:${q.t}%;width:${q.w}%;aspect-ratio:120/130;z-index:${Math.round(sp[1])}" draggable="false">`); }
-      else if (k === prox) { const q = posBase([sp[0], sp[1] - 2], 9); pecas.push(`<img class="lote obra" data-k="${k}" src="${img('base/predios/construcao')}" alt="Próxima construção" style="left:${q.l}%;top:${q.t}%;width:${q.w}%;z-index:${Math.round(sp[1])};opacity:.9" draggable="false">`); }
+      else if (k === prox) { const q = posBase([sp[0], sp[1] - 2], 7); pecas.push(`<img class="lote obra" data-k="${k}" src="${img('base/predios/construcao')}" alt="Próxima construção" style="left:${q.l}%;top:${q.t}%;width:${q.w}%;z-index:${Math.round(sp[1])};opacity:.9" draggable="false">`); }
     });
     I.cons.forEach((c, k) => {
       if (c[3] !== 'ponte' || !(built && built[k]) || !PONTES[i]) return;

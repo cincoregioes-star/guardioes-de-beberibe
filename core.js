@@ -594,6 +594,16 @@
       }
       if (mexeu) await H.settle();
     }
+    /* mais emoção: durante a fase, novas bombas de contagem regressiva surgem no tabuleiro (uma a cada 3 jogadas) */
+    async function surgirBomba() {
+      if (!L.bcd || G.troll || G.moves <= 5 || G.movesUsed % 3 !== 0) return;
+      if (ALL.filter(y => y.block && y.block.t === 'bomba').length >= 12) return;
+      const alvo = ALL.filter(y => swappable(y) && !y.p.sp && !y.p.item);
+      if (!alvo.length) return;
+      const y = alvo[Math.floor(rng() * alvo.length)], p = y.p; y.p = null; p.dead = true; H.pop(p, y, true);
+      y.block = { t: 'bomba', hp: 1, max: 1, cd: L.bcd, cd0: L.bcd, age: 0 }; H.blockHit(y); H.sound('bomba');
+      H.toast && H.toast('Nova bomba!'); await H.settle();
+    }
     /* a grama se espalha quando a jogada não limpa nenhuma */
     function espalharGrama() {
       const limpou = G.gramaLimpa; G.gramaLimpa = false;
@@ -608,7 +618,7 @@
       if (done()) { G.state = 'won'; G.busy = false; H.end('won'); return; }
       if (!noMove && G.troll && G.troll.hp > 0 && G.movesUsed % G.troll.cada === 0 && G.moves > 0) await trollAttack();
       if (G.moves <= 0) { G.state = 'lost'; G.busy = false; H.end('lost'); return; }
-      if (!noMove) { await agirBlocos(); espalharGrama(); if (G.bombaExplodiu) { G.state = 'lost'; G.busy = false; H.sound('bomba'); H.end('lost'); return; } await espalharViral(); }
+      if (!noMove) { await agirBlocos(); await surgirBomba(); espalharGrama(); if (G.bombaExplodiu) { G.state = 'lost'; G.busy = false; H.sound('bomba'); H.end('lost'); return; } await espalharViral(); }
       reporGotas(false); reporCartas(false);
       if (!hint()) { H.toast('Sem jogadas possíveis: embaralhando!'); H.sound('embaralhar'); await H.wait(500); shuffle(); await H.settle(); }
       G.busy = false; H.idle();

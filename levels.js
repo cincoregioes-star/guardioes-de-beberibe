@@ -119,7 +119,7 @@
   /* BOMBAS DE CONTAGEM REGRESSIVA EM TODAS AS FASES: o último algarismo do número da fase diz quantas (fase 1 = 1 bomba, fase 5 = 5, fase 10 = 10, fase 21 = 1...). */
   FASES.forEach((f, i) => {
     if (f.especial) return;
-    const qtd = (i + 1) % 10 || 10, cd = Math.max(9, Math.min(20, Math.round(f.moves * .55)));
+    const qtd = (i + 1) % 10 || 10, cd = 10;
     if (!f.obs) f.obs = Array(8).fill('........');
     f.obs = f.obs.slice(); f.bcd = cd;
     const cand = []; for (let r = 1; r <= 6; r++) for (let c = 0; c < 8; c++) cand.push([r, c, (r * 7 + c * 13 + i * 5) % 17]);
