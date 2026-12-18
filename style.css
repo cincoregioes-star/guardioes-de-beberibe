@@ -1117,3 +1117,16 @@ html.u3-painel_modal .card .preInner p[style*="24365f"],html.u3-painel_modal .ca
 .compra{display:flex;flex-direction:column;align-items:center;gap:2px;margin:4px 0}.compra small{display:flex;align-items:center;gap:6px;font-weight:900;color:#ffe9b0;text-shadow:0 1px 2px #000;font-size:15px}.compra .btn{margin:0}
 
 #historia .quadro .pers[alt="Sheldon"]{height:34%;bottom:3%}
+
+/* pontuação ao vivo */
+#ptsVivo{grid-column:1/-1;min-height:50px!important;padding-top:6px}
+#ptsVivo b{font-family:"Lilita One";font-weight:400;font-size:30px;line-height:1;color:#4a2a00}
+#ptsVivo b.sobe{animation:ptsSobe .35s ease-out}
+@keyframes ptsSobe{0%{transform:scale(1)}40%{transform:scale(1.18);color:#d98a00}100%{transform:scale(1)}}
+@media (pointer:fine) and (min-aspect-ratio:5/4){#hud #ptsVivo{min-height:70px!important}#hud #ptsVivo b{font-size:36px}}
+/* celular: faixa fina com rótulo ao lado do número */
+@media not all and (pointer:fine) and (min-aspect-ratio:5/4){
+  #ptsVivo{min-height:32px!important;padding:0 10px!important;flex-direction:row;gap:8px;border-radius:12px;margin-top:2px}
+  #ptsVivo .tab{position:static;transform:none;font-size:12px;padding:0 8px}
+  #ptsVivo b{font-size:22px}
+}

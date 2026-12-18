@@ -1140,6 +1140,7 @@ function montarEstrelas(F) {
 }
 function atualizarEstrelas() {
   if (!G) return;
+  { const e = $('nPts'), v = G.pontos | 0, ant = +e.dataset.v || 0; e.textContent = RRMeta.fmtN(v); if (v > ant) { e.classList.remove('sobe'); void e.offsetWidth; e.classList.add('sobe'); } e.dataset.v = v; }
   $('estFill').style.width = Math.min(100, 100 * G.pontos / estMax) + '%';
   [1, 2, 3].forEach(k => { const el = $('e' + k), on = G.pontos >= estLim[k - 1]; if (on && !el.classList.contains('on')) { el.classList.add('on'); som('estrela'); } });
 }
