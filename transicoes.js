@@ -90,7 +90,7 @@
     S.cenas = S.cenas || {}; S.cenas['tr' + i] = 1; guardar();
     const comVideo = (window.RR_VIDEOS || []).includes(i);
     const fundo = IMG('ilhas/ilha-' + (i + 1));
-    const dur = 5200; // ms por legenda
+    const dur = comVideo ? 3900 : 5200; // ms por legenda
     el.innerHTML =
       (comVideo ? `<video class="tVideo" src="assets/video/transicao-${i}.mp4" autoplay playsinline muted></video>` :
         `<img class="tFundo" src="${fundo}" alt="">` +
