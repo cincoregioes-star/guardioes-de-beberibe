@@ -138,9 +138,10 @@
   };
   let aba = -1;
   const figUrl = (t, k) => {
-    const g = INICIO[t] + k;
-    if (t === 0) return ['assets/img/figurinhas/' + (k + 1) + '.webp', 0];
-    if (window.RR_CONSTRUCOES && window.RR_CONSTRUCOES.includes(g + 1)) return ['assets/img/construcoes/' + String(g + 1).padStart(3, '0') + '.webp', 1];
+    const g = INICIO[t] + k, f = FASES[g];
+    if (t === 0 && !f.extra) return ['assets/img/figurinhas/' + (k === QTD[0] - 1 ? 6 : k + 1) + '.webp', 0];
+    const cc = ILHAS[t].cons[k];
+    if (cc && cc[3] !== 'ponte') { const u = RRConst.url(cc, IMG); if (u && /\.webp/.test(u)) return [u, 1]; }
     return ['assets/img/ilhas/ilha-' + (t + 1) + '.webp', 0];
   };
   function album() {

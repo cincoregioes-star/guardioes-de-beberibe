@@ -3,7 +3,7 @@
   const L = [
     /* 1 · Morro Branco */
     [
-      ['Os bugios e as aves', 'Aves e outros bichos vivem entre as dunas e as falésias. Junte as peças e deixe a bicharada em paz.', 'Observe de longe: animais silvestres não são brinquedo.', 'Ao ver um animal silvestre, o certo é...', 'Observar de longe e não alimentar', 'Dar comida', 'Tentar pegar'],
+      ['As aves das dunas', 'Aves e outros bichos vivem entre as dunas e as falésias. Junte as peças e deixe a bicharada em paz.', 'Observe de longe: animais silvestres não são brinquedo.', 'Ao ver um animal silvestre, o certo é...', 'Observar de longe e não alimentar', 'Dar comida', 'Tentar pegar'],
       ['O passeio de buggy', 'Passear de buggy é divertido, mas só nos caminhos permitidos. Junte as peças e abra as caixas.', 'Fora da trilha, o veículo destrói a vegetação das dunas.', 'Nas dunas, o buggy deve andar...', 'Só nos caminhos permitidos', 'Em qualquer lugar', 'Por cima da vegetação'],
       ['A barraca de praia', 'A barraca vende comida e emprega gente da comunidade. Quebre as caixas e atenda os clientes.', 'Pagar o preço justo valoriza o trabalho de quem atende.', 'Valorizar o trabalho de quem atende é...', 'Tratar bem e pagar o preço justo', 'Ignorar o atendente', 'Exigir sem agradecer'],
       ['O protetor solar e a sombra', 'Sol forte pede boné, sombra e bastante água. Junte as peças e proteja os banhistas.', 'Beber água e passar protetor evita queimaduras.', 'Para se proteger do sol forte, devemos...', 'Usar sombra, boné e protetor', 'Ficar o dia todo sem água', 'Dormir no sol'],

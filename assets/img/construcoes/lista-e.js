@@ -1,0 +1,2 @@
+/* Construções 3D das fases extras: eNNN.webp = ordem da fase extra (1 a 60). Imagem 600x650, fundo transparente. Acrescente o número aqui ao colocar o arquivo. */
+window.RR_CONSTRUCOES_E = [];

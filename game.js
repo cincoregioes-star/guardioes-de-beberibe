@@ -781,6 +781,21 @@ function janelaVolume() {
 }
 
 /* ================= ANTES DA FASE ================= */
+
+/* blocos de gelo em cores variadas: a mesma imagem 3D com o matiz girado, uma cor por casa */
+const GELO_MATIZ = [0, 42, -38, 105, -70, 150];
+const geloCache = {};
+function geloCor(img, k, c) {
+  const m = GELO_MATIZ[(c.c * 2 + c.r * 3 + c.c * c.r) % GELO_MATIZ.length];
+  if (!m) return img;
+  const key = k + '|' + m;
+  if (!geloCache[key]) {
+    const cv = document.createElement('canvas'); cv.width = img.width; cv.height = img.height;
+    const cx = cv.getContext('2d'); cx.filter = `hue-rotate(${m}deg) saturate(1.1)`; cx.drawImage(img, 0, 0);
+    geloCache[key] = cv;
+  }
+  return geloCache[key];
+}
 let preSel = {};
 function preFase(L) {
   const esp = typeof L === 'string', F = FASE(L), i = ilhaDeFase(L), T = esp ? TIPOS[F.tipo] : null;
@@ -1293,7 +1308,7 @@ function desenhar(t) {
     const novo = window.RR_OB_INFO && (RR_OB_INFO[c.block.t] || c.block.t === 'neve');
     const k = novo ? 'ob_' + c.block.t : c.block.t === 'caixa' ? 'caixa' + Math.min(2, c.block.hp) : c.block.t === 'gelo' ? 'gelo' + Math.min(3, c.block.hp) : c.block.t === 'viral' ? 'celular1' : 'celular' + Math.min(2, c.block.hp);
     if (c.block.t === 'viral') { const pu = .5 + Math.sin(agora() / 220 + c.c + c.r) * .5; x.save(); x.globalAlpha = .35 + pu * .35; x.fillStyle = '#ff3b5c'; x.beginPath(); x.roundRect(c.c * cel + 2, c.r * cel + 2, cel - 4, cel - 4, 10); x.fill(); x.restore(); }
-    if (SP[k]) x.drawImage(SP[k], c.c * cel - cel * .06, c.r * cel - cel * .06, cel * 1.12, cel * 1.12); // blocos encostados, sem vão entre eles
+    if (SP[k]) x.drawImage(c.block.t === 'gelo' ? geloCor(SP[k], k, c) : SP[k], c.c * cel - cel * .06, c.r * cel - cel * .06, cel * 1.12, cel * 1.12); // blocos encostados, sem vão entre eles
     if (novo) { const b = c.block, cx0 = c.c * cel, cy0 = c.r * cel; if (b.max > 1) for (let i = 0; i < b.max; i++) { x.beginPath(); x.arc(cx0 + cel * (.5 + (i - (b.max - 1) / 2) * .16), cy0 + cel * .9, cel * .05, 0, 6.29); x.fillStyle = i < b.hp ? '#ffd23f' : 'rgba(0,0,0,.45)'; x.fill(); x.lineWidth = 1.5; x.strokeStyle = '#2a1a0e'; x.stroke(); }
       if (b.t === 'bomba') desenharBomba(x, b, cx0, cy0, cel); }
     if (c.block.troll) { x.save(); x.globalAlpha = .38; x.fillStyle = '#6b2fd6'; x.beginPath(); x.roundRect(c.c * cel + 3, c.r * cel + 3, cel - 6, cel - 6, 8); x.fill(); x.restore(); }

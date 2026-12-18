@@ -82,17 +82,34 @@
         const fim = k === n - 1;
         if (fim && !ult) { I.cons.push(['Ponte Dourada para ' + (ILHAS[i + 1] ? ILHAS[i + 1].nome : 'o Reino'), 'ponte', 0, 'ponte', g]); continue; }
         const arq = fim ? 'castelo' : k < 3 ? GRANDES[(i * 3 + k) % GRANDES.length] : PEQUENOS[(i + k) % PEQUENOS.length];
-        const v = vs[k % vs.length], nome = fim ? 'Cidadela da Paz' : `${NOMES[arq]} ${v[0]} ${v[1]}`;
+        const v = vs[k % vs.length], fx = root.RRFases && root.RRFases.FASES[g], nome = fim ? 'Cidadela da Paz' : (fx && fx.extra) ? fx.nome : `${NOMES[arq]} ${v[0]} ${v[1]}`;
         I.cons.push([nome, `ark:${arq}:${(i + k * 2) % 6}:${(i * 2 + k) % 6}`, 0, 'predio', g]);
       }
     });
   }
+  /* qual imagem 3D da pasta construcoes/ vale para a fase g (0 = fase 1). As 36 fases originais usam NNN.webp pela ordem original;
+     as fases extras usam eNNN.webp (lista em RR_CONSTRUCOES_E) e, enquanto não houver, repetem uma construção 3D da mesma ilha. */
+  let _m = null;
+  function mapa() {
+    if (_m) return _m; _m = {};
+    const F = root.RRFases; if (!F) return _m;
+    const orig = [], ex = [];
+    F.FASES.forEach((f, i) => { if (f.extra) ex.push(i); else orig.push(i); });
+    orig.forEach((g, n) => { _m[g] = (root.RR_CONSTRUCOES || []).includes(n + 1) ? String(n + 1).padStart(3, '0') : null; });
+    ex.forEach((g, n) => {
+      if ((root.RR_CONSTRUCOES_E || []).includes(n + 1)) { _m[g] = 'e' + String(n + 1).padStart(3, '0'); return; }
+      const ilha = F.ilhaDe(g), base = orig.filter(o => F.ilhaDe(o) === ilha && _m[o]);
+      _m[g] = base.length ? _m[base[n % base.length]] : null;
+    });
+    return _m;
+  }
+  const arte3d = g => mapa()[g] || null;
   /* endereço da imagem de uma construção: arte do Flow se estiver listada, senão o desenho dourado */
   function url(c, IMG) {
     if (!c) return '';
     if (c[3] === 'ponte') return IMG('decor/ponte');
-    const flow = (root.RR_CONSTRUCOES || []).includes(c[4] + 1);
-    if (flow) return IMG('construcoes/' + String(c[4] + 1).padStart(3, '0'));
+    const arq3d = arte3d(c[4]);
+    if (arq3d) return IMG('construcoes/' + arq3d);
     const [, arq, pi, ai] = c[1].split(':'); return uri(arq, +pi, +ai);
   }
   const escala = c => c && c[3] === 'predio' ? (ESC[(c[1].split(':')[1])] || 1) : 1;
