@@ -491,7 +491,7 @@ function renderMundo() {
     const aviso = lib ? '' : S.prog >= INICIO[i] ? 'Construa a ponte' : 'Bloqueada';
     h += `<div class="mIlha ${lib ? '' : 'fechada'} ${i === atual ? 'atual' : ''} ${completa ? 'completa' : ''}" data-mi="${i}" style="left:${x}px;top:${y - ART_H * ART_CY}px;--px:${i % 2 ? 95 : -95}px">
       <div class="arte">${ilhaSVG(i, I, S.cons[i], null, false, genteIlha(i))}${lib ? '' : `<div class="nevoa"></div><div class="cad">${IC.cadeado(54)}</div>`}</div>
-      ${i === atual ? `<div class="voce"><img src="${IMG('personagens/leo-retrato')}" alt=""><i>Você</i></div>` : ''}
+      ${i === atual ? `<div class="voce"><img src="${IMG('personagens/dandara-retrato')}" alt=""><i>Você</i></div>` : ''}
       <div class="placa"><b>${i + 1}. ${I.nome}</b><span>${lib ? `<em style="font-style:normal">★ ${est}/${QTD[i] * 3}</em><em style="font-style:normal">Fases ${feitas}/${QTD[i]}</em>` : `${IC.cadeado(18)} ${aviso}`}</span></div>
     </div>`;
   });
@@ -908,8 +908,8 @@ function montarFundo() {
 }
 
 /* ----- Torres da Fofoca ----- */
-const NOMES_AMIGO = { bia: 'Bia', davi: 'Davi', tito: 'Tito', ana: 'Professora Ana', lucia: 'Dona Lúcia' };
-const ARQ_AMIGO = { bia: 'bia', davi: 'davi', tito: 'tito', ana: 'professora-ana', lucia: 'dona-lucia' };
+const NOMES_AMIGO = { bia: 'Nina', davi: 'Henrique', tito: 'Tico', ana: 'Cantadeli', lucia: 'Vovó Zefa' };
+const ARQ_AMIGO = { bia: 'nina-retrato', davi: 'henrique-retrato', tito: 'tico-retrato', ana: 'cantadeli-retrato', lucia: 'zefa-retrato' };
 function montarTorres() {
   const box = $('torres'); const tem = !!(G && G.torres.length);
   box.classList.toggle('on', tem); $('sJogo').classList.toggle('comTorres', tem);

@@ -14,13 +14,14 @@
   const nomeMedalha = est => ['Sem medalha', 'Medalha de bronze', 'Medalha de prata', 'Medalha de ouro'][est || 0];
 
   /* ---------- PERSONAGENS ---------- */
+  /* os ids antigos (leo, bia, davi, tito, ana, lucia) são só "vagas" de salvamento; quem aparece é o elenco novo */
   const HEROIS = {
-    leo: { nome: 'Léo', arq: 'leo-retrato', desc: 'O garoto que decidiu não ficar só olhando.', como: 'Personagem inicial.' },
-    bia: { nome: 'Bia', arq: 'bia', desc: 'Especialista em segurança digital e em guardar provas.', como: 'Complete a fase secreta "Passagem Secreta do Pátio".' },
-    davi: { nome: 'Davi', arq: 'davi', desc: 'Craque do time e defensor de quem fica de fora.', como: 'Complete a fase secreta "Biblioteca Escondida".' },
-    tito: { nome: 'Tito', arq: 'tito', desc: 'Aprendeu com o erro e ajuda a reparar o dano.', como: 'Complete a fase de sobrevivência "Maré de Fofocas".' },
-    ana: { nome: 'Professora Ana', arq: 'professora-ana', desc: 'Ouve com atenção e ensina que respeito se aprende.', como: 'Derrote o "Troll Relâmpago".' },
-    lucia: { nome: 'Dona Lúcia', arq: 'dona-lucia', desc: 'A avó que pergunta com carinho e acolhe sem julgar.', como: 'Complete a fase secreta "Jardim dos Segredos".' }
+    leo: { nome: 'Dandara', arq: 'dandara-retrato', desc: 'A líder da turma: vende tapioca e não deixa ninguém para trás.', como: 'Personagem inicial.' },
+    bia: { nome: 'Nina', arq: 'nina-retrato', desc: 'A estrategista que lê mapas e mostra que acessibilidade é para todos.', como: 'Complete a fase secreta "Passagem Secreta do Pátio".' },
+    davi: { nome: 'Henrique', arq: 'henrique-retrato', desc: 'Começou metido e aprendeu a jogar em equipe.', como: 'Complete a fase secreta "Biblioteca Escondida".' },
+    tito: { nome: 'Tico', arq: 'tico-retrato', desc: 'Foco rápido: vê o que ninguém vê.', como: 'Complete a fase de sobrevivência "Maré de Fofocas".' },
+    ana: { nome: 'Orientador Cantadeli', arq: 'cantadeli-retrato', desc: 'Acolhe, escuta e leva cada família à rede de apoio.', como: 'Derrote o "Troll Relâmpago".' },
+    lucia: { nome: 'Vovó Zefa', arq: 'zefa-retrato', desc: 'Contadora de histórias: guarda a lenda do Búzio de Ouro.', como: 'Complete a fase secreta "Jardim dos Segredos".' }
   };
   const retratoUrl = id => IMG('personagens/' + (HEROIS[id] || HEROIS.leo).arq);
 

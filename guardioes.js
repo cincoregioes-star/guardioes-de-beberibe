@@ -57,17 +57,21 @@
   const f = (quem, q, texto) => fala('ilha-1', quem, q, texto);
   const fi = n => (quem, q, texto) => fala('ilha-' + n, quem, q, texto);
   Object.keys(CENAS).forEach(k => { delete CENAS[k]; });
+  Object.assign(PERS, { dandara: 'dandara', nina: 'nina', tico: 'tico', henrique: 'henrique', duda: 'duda', joaquim: 'joaquim', cantadeli: 'cantadeli', zefa: 'zefa', raimundo: 'raimundo', lia2: 'lia2', augusto: 'augusto', valdomiro: 'valdomiro', biab: 'biab',
+    leo: 'dandara', bia: 'nina', davi: 'henrique', ana: 'cantadeli', lucia: 'zefa' });
+  Object.assign(NOME_PERS, { dandara: 'Dandara', nina: 'Nina', tico: 'Tico', henrique: 'Henrique', duda: 'Duda', joaquim: 'Joaquim', cantadeli: 'Orientador Cantadeli', zefa: 'Vovó Zefa', raimundo: 'Seu Raimundo', lia2: 'Lia', augusto: 'Dr. Augusto', valdomiro: 'Sr. Valdomiro', biab: 'Bia Brilhante',
+    leo: 'Dandara', bia: 'Nina', davi: 'Henrique', ana: 'Orientador Cantadeli', lucia: 'Vovó Zefa' });
   CENAS.inicio = [
-    f(['leo', 'lucia'], 'leo', 'Vó, por que as falésias de Morro Branco têm tantas cores?'),
-    f(['leo', 'lucia'], 'lucia', 'Ah, meu filho... Eu sabia muitas histórias sobre elas. Mas um tal de Troll do Esquecimento anda por aqui, e quando ninguém pergunta, as histórias vão sumindo.'),
-    f(['leo', 'lucia'], 'leo', 'Então eu vou perguntar! E vou chamar minha turma inteira.'),
-    f(['bia', 'leo', 'davi'], 'bia', 'Três missões: conhecer o nosso lugar, escutar quem chegou antes e cuidar do que é de todos. Bora ser Guardiões de Beberibe!')
+    f(['joaquim', 'nina', 'dandara'], 'joaquim', 'Gente, olhem! Achei uma garrafa de areia colorida, com um mapa dentro!'),
+    f(['joaquim', 'nina', 'dandara'], 'nina', 'Esse desenho é daqui de Beberibe. Mas falta um pedaço. Vamos mostrar para a Vovó Zefa?'),
+    f(['zefa', 'joaquim'], 'zefa', 'Esse mapa... Faz tempo que não vejo. Cuidado, meus filhos: tem gente que quer que essa história seja esquecida.'),
+    f(['dandara', 'tico', 'duda'], 'dandara', 'Então a gente não deixa! Somos seis, e juntos vamos achar esse tesouro. Bora!')
   ];
-  CENAS.batalha = [f(['davi', 'trolinho', 'leo'], 'trolinho', 'Pra que perguntar coisa velha para gente velha? Deixa isso pra lá... deixa tudo sumir...'),
-                   f(['davi', 'trolinho', 'leo'], 'leo', 'O que a gente escuta, a gente não esquece. Junte os Búzios, e escute o mar!')];
+  CENAS.batalha = [f(['duda', 'trolinho', 'dandara'], 'trolinho', 'Pra que lembrar coisa velha? Deixa tudo sumir... deixa tudo sumir...'),
+                   f(['duda', 'trolinho', 'dandara'], 'dandara', 'O que a gente escuta, a gente não esquece. Juntos, a gente lembra!')];
   const f6 = fi(6);
-  CENAS.final = [f6(['leo', 'lucia'], 'lucia', 'Você perguntou, Léo. E eu lembrei de tudo.'),
-                 f6(['bia', 'leo', 'davi'], 'leo', 'Beberibe está a salvo, do Morro Branco à Serra do Félix. Agora falta a parte de verdade: abrir o Álbum e cumprir as missões fora da tela.')];
+  CENAS.final = [f6(['zefa', 'joaquim'], 'zefa', 'Vocês escutaram, perguntaram e lembraram. A memória de Beberibe está a salvo.'),
+                 f6(['dandara', 'nina', 'joaquim'], 'dandara', 'Mas o Búzio de Ouro ainda espera por nós. Agora é abrir o Álbum e cumprir as missões!')];
   const ENTRADAS = [null,
     ['Centro de Beberibe', 'Aqui no Centro ficam a Praça Matriz, a Prefeitura, as secretarias e a escola de futebol. Quem cuida da cidade também precisa ser escutado.', 'Vamos conhecer quem faz a cidade funcionar!'],
     ['Sítio Lucas', 'No sítio, a casa-grande, o engenho e a casa de farinha guardam a vida de quem plantou e trabalhou aqui.', 'Vamos escutar a história de quem trabalhou a terra!'],
@@ -77,19 +81,20 @@
   ENTRADAS.forEach((e, i) => {
     if (!e) return;
     const g = fi(i + 1);
-    CENAS['dist' + i] = [g(['bia', 'leo'], 'bia', 'Chegamos a ' + e[0] + '! ' + e[1]), g(['leo', 'davi'], 'leo', e[2])];
+    const q = ['', 'cantadeli', 'raimundo', 'tico', 'duda', 'joaquim'][i];
+    CENAS['dist' + i] = [g([q, 'nina'], q, 'Chegamos a ' + e[0] + '! ' + e[1]), g(['dandara', 'nina'], 'dandara', e[2])];
   });
   [CENA_ANTES, CENA_APOS].forEach(o => Object.keys(o).forEach(k => { delete o[k]; }));
   CENA_APOS[NF - 1] = 'final';
   for (let i = 1; i < NI; i++) CENA_ANTES[INICIO[i]] = 'dist' + i;
-  Object.assign(CAPITULOS[0], { titulo: 'Morro Branco', nome: 'Morro Branco', intro: 'Léo e a turma descobrem que o lugar onde vivem tem histórias que podem sumir.', personagens: ['leo', 'bia', 'davi', 'lucia'], desafios: 'Falésias, areia colorida, jangadas, labirinto e praia limpa', recompensa: 'Certificado de Guardião(ã) de Beberibe', encerramento: 'As histórias voltaram. Agora é cumprir as missões do Álbum.', gancho: 'Outras regiões de Beberibe esperam pelos guardiões.' });
+  Object.assign(CAPITULOS[0], { titulo: 'Morro Branco', nome: 'Morro Branco', intro: 'Seis amigos acham um mapa e descobrem que o lugar onde vivem tem histórias que podem sumir.', personagens: ['dandara', 'nina', 'joaquim', 'zefa'], desafios: 'Falésias, areia colorida, jangadas, labirinto e praia limpa', recompensa: 'Certificado de Guardião(ã) de Beberibe', encerramento: 'As histórias voltaram. Agora é cumprir as missões do Álbum.', gancho: 'Outras regiões de Beberibe esperam pelos guardiões.' });
   [['Centro de Beberibe', 'A turma descobre como a cidade funciona: praça, prefeitura, escolas, assistência e esporte.', 'Praça Matriz, Prefeitura, Educação, Assistência Social e Escola de Futebol BEC', 'Quem cuida da cidade também precisa ser escutado.', 'Os sítios de Beberibe guardam histórias antigas.'],
     ['Sítio Lucas', 'No sítio, a casa-grande, o engenho e a casa de farinha guardam a vida de quem trabalhou a terra.', 'Casa-grande, engenho, casa de farinha, capelinha e horta', 'A memória do campo foi escutada e protegida.', 'Mais adiante, a água doce brota na praia.'],
     ['Praia das Fontes e Uruaú', 'Bicas, lagoa, dunas e rio: a água e a areia precisam de cuidado.', 'Bicas, lagoa, dunas, foz do Choró e tapioca', 'As praias ficaram mais limpas e protegidas.', 'Os distritos do mar estão logo adiante.'],
     ['Litoral de Beberibe', 'Parajuru, Sucatinga e Paripueira vivem do mar, do vento e da pesca.', 'Igreja, mirante, barra, rancho e escola de kitesurf', 'Os pescadores contaram suas histórias e a turma aprendeu com eles.', 'O interior de Beberibe espera os guardiões.'],
     ['Interior de Beberibe', 'Itapeim, Serra do Félix e Forquilha mostram outro jeito de viver em Beberibe.', 'Cruzeiro, serra, escola rural, memorial e parque', 'Beberibe está a salvo. As histórias voltaram.', 'Agora é cumprir as missões do Álbum.']
   ].forEach((c, k) => {
-    CAPITULOS[k + 1] = Object.assign(CAPITULOS[k + 1] || {}, { titulo: c[0], nome: c[0], intro: c[1], personagens: ['leo', 'bia', 'davi', 'lucia'], desafios: c[2], recompensa: 'Figurinhas do Álbum', encerramento: c[3], gancho: c[4], objetivo: 'conhecer, escutar e cuidar de ' + c[0] });
+    CAPITULOS[k + 1] = Object.assign(CAPITULOS[k + 1] || {}, { titulo: c[0], nome: c[0], intro: c[1], personagens: ['dandara', 'nina', 'tico', 'duda'], desafios: c[2], recompensa: 'Figurinhas do Álbum', encerramento: c[3], gancho: c[4], objetivo: 'conhecer, escutar e cuidar de ' + c[0] });
   });
   CREDITOS.splice(0, CREDITOS.length,
     { t: 'GUARDIÕES DE BEBERIBE', h: 'h2' }, { t: 'Missão Beberibe', h: 'h4' },

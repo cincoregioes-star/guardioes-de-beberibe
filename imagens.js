@@ -97,17 +97,17 @@
   /* personagens do álbum passeando pelas ruas de cada ilha (aparecem conforme as fases da ilha são vencidas) */
   /* quem passeia em cada ilha: alunos do álbum e gente da comunidade (os primeiros aparecem primeiro) */
   const GENTE_ILHA = [
-    ['leo-corpo', 'merendeira'],
+    ['dandara', 'merendeira'],
     [],
     [],
     [],
     [],
     [],
-    ['dona-lucia', 'pescador', 'conselheira', 'leo-corpo'],
-    ['leo-corpo', 'bia', 'vendedora', 'rendeira', 'merendeira']
+    ['zefa', 'raimundo', 'conselheira', 'dandara'],
+    ['dandara', 'nina', 'vendedora', 'lia2', 'merendeira']
   ];
-  const RAZAO = { 'leo-corpo': 2.246, bia: 1.616, davi: 2.7, tito: 2.5, 'professora-ana': 2.14, 'dona-lucia': 2.246, merendeira: 1.981, porteiro: 1.888, pescador: 1.922, 'agente-saude': 2.634, rendeira: 1.823, conselheira: 3.107, vendedora: 2.051 };
-  const ALTURA = n => n === 'rendeira' ? 8.5 : ['leo-corpo', 'bia', 'davi', 'tito'].includes(n) ? 9 : 10.5; // % da altura da ilha
+  const RAZAO = { dandara: 1.356, nina: 1.492, zefa: 0.949, raimundo: 1.29, lia2: 1.342, 'leo-corpo': 2.246, bia: 1.616, davi: 2.7, tito: 2.5, 'professora-ana': 2.14, 'dona-lucia': 2.246, merendeira: 1.981, porteiro: 1.888, pescador: 1.922, 'agente-saude': 2.634, rendeira: 1.823, conselheira: 3.107, vendedora: 2.051 };
+  const ALTURA = n => n === 'lia2' ? 9.5 : ['dandara', 'nina'].includes(n) ? 10 : 10.5; // % da altura da ilha
   const RUAS = [
     [[56, 40], [55, 52], [63, 49], [40, 57], [47, 47]],
     [[50, 42], [50, 55], [44, 62], [66, 46], [34, 48]],
