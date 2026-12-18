@@ -8,7 +8,7 @@
     gelo1: 'obstaculos/gelo1', gelo2: 'obstaculos/gelo2', gelo3: 'obstaculos/gelo3', gota: 'especiais/gota', fogo: 'obstaculos/fogo'
   };
   PECA.forEach((n, i) => ARQ['p' + i] = 'pecas/' + n);
-  const img = c => B + c + '.webp?v=5';
+  const img = c => B + c + '.webp?v=6';
   const URL = {}; for (const k in ARQ) URL[k] = img(ARQ[k]);
   /* Bomba e Catavento: só usam a imagem do Flow se o arquivo estiver listado em assets/img/especiais/lista.js; senão ficam com o desenho em código */
   const ESP = root.RR_ESP_ARQUIVOS || [];
