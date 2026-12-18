@@ -57,9 +57,9 @@
   const f = (quem, q, texto) => fala('ilha-1', quem, q, texto);
   const fi = n => (quem, q, texto) => fala('ilha-' + n, quem, q, texto);
   Object.keys(CENAS).forEach(k => { delete CENAS[k]; });
-  Object.assign(PERS, { dandara: 'dandara', nina: 'nina', tico: 'tico', henrique: 'henrique', duda: 'duda', joaquim: 'joaquim', cantadeli: 'cantadeli', zefa: 'zefa', raimundo: 'raimundo', lia2: 'lia2', augusto: 'augusto', valdomiro: 'valdomiro', biab: 'biab',
+  Object.assign(PERS, { dandara: 'dandara', nina: 'nina', tico: 'tico', henrique: 'henrique', duda: 'duda', joaquim: 'joaquim', cantadeli: 'cantadeli', zefa: 'zefa', raimundo: 'raimundo', lia2: 'lia2', sheldon: 'sheldon', augusto: 'augusto', valdomiro: 'valdomiro', biab: 'biab',
     leo: 'dandara', bia: 'nina', davi: 'henrique', ana: 'cantadeli', lucia: 'zefa' });
-  Object.assign(NOME_PERS, { dandara: 'Dandara', nina: 'Nina', tico: 'Tico', henrique: 'Henrique', duda: 'Duda', joaquim: 'Joaquim', cantadeli: 'Orientador Cantadeli', zefa: 'Vovó Zefa', raimundo: 'Seu Raimundo', lia2: 'Lia', augusto: 'Dr. Augusto', valdomiro: 'Sr. Valdomiro', biab: 'Bia Brilhante',
+  Object.assign(NOME_PERS, { dandara: 'Dandara', nina: 'Nina', tico: 'Tico', henrique: 'Henrique', duda: 'Duda', joaquim: 'Joaquim', cantadeli: 'Orientador Cantadeli', zefa: 'Vovó Zefa', raimundo: 'Seu Raimundo', lia2: 'Lia', sheldon: 'Sheldon', augusto: 'Dr. Augusto', valdomiro: 'Sr. Valdomiro', biab: 'Bia Brilhante',
     leo: 'Dandara', bia: 'Nina', davi: 'Henrique', ana: 'Orientador Cantadeli', lucia: 'Vovó Zefa' });
   CENAS.inicio = [
     f(['joaquim', 'nina', 'dandara'], 'joaquim', 'Gente, olhem! Achei uma garrafa de areia colorida, com um mapa dentro!'),
@@ -69,6 +69,11 @@
   ];
   CENAS.batalha = [f(['duda', 'trolinho', 'dandara'], 'trolinho', 'Pra que lembrar coisa velha? Deixa tudo sumir... deixa tudo sumir...'),
                    f(['duda', 'trolinho', 'dandara'], 'dandara', 'O que a gente escuta, a gente não esquece. Juntos, a gente lembra!')];
+  CENAS.sheldon = [
+    f(['sheldon', 'joaquim', 'duda'], 'duda', 'Olha! Um cachorro de coleira azul está cheirando a garrafa!'),
+    f(['sheldon', 'joaquim', 'duda'], 'joaquim', 'Ele sentiu o cheiro do mapa. Parece que quer vir com a gente.'),
+    f(['sheldon', 'tico', 'dandara'], 'dandara', 'Seja bem-vindo, Sheldon! Agora a turma tem um farejador de tesouros.')
+  ];
   const f6 = fi(6);
   CENAS.final = [f6(['zefa', 'joaquim'], 'zefa', 'Vocês escutaram, perguntaram e lembraram. A memória de Beberibe está a salvo.'),
                  f6(['dandara', 'nina', 'joaquim'], 'dandara', 'Mas o Búzio de Ouro ainda espera por nós. Agora é abrir o Álbum e cumprir as missões!')];
@@ -87,6 +92,7 @@
   [CENA_ANTES, CENA_APOS].forEach(o => Object.keys(o).forEach(k => { delete o[k]; }));
   CENA_APOS[NF - 1] = 'final';
   for (let i = 1; i < NI; i++) CENA_ANTES[INICIO[i]] = 'dist' + i;
+  CENA_ANTES[3] = 'sheldon';
   Object.assign(CAPITULOS[0], { titulo: 'Morro Branco', nome: 'Morro Branco', intro: 'Seis amigos acham um mapa e descobrem que o lugar onde vivem tem histórias que podem sumir.', personagens: ['dandara', 'nina', 'joaquim', 'zefa'], desafios: 'Falésias, areia colorida, jangadas, labirinto e praia limpa', recompensa: 'Certificado de Guardião(ã) de Beberibe', encerramento: 'As histórias voltaram. Agora é cumprir as missões do Álbum.', gancho: 'Outras regiões de Beberibe esperam pelos guardiões.' });
   [['Centro de Beberibe', 'A turma descobre como a cidade funciona: praça, prefeitura, escolas, assistência e esporte.', 'Praça Matriz, Prefeitura, Educação, Assistência Social e Escola de Futebol BEC', 'Quem cuida da cidade também precisa ser escutado.', 'Os sítios de Beberibe guardam histórias antigas.'],
     ['Sítio Lucas', 'No sítio, a casa-grande, o engenho e a casa de farinha guardam a vida de quem trabalhou a terra.', 'Casa-grande, engenho, casa de farinha, capelinha e horta', 'A memória do campo foi escutada e protegida.', 'Mais adiante, a água doce brota na praia.'],
