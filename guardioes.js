@@ -91,8 +91,10 @@
   ENTRADAS.forEach((e, i) => {
     if (!e) return;
     const g = fi(i + 1);
-    const q = ['', 'cantadeli', 'raimundo', 'tico', 'duda', 'joaquim'][i];
-    CENAS['dist' + i] = [g([q, 'nina'], q, 'Chegamos a ' + e[0] + '! ' + e[1]), g(['dandara', 'nina'], 'dandara', e[2])];
+    const q = ['', 'cantadeli', 'raimundo', 'tico', 'duda', 'joaquim'][i], adulto = ['cantadeli', 'raimundo'].includes(q);
+    /* a turma toda chega junta; o anfitrião do lugar (adulto que espera no cais, ou o amigo que conhece a região) conta a primeira parte */
+    const turma = ['dandara', 'nina', 'tico', 'henrique', 'duda', 'joaquim'].concat(adulto ? [q] : []), outro = ['', 'dandara', 'henrique', 'nina', 'tico', 'dandara'][i];
+    CENAS['dist' + i] = [g(turma, q, 'Chegamos a ' + e[0] + '! ' + e[1]), g(turma, outro, e[2])];
   });
   [CENA_ANTES, CENA_APOS].forEach(o => Object.keys(o).forEach(k => { delete o[k]; }));
   CENA_APOS[NF - 1] = 'final';

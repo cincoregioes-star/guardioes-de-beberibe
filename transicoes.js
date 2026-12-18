@@ -6,31 +6,31 @@
   const NOME_ILHA = ['Morro Branco', 'Centro de Beberibe', 'Sítio Lucas', 'Praia das Fontes e Uruaú', 'Distritos do litoral', 'Distritos do interior'];
   /* cada filme: [personagens no barco, legendas...] */
   const FILMES = {
-    1: { quem: ['dandara', 'nina', 'joaquim'], falas: [
+    1: { quem: ['dandara', 'nina', 'tico', 'henrique', 'duda', 'joaquim', 'sheldon'], falas: [
       'Na falésia, a turma montou o primeiro pedaço do mapa. As cores da areia voltaram a brilhar.',
       'Mas uma névoa cinzenta subiu do mar. Era o Troll do Esquecimento, apagando o nome dos lugares.',
       'O mapa mostrou o próximo caminho: o Centro de Beberibe, onde mora quem cuida da cidade.',
-      'A jangada zarpou. No cais, o Orientador Cantadeli já esperava, de braços abertos.'] },
-    2: { quem: ['dandara', 'nina', 'cantadeli'], falas: [
+      'A jangada zarpou com os seis amigos e o Sheldon a bordo. No cais, o Orientador Cantadeli já esperava, de braços abertos.'] },
+    2: { quem: ['dandara', 'nina', 'tico', 'henrique', 'duda', 'joaquim', 'sheldon'], falas: [
       'No Centro, a praça voltou a ter música e as secretarias voltaram a abrir as portas.',
       'Mas o Troll jogou outra névoa: agora ele queria que o povo esquecesse de quem trabalhou a terra.',
       'O mapa brilhou no rumo do Sítio Lucas, onde a casa-grande e a casa de farinha guardam o passado.',
-      'Seu Raimundo acenou da margem: "Venham escutar como a farinha chegava à mesa!"'] },
-    3: { quem: ['dandara', 'nina', 'raimundo'], falas: [
+      'A turma toda desembarcou no sítio, e Seu Raimundo acenou da margem: "Venham escutar como a farinha chegava à mesa!"'] },
+    3: { quem: ['dandara', 'nina', 'tico', 'henrique', 'duda', 'joaquim', 'sheldon'], falas: [
       'No sítio, a turma escutou as histórias de quem plantou, colheu e moeu a mandioca.',
       'A névoa do Troll ficou mais fraca. Cada história lembrada era um pedaço dela que sumia.',
       'Agora o mapa apontava para a água: a Praia das Fontes e a lagoa do Uruaú.',
-      'Tico já estava na beira da lagoa, avisando: "Lá, tudo precisa de cuidado!"'] },
-    4: { quem: ['dandara', 'nina', 'tico'], falas: [
+      'Tico, que conhece a lagoa desde pequeno, foi para a proa da jangada e avisou: "Lá, tudo precisa de cuidado!"'] },
+    4: { quem: ['dandara', 'nina', 'tico', 'henrique', 'duda', 'joaquim', 'sheldon'], falas: [
       'Água doce nascendo na areia, dunas e lagoa: a turma aprendeu que a natureza também tem memória.',
       'O Troll tentou sujar a praia com lixo e esquecimento, mas a turma limpou cada cantinho.',
       'O mapa agora cruzava o mar, rumo a Parajuru, Sucatinga e Paripueira.',
-      'Duda gritou do cais: "Os pescadores vão ensinar como o vento e a maré mandam por aqui!"'] },
-    5: { quem: ['dandara', 'nina', 'duda'], falas: [
+      'Duda apontou para o cais: "Os pescadores vão ensinar como o vento e a maré mandam por aqui!"'] },
+    5: { quem: ['dandara', 'nina', 'tico', 'henrique', 'duda', 'joaquim', 'sheldon'], falas: [
       'Com os pescadores, a turma aprendeu a respeitar o vento, a maré e o trabalho de quem vive do mar.',
       'Quase todo o mapa estava de volta. O Troll do Esquecimento, enfraquecido, correu para o interior.',
       'Sobrou um último caminho: Itapeim, Serra do Félix e Forquilha, onde ele se escondeu.',
-      'Joaquim já tinha subido a serra: "Falta pouco! Vamos juntar tudo o que a gente aprendeu!"'] }
+      'Joaquim foi o primeiro a saltar da jangada: "Falta pouco! Vamos juntar tudo o que a gente aprendeu!"'] }
   };
   window.RR_FILMES = FILMES;
 
@@ -44,13 +44,14 @@
   #transicao .tMar{position:absolute;left:0;right:0;bottom:0;height:34%;background:linear-gradient(rgba(20,110,170,0),rgba(20,110,170,.55) 35%,rgba(8,60,120,.85));overflow:hidden}
   #transicao .tOnda{position:absolute;left:-10%;width:120%;height:14px;border-radius:50%;background:rgba(255,255,255,.35);animation:tOnda 3.2s ease-in-out infinite}
   @keyframes tOnda{0%,100%{transform:translateX(-3%)}50%{transform:translateX(3%)}}
-  #transicao .tBarco{position:absolute;bottom:14%;left:0;width:min(46vw,340px);animation:tNavega 21s linear forwards}
+  #transicao .tBarco{position:absolute;bottom:14%;left:0;width:min(62vw,470px);animation:tNavega 21s linear forwards}
   @keyframes tNavega{from{transform:translateX(-60%)}to{transform:translateX(calc(100vw + 20%))}}
   #transicao .tBalanco{position:relative;animation:tBalanco 2.6s ease-in-out infinite;transform-origin:50% 90%}
   @keyframes tBalanco{0%,100%{transform:rotate(-2.2deg) translateY(0)}50%{transform:rotate(2.2deg) translateY(-5px)}}
   #transicao .tBalanco>img{display:block;width:100%;height:auto;filter:drop-shadow(0 10px 8px rgba(0,0,0,.4))}
-  #transicao .tTrip{position:absolute;left:0;right:0;bottom:46%;display:flex;justify-content:center;gap:0;align-items:flex-end}
-  #transicao .tTrip img{height:min(30vw,190px);width:auto;margin:0 -3%;filter:drop-shadow(0 4px 4px rgba(0,0,0,.4))}
+  #transicao .tTrip{position:absolute;left:4%;right:4%;bottom:36%;z-index:2;display:flex;justify-content:center;gap:0;align-items:flex-end}
+  #transicao .tTrip img{height:min(15vw,112px);width:auto;margin:0 -2%;filter:drop-shadow(0 4px 4px rgba(0,0,0,.4))}
+  #transicao .tTrip img.cao{height:min(9vw,70px)}
   #transicao .tGaivota{position:absolute;top:10%;width:min(26vw,170px);animation:tGaivota 17s linear infinite;opacity:.95}
   @keyframes tGaivota{from{transform:translate(110vw,0)}50%{transform:translate(50vw,-18px)}to{transform:translate(-40vw,8px)}}
   #transicao .tCap{position:absolute;left:0;right:0;top:max(22px,env(safe-area-inset-top));text-align:center;font-family:"Lilita One",inherit;text-shadow:0 3px 0 rgba(0,0,0,.55),0 0 18px rgba(0,0,0,.6);animation:tTitulo 4.6s ease-out forwards;pointer-events:none}
@@ -94,7 +95,7 @@
         `<img class="tFundo" src="${fundo}" alt="">` +
         `<img class="tGaivota" src="${IMG('mar/gaivotas')}" alt="" style="animation-delay:-4s"><img class="tGaivota" src="${IMG('mar/gaivotas')}" alt="" style="top:19%;width:min(18vw,120px);animation-delay:-11s;animation-duration:23s">` +
         `<div class="tMar">${[8, 30, 52, 74].map((t, k) => `<i class="tOnda" style="top:${t}%;animation-delay:${-k * .7}s;opacity:${.55 - k * .08}"></i>`).join('')}</div>` +
-        `<div class="tBarco" style="animation-duration:${(F.falas.length * dur + 800) / 1000}s"><div class="tBalanco"><div class="tTrip">${F.quem.map(q => `<img src="${persSrc(q)}" alt="">`).join('')}</div><img src="${IMG('mar/jangada')}" alt=""></div></div>`) +
+        `<div class="tBarco" style="animation-duration:${(F.falas.length * dur + 800) / 1000}s"><div class="tBalanco"><img src="${IMG('mar/jangada')}" alt=""><div class="tTrip">${F.quem.map(q => `<img${q === 'sheldon' ? ' class="cao"' : ''} src="${persSrc(q)}" alt="">`).join('')}</div></div></div>`) +
       `<div class="tCap"><small>Capítulo ${i + 1}</small><b>${NOME_ILHA[i]}</b></div>` +
       `<button class="tPular" type="button">Pular</button>` +
       `<div class="tLegenda"><p id="tTxt"></p><div class="tPontos">${F.falas.map(() => '<i></i>').join('')}</div></div>`;
