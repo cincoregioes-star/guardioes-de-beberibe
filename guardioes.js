@@ -49,7 +49,12 @@
      'Um parque cuidado é lugar de encontro para todas as idades.',
      'Ser guardião é conhecer o lugar, escutar quem chegou antes e cuidar do que é de todos.']
   ];
-  NOMES.forEach((arr, i) => arr.forEach((n, k) => { if (ILHAS[i] && ILHAS[i].cons[k]) { ILHAS[i].cons[k][0] = n; LUGARES[n] = [txtLugar[i][k]]; } }));
+  NOMES.forEach((arr, i) => arr.forEach((n, k) => {
+    const cs = ILHAS[i] && ILHAS[i].cons; if (!cs) return;
+    const kk = k === arr.length - 1 ? cs.length - 1 : k;      // a última (ponte ou casa final) fica no fim, depois das fases extras
+    if (cs[kk]) { cs[kk][0] = n; LUGARES[n] = [txtLugar[i][k]]; }
+  }));
+  ILHAS.forEach((I, i) => I.cons.forEach((c, k) => { const f = FASES[INICIO[i] + k]; if (f && f.extra) LUGARES[c[0]] = [f.txt]; }));
   ELOGIOS.splice(0, ELOGIOS.length, 'Boa!', 'Muito bem!', 'Arretado!', 'Que equipe!', 'Eita, coisa linda!', 'Guardião em ação!', 'Excelente!');
   TITULOS.splice(0, TITULOS.length, [0, 'Curioso'], [2, 'Explorador'], [4, 'Aprendiz de Guardião'], [6, 'Guardião de Morro Branco'], [12, 'Guardião do Centro'], [18, 'Guardião do Sítio'], [24, 'Guardião do Litoral'], [30, 'Guardião do Interior'], [36, 'Guardião de Beberibe']);
 
