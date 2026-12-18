@@ -14,9 +14,9 @@
   document.head.appendChild(st);
   const P = [ // [arquivo, classe, x%, y% (pés), largura%]
     ['guirlanda', 'nGuir', 49, 12, 24],
-    ['arvore', 'nArv', 72, 58, 9],
+    ['arvore', 'nArv', 50, 64, 8],
     ['noel', 'nNoel', 49, 44, 5],
-    ['renas', 'nRenas', 73, 68, 8.5],
+    ['renas', 'nRenas', 70, 71, 8.5],
     ['treno', '', 83, 65, 8.5]
   ];
   function montar() {

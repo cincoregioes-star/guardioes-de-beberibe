@@ -129,7 +129,20 @@
   const posEnfeite = (p, nome) => { const w = W_DECOR[nome] || W_ENF; return { l: p[0] - w / 2, t: p[1] - w * AR * .78, w }; };
   /* ===== construções douradas: o lugar de cada uma (a construção k do distrito usa o k-ésimo lugar) ===== */
   const EXTRA = [[50, 50], [44, 46], [58, 52], [40, 56], [62, 40], [36, 40]];
+  /* lugares das 15 construções de cada ilha (arte nova): centros dos terrenos cercados, com 2 ou 3 prédios por terreno */
+  const TERRENOS = [null,
+    [[45,22],[34,33],[63,31],[27,48],[73,45],[40,59],[62,55]],
+    [[55,34],[45,45],[71,43],[34,52],[60,53],[48,62]],
+    [[30,47],[40,37],[51,46],[73,46],[41,56],[62,56],[53,66]],
+    [[52,32],[35,46],[69,45],[57,55],[48,63],[45,42],[76,52]],
+    [[53,27],[37,36],[67,36],[27,48],[51,46],[62,55],[43,62]]];
+  const SLOT = [[-3.2,.2],[3.2,1.8],[0,4.2]], W_SPOT = 8;
+  const SPOTS = TERRENOS.map((T, i) => {
+    if (!T) return i === 0 ? [[46,33],[58,32],[40,40],[52,40],[64,40],[34,47],[46,47],[58,47],[70,47],[40,54],[52,54],[64,54],[76,54],[28,61],[64,61]].map(p => [p[0], p[1], W_SPOT]) : null;
+    return Array.from({ length: 15 }, (_, k) => { const t = T[k % T.length], s = SLOT[Math.floor(k / T.length)] || SLOT[2]; return [t[0] + s[0], t[1] + s[1] + 3, W_SPOT]; });
+  });
   const spotCons = (art, k) => {   // [x, y do chão, largura em % da ilha]
+    if (SPOTS[art] && SPOTS[art][k]) return SPOTS[art][k];
     const L = LOTES[art].length;
     if (k < L) return [LOTES[art][k][0], LOTES[art][k][1] + DY_LOTE + 2, 11.5];
     const e = ENFEITES[art][k - L]; if (e) return [e[0], e[1] + 1, 9.5];
