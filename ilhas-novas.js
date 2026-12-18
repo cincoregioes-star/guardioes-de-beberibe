@@ -286,7 +286,7 @@ window.RR_NOVAS_APLICAR = function (c) {
       if (forte && ob2 !== ob) metas.push(META[ob2]);
       const nc = 5;
       metas.push({ t: 'cor', c: (k + j) % 5, n: 8 + Math.floor(j * .6) + Math.floor(k / 4) }); if (forte && j > 4) metas.push({ t: 'cor', c: (k + j + 2) % 5, n: 8 + Math.floor(j / 2) + Math.floor(k / 4) });
-      FASES.push({ nome: e[0], cores: nc, moves: 38 + Math.floor(j / 2) + Math.floor(k / 2) + (forte ? 2 : 0), mask, obs: grid.map(a => a.join('')), goals: metas,
+      FASES.push({ nome: e[0], cores: nc, moves: 42 + Math.floor(j / 2) + Math.floor(k / 3) + (forte ? 1 : 0) - (j > 6 ? 2 : 0), mask, obs: grid.map(a => a.join('')), goals: metas,
         txt: e[1], dica: e[2], perg: [e[3], [e[4], e[5], e[6]]], nova: true, extra: false, cons20: 'i' + String(ilha + 1).padStart(2, '0') + '-' + String(j + 1).padStart(2, '0') });
     });
     const b = JSON.parse(JSON.stringify(FASES.find(f => f.troll))); b.nome = 'Ponte Dourada de ' + N.nome; b.nova = true; b.extra = false; FASES.push(b);
