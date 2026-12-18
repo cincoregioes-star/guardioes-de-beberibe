@@ -232,20 +232,64 @@ window.RR_NOVAS = [
    das ilhas 1 a 6 e recebe nome, texto, dica e pergunta próprios. A última fase de cada ilha (a ponte) vira chefe em bosses.js. */
 window.RR_NOVAS_APLICAR = function (c) {
   const { ILHAS, FASES, QTD, INICIO } = c;
-  const pool = FASES.filter(f => !f.troll), troll0 = FASES.find(f => f.troll);
-  const clone = o => JSON.parse(JSON.stringify(o));
+  const F = '11111111';
+  /* formas de tabuleiro (as 6 primeiras já existiam) */
+  const MASKS = [
+    [F, F, F, F, F, F, F, F],
+    ['01111110', F, F, F, F, F, F, '01111110'],
+    ['00111100', '01111110', F, F, F, F, '01111110', '00111100'],
+    [F, '10011001', F, F, F, F, '10011001', F],
+    ['00011000', '00111100', '01111110', F, F, '01111110', '00111100', '00011000'],
+    ['01100110', F, F, F, F, '01111110', '00111100', '00011000'],
+    ['11100111', '11100111', F, F, F, F, '11100111', '11100111'],
+    ['00011000', '00011000', F, F, F, F, '00011000', '00011000'],            // cruz
+    ['11000011', '11100111', '01111110', '00111100', '00111100', '01111110', '11100111', '11000011'], // ampulheta
+    ['11111111', '10000001', '10111101', '10111101', '10111101', '10111101', '10000001', '11111111'].map(r => r.replace(/0/g, '1')), // cheio (reserva)
+    [F, '11111111', '01111110', '00111100', '00111100', '01111110', F, F],
+    ['10000001', '11000011', '11100111', F, F, '11100111', '11000011', '10000001'],  // losango largo
+    ['00111100', F, F, '11000011', '11000011', F, F, '00111100'],               // anel
+    ['11011011', F, '01111110', F, F, '01111110', F, '11011011']
+  ];
+  /* cada ilha tem uma "assinatura": quais obstáculos usa, e em que ordem aparecem como meta */
+  const ASSINA = [
+    ['c', 'g'], ['g', 'c'], ['c', 'p'], ['g', 'p'], ['k', 'c'], ['c', 'g', 'k'], ['p', 'k'],
+    ['g', 'k'], ['c', 'p', 'g'], ['k', 'p'], ['c', 'k', 'g'], ['p', 'g', 'c'], ['g', 'c', 'k', 'p'], ['c', 'g', 'k', 'p']
+  ];
+  const META = { c: { t: 'caixa' }, g: { t: 'gelo' }, k: { t: 'corrente' }, p: { t: 'celular' } };
+  const rng = s => () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296;
+  /* padrões de colocação: cada um devolve uma lista de [linha, coluna] */
+  const PAD = [
+    (r) => [2, 3, 4, 5].flatMap(rw => [[rw, 0], [rw, 7]]).concat([[3, 3], [3, 4], [4, 3], [4, 4]]),        // laterais + centro
+    (r) => { const o = []; for (let c = 1; c < 7; c++) { o.push([3, c]); } return o; },                     // faixa central
+    (r) => { const o = []; for (let q = 0; q < 8; q++) { o.push([1 + (q % 6), q]); } return o; },            // diagonal
+    (r) => { const o = []; for (let q = 0; q < 8; q++) { o.push([6 - (q % 6), q]); } return o; },            // outra diagonal
+    (r) => { const o = []; for (let rw = 2; rw <= 5; rw++) { o.push([rw, 2], [rw, 5]); } return o; },          // duas colunas
+    (r) => { const o = []; for (let rw = 1; rw <= 6; rw++) for (let c = 0; c < 8; c++) if ((rw + c) % 3 === 0) o.push([rw, c]); return o; }, // xadrez espaçado
+    (r) => { const o = []; for (let c = 0; c < 8; c++) { o.push([1, c], [6, c]); } return o; },               // moldura em cima e embaixo
+    (r) => { const o = []; for (let rw = 1; rw <= 6; rw++) for (let c = 0; c < 8; c++) if (r() < .22) o.push([rw, c]); return o; }, // salpicado
+    (r) => [[2, 2], [2, 5], [3, 3], [3, 4], [4, 3], [4, 4], [5, 2], [5, 5]],                                 // X pequeno
+    (r) => { const o = []; for (let c = 0; c < 8; c++) { o.push([2, c]); if (c % 2 === 0) o.push([5, c]); } return o; } // duas faixas
+  ];
   window.RR_NOVAS.forEach((N, k) => {
-    const ilha = ILHAS.length, ini = FASES.length;
+    const ilha = ILHAS.length, ini = FASES.length, sig = ASSINA[k % ASSINA.length];
     ILHAS.push({ nome: N.nome, tema: N.tema, ceu: N.ceu, cons: [] });
     N.fases.forEach((e, j) => {
-      const f = clone(pool[(j * 9 + k * 4 + 13) % pool.length]);
-      delete f.troll; delete f.dif; delete f.torres; delete f.especial;
-      f.goals = f.goals.map(g => g.t === 'cor' ? { t: 'cor', c: g.c, n: g.n + Math.floor((k + 1) / 3) } : g);
-      f.nome = e[0]; f.txt = e[1]; f.dica = e[2]; f.perg = [e[3], [e[4], e[5], e[6]]];
-      f.nova = true; f.extra = false; f.cons20 = 'i' + String(ilha + 1).padStart(2, '0') + '-' + String(j + 1).padStart(2, '0');
-      FASES.push(f);
+      const r = rng(104729 * (k + 2) + 977 * (j + 3)), mask = MASKS[(k * 5 + j * 3 + (j > 4 ? 1 : 0)) % MASKS.length];
+      const forte = j % 3 === 2, ob = sig[(j + (j > 5 ? 1 : 0)) % sig.length], ob2 = sig[(j + 1) % sig.length];
+      const grid = Array.from({ length: 8 }, () => '........'.split(''));
+      const pega = (lista, ch, max) => { let n = 0; for (const [rw, cl] of lista) { if (n >= max) break; if (mask[rw] && mask[rw][cl] === '1' && grid[rw][cl] === '.') { grid[rw][cl] = ch; n++; } } return n; };
+      const base = PAD[(k * 3 + j * 7) % PAD.length](r);
+      let q1 = pega(base, ob, 6 + Math.floor(k / 4) + j % 3);
+      if (forte || j > 6) pega(PAD[(k + j * 5 + 2) % PAD.length](r), ob2, 3 + (j > 6 ? 2 : 0) + Math.floor(k / 6));
+      if (!q1) q1 = pega(PAD[7](r), ob, 8);
+      const metas = [META[ob]];
+      if (forte && ob2 !== ob) metas.push(META[ob2]);
+      const nc = 5;
+      metas.push({ t: 'cor', c: (k + j) % 5, n: 8 + Math.floor(j * .6) + Math.floor(k / 4) }); if (forte && j > 4) metas.push({ t: 'cor', c: (k + j + 2) % 5, n: 8 + Math.floor(j / 2) + Math.floor(k / 4) });
+      FASES.push({ nome: e[0], cores: nc, moves: 38 + Math.floor(j / 2) + Math.floor(k / 2) + (forte ? 2 : 0), mask, obs: grid.map(a => a.join('')), goals: metas,
+        txt: e[1], dica: e[2], perg: [e[3], [e[4], e[5], e[6]]], nova: true, extra: false, cons20: 'i' + String(ilha + 1).padStart(2, '0') + '-' + String(j + 1).padStart(2, '0') });
     });
-    const b = clone(troll0); b.nome = 'Ponte Dourada de ' + N.nome; b.nova = true; b.extra = false; FASES.push(b);
+    const b = JSON.parse(JSON.stringify(FASES.find(f => f.troll))); b.nome = 'Ponte Dourada de ' + N.nome; b.nova = true; b.extra = false; FASES.push(b);
     QTD.push(N.fases.length + 1); INICIO.push(ini);
   });
   FASES.forEach((f, i) => { f.id = i; });
