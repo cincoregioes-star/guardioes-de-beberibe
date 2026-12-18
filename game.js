@@ -836,7 +836,7 @@ function preFase(L) {
 /* a fase começa com transição: zoom e, nos chefes, a apresentação cinematográfica */
 function comecarFase(L) {
   const F = FASE(L), i = ilhaDeFase(L), ir = () => RREfx.cobrir('zoom', () => iniciarFase(L), { som: 'whoosh' });
-  if (F.troll && !S.chefes[L]) { S.chefes[L] = 1; guardar(); RREfx.chefe(F.nome, ILHAS[i].nome, ir, { final: L === FINAL1 || L === FINAL2 }); } else ir();
+  if (F.troll && !S.chefes[L]) { S.chefes[L] = 1; guardar(); RREfx.chefe(F.nome, ILHAS[i].nome, ir, { final: L === FINAL1 || L === FINAL2, filtro: F.chefeFiltro }); } else ir();
 }
 function retratoHtml(F, i, L) {
   if (F.troll) return TROLL('100%', 'retrato');
@@ -1107,7 +1107,7 @@ function iniciarFase(L) {
   for (const row of G.cells) for (const c of row) if (c.p) { c.p.y = c.r - 9 - (7 - c.r) * .35 - Math.random() * .3; }
   $('retrato').innerHTML = retratoHtml(F, i, L);
   $('retrato').classList.toggle('vilao', !!F.troll);
-  $('castelo').innerHTML = F.troll ? `<div class="vilaoGrande">${TROLL('100%')}</div>` : '';
+  $('castelo').innerHTML = F.troll ? `<div class="vilaoGrande"${F.chefeFiltro ? ` style="filter:${F.chefeFiltro}"` : ''}>${TROLL('100%')}</div>` : '';
   $('faseTag').textContent = esp ? `${TIPOS[F.tipo].nome} · ${F.nome}` : `Fase ${L + 1} · ${I.nome}`;
   $('tabFase').textContent = esp ? TIPOS[F.tipo].icone + ' Especial' : `Fase ${L + 1}`;
   montarEstrelas(F);
@@ -1550,7 +1550,7 @@ async function vitoria() {
   setTimeout(() => { if (est === 3) { voz('excelente'); } else voz('muito-bem'); }, 1400);
   const nomeResp = esp ? F.nome : `Fase ${L + 1}`;
   janela(`<div class="resMedalha">${RRMeta.medalhaHtml(est, 72)}<div class="estGrandes">${estH}</div><p class="resNomeMed">${RRMeta.nomeMedalha(est)}</p></div>
-    <p style="margin:0;font-weight:900;color:#24365f">${F.troll ? 'Você derrotou o Troll do Esquecimento!' : 'Muito bem!'}</p>
+    <p style="margin:0;font-weight:900;color:#24365f">${F.troll ? 'Você derrotou o ' + F.nome + '!' : 'Muito bem!'}</p>
     <div class="resTabela um"><div><span>Pontuação</span><b>${RRMeta.fmtN(pts)}${pts > recAnt ? ' <i class="novoRec">Novo recorde!</i>' : ''}</b></div></div>
     <div class="premio"><span>${IC.cristal(30)}+${cristais}</span><span>${IC.moeda(30)}+${moedas}</span>${chaves ? `<span class="chavesGanhas">${CHAVE(30)}+${chaves}</span>` : ''}</div>${relH}
     ${primeiraEsp && F.premio.inv ? `<p class="itensGanhos">Itens: ${Object.keys(F.premio.inv).map(k => `+${F.premio.inv[k]} ${NOMES_REF[k]}`).join(' · ')}</p>` : ''}

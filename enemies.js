@@ -23,7 +23,7 @@
   const faseDoChefe = pct => pct <= .33 ? 3 : pct <= .66 ? 2 : 1;
   /* chefes que ficam mais agressivos na fase 3 de combate (lançam uma caixa a mais por ataque) */
   const ENFURECE = ['C1', 'C2', 49];
-  const enfurece = L => ENFURECE.includes(L) || (typeof L === 'number' && L >= 50 && L % 10 === 9);
+  const enfurece = L => ENFURECE.includes(L) || (typeof L === 'number' && root.RRFases && root.RRFases.FASES[L] && root.RRFases.FASES[L].chefeIlha !== undefined) || (typeof L === 'number' && L >= 50 && L % 10 === 9);
 
   root.RREnemies = { CATALOGO, FASES_CHEFE, faseDoChefe, enfurece };
 })(window);

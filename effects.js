@@ -135,7 +135,7 @@
       for (let k = 0; ocupado && k < 200; k++) await new Promise(r => setTimeout(r, 50));
       ocupado = true; ajustarCv(); const c = camada(), t = texto(); let fim = false, tm = 0;
       el.classList.add('on', 'bloqueia', 'cena'); c.className = 'efxCamada ' + (o.estilo || 'cinema');
-      c.innerHTML = (o.img ? `<img class="efxImg ${o.imgCls || ''}" src="${o.img}" alt="">` : '') + '<i class="efxVinheta"></i>';
+      c.innerHTML = (o.img ? `<img class="efxImg ${o.imgCls || ''}" src="${o.img}" alt=""${o.imgFiltro ? ` style="filter:${o.imgFiltro}"` : ''}>` : '') + '<i class="efxVinheta"></i>';
       c.style.opacity = '1'; el.style.opacity = '0';
       const ap = el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: dur(450), fill: 'forwards' }); await ap.finished.catch(() => { }); el.style.opacity = '1'; ap.cancel();
       if (o.som) som(o.som); if (o.voz) setTimeout(() => voz(o.voz, true), 300);
@@ -165,7 +165,7 @@
   function chefe(nome, sub, depois, opts) {
     opts = opts || {};
     return quadro({
-      estilo: 'chefe', som: 'boss-intro', img: 'assets/img/personagens/troll-corpo.webp', imgCls: 'chefeImg',
+      estilo: 'chefe', som: 'boss-intro', img: 'assets/img/personagens/troll-corpo.webp', imgCls: 'chefeImg', imgFiltro: opts.filtro,
       linhas: [{ t: opts.final ? 'BATALHA FINAL' : 'CHEFE', cls: 'peq verm' }, { t: nome, cls: 'gde verm' }, { t: sub || '', cls: 'med' }],
       particulas: 30, rajadas: 3, partOpts: { vel: 7, g: .1, vida: 60, cores: ['#ff3b30', '#ff9b2f', '#2a0a3a', '#ffffff'] }, tempo: 4200, travar: 1000, depois
     });
