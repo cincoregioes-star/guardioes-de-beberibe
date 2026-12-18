@@ -3,7 +3,7 @@
    em window.RR_VIDEOS (assets/video/lista.js), o vídeo gerado no Flow toca no lugar da animação, com as mesmas legendas. */
 (function () {
   'use strict';
-  const NOME_ILHA = ['Morro Branco', 'Centro de Beberibe', 'Sítio Lucas', 'Praia das Fontes e Uruaú', 'Distritos do litoral', 'Distritos do interior'];
+  const NOME_ILHA = ['Morro Branco', 'Centro de Beberibe', 'Sítio Lucas', 'Praia das Fontes e Uruaú', 'Distritos do litoral', 'Distritos do interior'].concat((window.RR_NOVAS || []).map(n => n.nome));
   /* cada filme: [personagens no barco, legendas...] */
   const FILMES = {
     1: { quem: ['dandara', 'nina', 'tico', 'henrique', 'duda', 'joaquim', 'sheldon'], falas: [
@@ -32,6 +32,7 @@
       'Sobrou um último caminho: Itapeim, Serra do Félix e Forquilha, onde ele se escondeu.',
       'Joaquim foi o primeiro a saltar da jangada: "Falta pouco! Vamos juntar tudo o que a gente aprendeu!"'] }
   };
+  (window.RR_NOVAS || []).forEach((N, k) => { FILMES[6 + k] = { quem: ['dandara', 'nina', 'tico', 'henrique', 'duda', 'joaquim', 'sheldon'], falas: N.film }; });
   window.RR_FILMES = FILMES;
 
   const css = document.createElement('style');
@@ -119,7 +120,7 @@
   /* a história das chegadas passa a ser o filme + a conversa curta que já existia */
   const historiaOrig = window.historia;
   window.historia = function (nome, depois) {
-    const m = /^dist(\d)$/.exec(nome || '');
+    const m = /^dist(\d+)$/.exec(nome || '');
     if (m && FILMES[+m[1]] && !(S.cenas || {})['tr' + m[1]]) return transicao(+m[1], () => historiaOrig(nome, depois));
     return historiaOrig(nome, depois);
   };
@@ -136,11 +137,11 @@
 
   /* botão "História": rever o começo e cada chegada */
   function janelaHistoria() {
-    const vistos = [1, 2, 3, 4, 5].filter(i => (S.cenas || {})['tr' + i] || ilhaAtual() >= i);
+    const vistos = Array.from({ length: NOME_ILHA.length - 1 }, (_, n) => n + 1).filter(i => (S.cenas || {})['tr' + i] || ilhaAtual() >= i);
     const linhas = [`<button class="btn" data-a="rv0" style="width:100%;margin:6px 0">O começo: a garrafa e o mapa</button>`]
       .concat(vistos.map(i => `<button class="btn" data-a="rv${i}" style="width:100%;margin:6px 0">Capítulo ${i + 1} · ${NOME_ILHA[i]}</button>`)).join('');
     janela(`<h3>Rever a história</h3><p>Escolha um trecho para assistir de novo.</p>${linhas}`,
-      { rib: 'A história', gb: true, acao: a => { const n = /^rv(\d)$/.exec(a); if (!n) return; fecharJanela(); setTimeout(() => (+n[1] === 0 ? historia('inicio') : transicao(+n[1])), 200); } });
+      { rib: 'A história', gb: true, acao: a => { const n = /^rv(\d+)$/.exec(a); if (!n) return; fecharJanela(); setTimeout(() => (+n[1] === 0 ? historia('inicio') : transicao(+n[1])), 200); } });
   }
   const bt = document.createElement('button'); bt.id = 'gbHist'; bt.type = 'button'; bt.textContent = 'História';
   bt.onclick = () => { som('click'); janelaHistoria(); };

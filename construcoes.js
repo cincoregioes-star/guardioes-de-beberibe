@@ -82,7 +82,7 @@
         const fim = k === n - 1;
         if (fim && !ult) { I.cons.push(['Ponte Dourada para ' + (ILHAS[i + 1] ? ILHAS[i + 1].nome : 'o Reino'), 'ponte', 0, 'ponte', g]); continue; }
         const arq = fim ? 'castelo' : k < 3 ? GRANDES[(i * 3 + k) % GRANDES.length] : PEQUENOS[(i + k) % PEQUENOS.length];
-        const v = vs[k % vs.length], fx = root.RRFases && root.RRFases.FASES[g], nome = fim ? 'Cidadela da Paz' : (fx && fx.extra) ? fx.nome : `${NOMES[arq]} ${v[0]} ${v[1]}`;
+        const v = vs[k % vs.length], fx = root.RRFases && root.RRFases.FASES[g], nome = fim ? 'Cidadela da Paz' : (fx && (fx.extra || fx.nova)) ? fx.nome : `${NOMES[arq]} ${v[0]} ${v[1]}`;
         I.cons.push([nome, `ark:${arq}:${(i + k * 2) % 6}:${(i * 2 + k) % 6}`, 0, 'predio', g]);
       }
     });
@@ -94,13 +94,14 @@
     if (_m) return _m; _m = {};
     const F = root.RRFases; if (!F) return _m;
     const orig = [], ex = [];
-    F.FASES.forEach((f, i) => { if (f.extra) ex.push(i); else orig.push(i); });
+    F.FASES.forEach((f, i) => { if (f.extra) ex.push(i); else if (!f.cons20) orig.push(i); });
     orig.forEach((g, n) => { _m[g] = (root.RR_CONSTRUCOES || []).includes(n + 1) ? String(n + 1).padStart(3, '0') : null; });
     ex.forEach((g, n) => {
       if ((root.RR_CONSTRUCOES_E || []).includes(n + 1)) { _m[g] = 'e' + String(n + 1).padStart(3, '0'); return; }
       const ilha = F.ilhaDe(g), base = orig.filter(o => F.ilhaDe(o) === ilha && _m[o]);
       _m[g] = base.length ? _m[base[n % base.length]] : null;
     });
+    F.FASES.forEach((f, i) => { if (f.cons20) _m[i] = '../construcoes20/' + f.cons20; });
     return _m;
   }
   const arte3d = g => mapa()[g] || null;

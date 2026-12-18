@@ -26,10 +26,12 @@
     ['A gente aprende mais quando escuta quem chegou antes.', 'E cuida melhor quando conhece o lugar.'],
     ['Falta pouco para o chefe desta ilha.', 'Então vamos guardar os boosters para a batalha!']];
   const SHELDON = ['Au! Au!'];
+  const REACAO = ['Boa dica! Vou lembrar disso.', 'Então vamos cuidar disso juntos!', 'Faz sentido. Vamos em frente!', 'Agora entendi melhor este lugar.'];
+  const parNova = (i, L) => { const f = FASES[L - 1] || FASES[L]; return [f.dica || GERAL[0][0], REACAO[(L + i) % REACAO.length]]; };
   const cont = {}; let n = 0;
   for (let L = 4; L < NF - 1; L += 5) {
     const i = ilhaDe(L); if (L === INICIO[i] + QTD[i] - 1) continue;   // a última fase da ilha é a batalha do chefe, com cena própria
-    const k = cont[i] = (cont[i] || 0) + 1, par = ((TEXTOS[i] || GERAL)[(k - 1) % 3]);
+    const k = cont[i] = (cont[i] || 0) + 1, par = TEXTOS[i] ? TEXTOS[i][(k - 1) % 3] : parNova(i, L);
     const A = FR[n % 6], B = FR[(n + 3) % 6], fi = 'ilha-' + (Math.min(i, 7) + 1), nome = 'c5_' + (L + 1);
     const com = n % 4 === 3;
     CENAS[nome] = com ? [fala(fi, [A, 'sheldon', B], A, par[0]), fala(fi, [A, 'sheldon', B], 'sheldon', SHELDON[0]), fala(fi, [A, 'sheldon', B], B, par[1])]

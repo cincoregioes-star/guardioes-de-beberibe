@@ -89,6 +89,8 @@
     novoIni.forEach((v, i) => { INICIO[i] = v; });
     FASES.forEach((f, i) => { f.id = i; });
   }
+  /* ilhas 7 a 20 (ilhas-novas.js) */
+  if (root.RR_NOVAS && root.RR_NOVAS_APLICAR) root.RR_NOVAS_APLICAR({ ILHAS, FASES, QTD, INICIO });
 
   /* ================= FASES ESPECIAIS =================
      tipo: bonus (recompensas), secreta (escondida até ser liberada), desafio, sobrevivencia, chefe.

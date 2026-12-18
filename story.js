@@ -228,6 +228,7 @@ Object.assign(CENA_ANTES, { 0: 'rei_pedido', 3: 'vizir1', 5: 'vizir2' });
 /* cada distrito começa com um pedido da realeza; se já havia uma conversa do distrito, ela vem logo depois */
 const REAIS = ['rainha', 'rei', 'lia', 'ravi'];
 for (let i = 1; i < NI; i++) {
+  if (!CAPITULOS[i]) continue;
   const cap = CAPITULOS[i], L0 = INICIO[i], quem = REAIS[i % 4], antiga = CENA_ANTES[L0] ? CENAS[CENA_ANTES[L0]] : [], fundo = 'ilha-' + (ARTE(i) + 1);
   const pedido = { rainha: 'Léo, o distrito', rei: 'Guardião, o distrito', lia: 'Léo, trago notícias: o distrito', ravi: 'Léo, as sombras chegaram ao distrito' }[quem];
   CENAS['dist' + i] = [fala(fundo, [quem, 'leo'], quem, `${pedido} ${ILHAS[i].nome} precisa de você. ${cap.intro}`),

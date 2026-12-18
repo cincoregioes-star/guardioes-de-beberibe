@@ -5,7 +5,7 @@ RRConst.aplicar(ILHAS, QTD, INICIO);            // uma construção dourada por 
 const NI = ILHAS.length, NF = FASES.length;
 const FINAL1 = NF - 1, FINAL2 = -1;                 // fim da Parte 1 (Grande Troll) e fim do jogo (Troll Supremo)
 const ARTE_IMG = i => (window.RR_ILHAS_PROPRIAS || []).includes(i + 1) ? i : ARTE(i);
-const CENARIO_IMG = i => (window.RR_CENARIOS || []).includes(i + 1) ? i : ARTE(i);
+const CENARIO_IMG = i => (window.RR_CENARIOS || []).includes(i + 1) ? i : i >= 6 ? i % 6 : ARTE(i);
 const ARTE = i => ILHAS[i].art !== undefined ? ILHAS[i].art : i; // ilhas novas reutilizam a arte de uma ilha original
 const { PECAS, COR_PARTICULA, makeSprites, TROLL, HEROI, castelo, MURO, NUVENS, ilha: ilhaSVG, predio, IC, IMG } = RRArte;
 IC.aviao = s => `<img src="${IMG('ui/aviao')}" width="${s}" height="${s}" alt="" style="object-fit:contain">`;
@@ -1611,7 +1611,7 @@ function derrota() {
 function certificado() {
   janela(`<div class="cert"><p style="margin:0;font-weight:900;color:#8a5a00">Certificado</p><h3 class="t" style="font-size:28px">${S.prog >= NF ? 'Guardião(ã) de Beberibe' : 'Guardião(ã) de Beberibe'}</h3>
     <input id="certNome" value="${(S.cert || '').replace(/[&<>"']/g, '')}" placeholder="Digite seu nome" aria-label="Seu nome" maxlength="40">
-    ${S.prog >= NF ? '<p>concluiu as 6 ilhas e as 36 fases dos <b>Guardiões de Beberibe</b>, derrotou o Grande Troll do Esquecimento e mostrou que conhecer, escutar e cuidar protegem o nosso lugar.</p>' : '<p>concluiu a <b>Parte 1</b> do <b>Reino do Respeito</b> (8 ilhas e 50 fases), derrotou o Grande Troll das Sombras e mostrou que, na escola e na internet, o respeito vence. A aventura continua no arquipélago vizinho!</p>'}
+    ${S.prog >= NF ? '<p>concluiu as ${NI} ilhas e as ${NF} fases dos <b>Guardiões de Beberibe</b>, derrotou o Grande Troll do Esquecimento e mostrou que conhecer, escutar e cuidar protegem o nosso lugar.</p>' : '<p>concluiu a <b>Parte 1</b> do <b>Reino do Respeito</b> (8 ilhas e 50 fases), derrotou o Grande Troll das Sombras e mostrou que, na escola e na internet, o respeito vence. A aventura continua no arquipélago vizinho!</p>'}
     <p style="font-size:13px;color:#24365f">Guardiões de Beberibe · Prof. Carlos André Tavares de Lima</p></div>
     <div class="botoes"><button class="btn" data-a="ok">Guardar nome e ver os créditos</button></div>`,
     { rib: 'Parabéns!', ribCor: 'verde', fechar: false, acao: a => { if (a === 'ok') { S.cert = $('certNome').value.trim(); guardar(); fecharJanela(); RREfx.creditos(CREDITOS, () => { tocarMusica('exploracao'); anunciarLiberacoes(); }); } } });
