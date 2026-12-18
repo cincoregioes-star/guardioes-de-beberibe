@@ -53,6 +53,7 @@ function tempoVida() { const ms = VIDA_MS - (Date.now() - S.vidaTs) % VIDA_MS; c
 let SP = {}, SPpx = 0;
 const URL_IC = RRArte.URL_IC;
 const urlTroll = IMG('personagens/troll-retrato');
+const chefeN = F => F && F.chefeIlha !== undefined && (window.RR_CHEFES || []).includes(F.chefeIlha + 1) ? F.chefeIlha + 1 : 0;
 const IMG_TGIG = new Image(); IMG_TGIG.src = IMG('ui/troll-gigante');
 const IMG_CARTA = new Image(); IMG_CARTA.src = IMG('ui/carta');
 const IMG_TPEQ = new Image(); IMG_TPEQ.src = IMG('ui/trollzinho');
@@ -836,10 +837,10 @@ function preFase(L) {
 /* a fase começa com transição: zoom e, nos chefes, a apresentação cinematográfica */
 function comecarFase(L) {
   const F = FASE(L), i = ilhaDeFase(L), ir = () => RREfx.cobrir('zoom', () => iniciarFase(L), { som: 'whoosh' });
-  if (F.troll && !S.chefes[L]) { S.chefes[L] = 1; guardar(); RREfx.chefe(F.nome, ILHAS[i].nome, ir, { final: L === FINAL1 || L === FINAL2, filtro: F.chefeFiltro }); } else ir();
+  if (F.troll && !S.chefes[L]) { S.chefes[L] = 1; guardar(); RREfx.chefe(F.nome, ILHAS[i].nome, ir, { final: L === FINAL1 || L === FINAL2, filtro: chefeN(F) ? '' : F.chefeFiltro, img: chefeN(F) ? 'assets/img/personagens/chefe-' + chefeN(F) + '.webp' : '' }); } else ir();
 }
 function retratoHtml(F, i, L) {
-  if (F.troll) return TROLL('100%', 'retrato');
+  if (F.troll) return chefeN(F) ? `<img src="${IMG('personagens/chefe-' + chefeN(F) + '-retrato')}" alt="${F.nome}" style="width:100%;height:auto">` : TROLL('100%', 'retrato');
   { const hid = S.heroi || 'leo'; return `<img class="retHeroi" src="${RRMeta.retratoUrl(hid)}" alt="${RRMeta.HEROIS[hid].nome}">`; }
   return HEROI('100%', typeof L === 'number' && i === 5 && L < INICIO[5] + 3 ? 'triste' : 'retrato');
 }
@@ -1107,7 +1108,7 @@ function iniciarFase(L) {
   for (const row of G.cells) for (const c of row) if (c.p) { c.p.y = c.r - 9 - (7 - c.r) * .35 - Math.random() * .3; }
   $('retrato').innerHTML = retratoHtml(F, i, L);
   $('retrato').classList.toggle('vilao', !!F.troll);
-  $('castelo').innerHTML = F.troll ? `<div class="vilaoGrande"${F.chefeFiltro ? ` style="filter:${F.chefeFiltro}"` : ''}>${TROLL('100%')}</div>` : '';
+  $('castelo').innerHTML = F.troll ? `<div class="vilaoGrande"${F.chefeFiltro && !chefeN(F) ? ` style="filter:${F.chefeFiltro}"` : ''}>${chefeN(F) ? `<img src="${IMG('personagens/chefe-' + chefeN(F))}" alt="${F.nome}" style="width:100%;height:auto;display:block">` : TROLL('100%')}</div>` : '';
   $('faseTag').textContent = esp ? `${TIPOS[F.tipo].nome} · ${F.nome}` : `Fase ${L + 1} · ${I.nome}`;
   $('tabFase').textContent = esp ? TIPOS[F.tipo].icone + ' Especial' : `Fase ${L + 1}`;
   montarEstrelas(F);
@@ -1539,7 +1540,7 @@ async function vitoria() {
   S.vista = ilhaAtual(); guardar();
   const meta = RRMeta.registrarFase(L, { est, pts, tempo, pecas: RUN.pecas, moedas });
   if (L === FINAL1 || L === FINAL2) festaFogos(60);
-  if (F.troll) { som('monstro-derrotado'); const v = document.querySelector('#castelo .vilaoGrande'); if (v) { const im = v.querySelector('img'); if (im) im.src = IMG('personagens/troll-derrotado'); v.style.transition = 'all .8s 1s'; v.style.opacity = '0'; v.style.transform = 'translateX(-50%) scale(.2) rotate(40deg)'; } }
+  if (F.troll) { som('monstro-derrotado'); const v = document.querySelector('#castelo .vilaoGrande'); if (v) { const im = v.querySelector('img'); if (im && !chefeN(F)) im.src = IMG('personagens/troll-derrotado'); v.style.transition = 'all .8s 1s'; v.style.opacity = '0'; v.style.transform = 'translateX(-50%) scale(.2) rotate(40deg)'; } }
   for (let i = 0; i < 40 && fx.voos.length; i++) await new Promise(r => setTimeout(r, 50));
   if (sobra > 0) { await new Promise(r => setTimeout(r, 500)); aviso('Festa final!'); som('festa-final'); await G.finale(Math.min(sobra, 15)); }
   await new Promise(r => setTimeout(r, 700));

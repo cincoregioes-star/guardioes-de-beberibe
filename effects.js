@@ -165,7 +165,7 @@
   function chefe(nome, sub, depois, opts) {
     opts = opts || {};
     return quadro({
-      estilo: 'chefe', som: 'boss-intro', img: 'assets/img/personagens/troll-corpo.webp', imgCls: 'chefeImg', imgFiltro: opts.filtro,
+      estilo: 'chefe', som: 'boss-intro', img: opts.img || 'assets/img/personagens/troll-corpo.webp', imgCls: 'chefeImg', imgFiltro: opts.filtro,
       linhas: [{ t: opts.final ? 'BATALHA FINAL' : 'CHEFE', cls: 'peq verm' }, { t: nome, cls: 'gde verm' }, { t: sub || '', cls: 'med' }],
       particulas: 30, rajadas: 3, partOpts: { vel: 7, g: .1, vida: 60, cores: ['#ff3b30', '#ff9b2f', '#2a0a3a', '#ffffff'] }, tempo: 4200, travar: 1000, depois
     });
