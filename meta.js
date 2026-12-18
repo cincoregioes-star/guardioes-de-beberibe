@@ -48,7 +48,7 @@
     C('sequencia_5', '🔥', 'Sequência de fogo', 'Vença 5 fases seguidas.', 5, () => S.streak || 0),
     C('bonus_1', '🎁', 'Dia de sorte', 'Complete uma fase bônus.', 1, () => ESPECIAIS.filter(e => e.tipo === 'bonus' && (S.esp[e.id] || {}).est > 0).length),
     C('secreta_1', '🔮', 'Descobridor de segredos', 'Complete uma fase secreta.', 1, () => ESPECIAIS.filter(e => e.tipo === 'secreta' && (S.esp[e.id] || {}).est > 0).length),
-    C('especiais', '🏆', 'Mestre do Reino', 'Complete as 10 fases especiais.', 10, () => nEsp(), { moedas: 800, cristais: 80 }),
+    C('especiais', '🏆', 'Mestre dos Guardiões', 'Complete as 10 fases especiais.', 10, () => nEsp(), { moedas: 800, cristais: 80 }),
     C('recorde_4000', '🚀', 'Pontuação nas alturas', 'Marque 4.000 pontos em uma fase.', 4000, () => S.cont.maxPts || 0),
     C('missoes_3', '📅', 'Compromisso diário', 'Cumpra 3 missões do dia.', 3, () => S.cont.missoes || 0),
     C('dias_5', '🗓️', 'Dedicação', 'Jogue em 5 dias diferentes.', 5, () => (S.cont.dias || []).length),

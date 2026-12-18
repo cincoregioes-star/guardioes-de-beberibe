@@ -193,7 +193,7 @@ const ponteFeita = i => { const k = ILHAS[i].cons.findIndex(c => c[3] === 'ponte
 const ilhaLiberada = i => S.prog >= INICIO[i] && (i === 0 || ponteFeita(i - 1));
 /* estrelas do reino: cada tarefa construída dá estrelas e o título sobe */
 const XP_TIPO = { predio: 1, ponte: 2 };
-const TITULOS = [[0, 'Aprendiz'], [6, 'Ajudante'], [16, 'Colega Gentil'], [30, 'Amigo do Reino'], [48, 'Defensor'], [70, 'Protetor'], [95, 'Guardião do Respeito'], [122, 'Mediador da Paz'], [150, 'Embaixador do Respeito'], [180, 'Mestre da Convivência'], [210, 'Lenda do Reino']];
+const TITULOS = [[0, 'Aprendiz'], [6, 'Ajudante'], [16, 'Colega Gentil'], [30, 'Amigo de Beberibe'], [48, 'Defensor'], [70, 'Protetor'], [95, 'Guardião do Lugar'], [122, 'Mediador da Paz'], [150, 'Embaixador de Beberibe'], [180, 'Mestre da Convivência'], [210, 'Lenda de Beberibe']];
 const tituloDe = xp => { let t = 0; TITULOS.forEach((x, k) => { if (xp >= x[0]) t = k; }); return t; };
 if (S.titulo === undefined) S.titulo = tituloDe(S.xp);
 function ganharXp(n, depois) {
@@ -201,7 +201,7 @@ function ganharXp(n, depois) {
   if (t <= S.titulo) { guardar(); renderTopo(); if (telaAtual === 'sReino' && !obraRodando) renderReino(); depois(); return; }
   if (t > S.titulo) {
     S.titulo = t; S.moedas += 100; const r = ['foguete', 'dinamite', 'martelo', 'bola'][t % 4]; S.inv[r] = (S.inv[r] || 0) + 1; guardar();
-    setTimeout(() => { som('festa-final'); janela(`<div class="estGrandes"><span class="on">★</span></div><h3>Novo título: ${TITULOS[t][1]}!</h3><p>Você já tem <b>${S.xp} estrelas do reino</b>.</p><div class="premio"><span>${IC.moeda(30)}+100</span></div><p>+1 ${NOMES_REF[r]} de presente</p><div class="botoes"><button class="btn" data-a="fechar">Continuar</button></div>`, { rib: 'Subiu de nível!', ribCor: 'verde', aoFechar: () => { renderTopo(); renderReino(); depois(); } }); }, 700);
+    setTimeout(() => { som('festa-final'); janela(`<div class="estGrandes"><span class="on">★</span></div><h3>Novo título: ${TITULOS[t][1]}!</h3><p>Você já tem <b>${S.xp} estrelas</b>.</p><div class="premio"><span>${IC.moeda(30)}+100</span></div><p>+1 ${NOMES_REF[r]} de presente</p><div class="botoes"><button class="btn" data-a="fechar">Continuar</button></div>`, { rib: 'Subiu de nível!', ribCor: 'verde', aoFechar: () => { renderTopo(); renderReino(); depois(); } }); }, 700);
   }
 }
 /* ilha para mostrar no reino: a da próxima fase, ou a anterior se a ponte ainda não foi construída */
@@ -1530,7 +1530,7 @@ async function vitoria() {
     ${primeiraEsp && F.premio.inv ? `<p class="itensGanhos">Itens: ${Object.keys(F.premio.inv).map(k => `+${F.premio.inv[k]} ${NOMES_REF[k]}`).join(' · ')}</p>` : ''}
     ${novosHerois.map(h => `<div class="novoHeroi"><img src="${RRMeta.retratoUrl(h)}" alt=""><div><b>Personagem desbloqueado!</b><span>${RRMeta.HEROIS[h].nome}: ${RRMeta.HEROIS[h].desc}</span></div></div>`).join('')}
     ${meta.novas.length ? htmlNovasConquistas(meta.novas) : ''}
-    ${meta.feitas.length ? `<div class="novasConq">${meta.feitas.map(m => `<div class="nc"><span>${typeof RRMeta.MED_SVG}</span><div><b>Missão do dia cumprida</b><small>${m.txt} · +100 moedas, +10 joias</small></div></div>`).join('')}</div>` : ''}
+    ${meta.feitas.length ? `<div class="novasConq">${meta.feitas.map(m => `<div class="nc"><span>${RRMeta.MED_SVG}</span><div><b>Missão do dia cumprida</b><small>${m.txt} · +100 moedas, +10 joias</small></div></div>`).join('')}</div>` : ''}
     ${ilhaFim ? `<div class="capFim"><b>Capítulo concluído: ${cap.titulo}</b><p>${cap.encerramento}</p><p class="gancho">${cap.gancho}</p></div>` : ''}
     ${primeira && !esp ? (() => { const iL = ilhaDe(L), cc = ILHAS[iL].cons[L - INICIO[iL]]; return cc ? `<div class="novaCons"><img src="${RRConst.url(cc, IMG)}" alt=""><div><small>${cc[3] === 'ponte' ? 'A ponte será erguida agora' : 'Conquista: construção erguida'}</small><b>${cc[0]}</b></div></div>` : ''; })() : ''}
     ${ilhaNova ? `<p style="font-weight:900;color:#1d6b12">Nova ilha liberada: ${ILHAS[ilhaDe(L + 1)].nome}!</p>` : ''}
@@ -1586,7 +1586,7 @@ function certificado() {
   janela(`<div class="cert"><p style="margin:0;font-weight:900;color:#8a5a00">Certificado</p><h3 class="t" style="font-size:28px">${S.prog >= NF ? 'Guardião(ã) de Beberibe' : 'Guardião(ã) de Beberibe'}</h3>
     <input id="certNome" value="${(S.cert || '').replace(/[&<>"']/g, '')}" placeholder="Digite seu nome" aria-label="Seu nome" maxlength="40">
     ${S.prog >= NF ? '<p>concluiu as 6 ilhas e as 36 fases dos <b>Guardiões de Beberibe</b>, derrotou o Grande Troll do Esquecimento e mostrou que conhecer, escutar e cuidar protegem o nosso lugar.</p>' : '<p>concluiu a <b>Parte 1</b> do <b>Reino do Respeito</b> (8 ilhas e 50 fases), derrotou o Grande Troll das Sombras e mostrou que, na escola e na internet, o respeito vence. A aventura continua no arquipélago vizinho!</p>'}
-    <p style="font-size:13px;color:#24365f">Reino do Respeito · Edição Aventura · Prof. Carlos André Tavares de Lima</p></div>
+    <p style="font-size:13px;color:#24365f">Guardiões de Beberibe · Prof. Carlos André Tavares de Lima</p></div>
     <div class="botoes"><button class="btn" data-a="ok">Guardar nome e ver os créditos</button></div>`,
     { rib: 'Parabéns!', ribCor: 'verde', fechar: false, acao: a => { if (a === 'ok') { S.cert = $('certNome').value.trim(); guardar(); fecharJanela(); RREfx.creditos(CREDITOS, () => { tocarMusica('exploracao'); anunciarLiberacoes(); }); } } });
   festaFogos(45); voz('temos-um-vencedor', true);
