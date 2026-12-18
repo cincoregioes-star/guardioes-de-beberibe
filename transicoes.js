@@ -88,11 +88,11 @@
     const F = FILMES[i]; if (!F) { if (depois) depois(); return; }
     ativo = true; fim = depois || null;
     S.cenas = S.cenas || {}; S.cenas['tr' + i] = 1; guardar();
-    const comVideo = (window.RR_VIDEOS || []).includes(i);
+    const AL = window.RR_VIDEO_REUSO || {}, arqV = AL[i] || i, comVideo = (window.RR_VIDEOS || []).includes(i) || !!AL[i];
     const fundo = IMG('ilhas/ilha-' + (i + 1));
     const dur = comVideo ? 3900 : 5200; // ms por legenda
     el.innerHTML =
-      (comVideo ? `<video class="tVideo" src="assets/video/transicao-${i}.mp4" autoplay playsinline muted></video>` :
+      (comVideo ? `<video class="tVideo" src="assets/video/transicao-${arqV}.mp4" autoplay playsinline muted></video>` :
         `<img class="tFundo" src="${fundo}" alt="">` +
         `<img class="tGaivota" src="${IMG('mar/gaivotas')}" alt="" style="animation-delay:-4s"><img class="tGaivota" src="${IMG('mar/gaivotas')}" alt="" style="top:19%;width:min(18vw,120px);animation-delay:-11s;animation-duration:23s">` +
         `<div class="tMar">${[8, 30, 52, 74].map((t, k) => `<i class="tOnda" style="top:${t}%;animation-delay:${-k * .7}s;opacity:${.55 - k * .08}"></i>`).join('')}</div>` +
