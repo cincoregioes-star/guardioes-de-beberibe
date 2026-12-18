@@ -87,7 +87,7 @@ function iconeMeta(g) {
   if (g.t === 'torre') return `<img src="${IMG('predios/troll-torre')}" alt="Torres da Fofoca" style="object-fit:contain">`;
   return `<img src="${urlTroll}" alt="Troll do Esquecimento" style="border-radius:50%">`;
 }
-const NOME_META = { gigante: 'Troll Gigante e seus filhotes', carta: 'Cartas de amizade', gelo: 'Blocos de gelo', fogo: 'Fogos da raiva', viral: 'Celulares que se multiplicam', torre: 'Torres da Fofoca (amigos presos)', caixa: 'Caixas de fofoca', celular: 'Celulares tóxicos', corrente: 'Correntes do silêncio', troll: 'Troll das Sombras' };
+const NOME_META = { gigante: 'Troll Gigante e seus filhotes', carta: 'Cartas de amizade', gelo: 'Blocos de gelo', fogo: 'Fogos da raiva', viral: 'Celulares que se multiplicam', torre: 'Torres do Esquecimento (amigos presos)', caixa: 'Caixas do esquecimento', celular: 'Celulares da fofoca', corrente: 'Correntes do silêncio', troll: 'Troll do Esquecimento' };
 if (window.RR_OB_INFO) for (const k in RR_OB_INFO) NOME_META[k] = RR_OB_INFO[k].nome;
 
 /* ================= NAVEGAÇÃO ================= */
@@ -272,7 +272,7 @@ const LUGARES = {
 };
 function cartaoLugar(c) {
   const L = LUGARES[c[0]] || [c[3] === 'ponte' ? 'A ponte dourada liga este distrito ao próximo. Ela se ergue quando você vence a última fase.' : `Construída por você ao vencer a Fase ${c[4] + 1}. Mais uma parte de Morro Branco de pé!`];
-  janela(`<h3>${c[0]}</h3>${L[1] ? '<p style="display:inline-block;background:#1f8a4c;color:#fff;font-weight:900;border-radius:12px;padding:3px 12px;margin:0 0 6px">🛟 Rede de proteção: aqui você pode pedir ajuda</p>' : ''}<p>${L[0]}</p><div class="botoes"><button class="btn" data-a="fechar">Ok</button></div>`, { rib: L[1] ? 'Pedir ajuda' : 'Reino do Respeito', ribCor: L[1] ? 'verde' : '' });
+  janela(`<h3>${c[0]}</h3>${L[1] ? '<p style="display:inline-block;background:#1f8a4c;color:#fff;font-weight:900;border-radius:12px;padding:3px 12px;margin:0 0 6px">🛟 Rede de proteção: aqui você pode pedir ajuda</p>' : ''}<p>${L[0]}</p><div class="botoes"><button class="btn" data-a="fechar">Ok</button></div>`, { rib: L[1] ? 'Pedir ajuda' : 'Guardiões de Beberibe', ribCor: L[1] ? 'verde' : '' });
 }
 function ajustarCena() {
   const c = $('cena'), im = c.querySelector('.ilhaImg'); if (!im) return;
@@ -1613,7 +1613,7 @@ function derrota() {
 function certificado() {
   janela(`<div class="cert"><p style="margin:0;font-weight:900;color:#8a5a00">Certificado</p><h3 class="t" style="font-size:28px">${S.prog >= NF ? 'Guardião(ã) de Beberibe' : 'Guardião(ã) de Beberibe'}</h3>
     <input id="certNome" value="${(S.cert || '').replace(/[&<>"']/g, '')}" placeholder="Digite seu nome" aria-label="Seu nome" maxlength="40">
-    ${S.prog >= NF ? '<p>concluiu as ${NI} ilhas e as ${NF} fases dos <b>Guardiões de Beberibe</b>, derrotou o Grande Troll do Esquecimento e mostrou que conhecer, escutar e cuidar protegem o nosso lugar.</p>' : '<p>concluiu a <b>Parte 1</b> do <b>Reino do Respeito</b> (8 ilhas e 50 fases), derrotou o Grande Troll das Sombras e mostrou que, na escola e na internet, o respeito vence. A aventura continua no arquipélago vizinho!</p>'}
+    ${S.prog >= NF ? `<p>concluiu as ${NI} ilhas e as ${NF} fases dos <b>Guardiões de Beberibe</b>, derrotou o Grande Troll do Esquecimento e mostrou que conhecer, escutar e cuidar protegem o nosso lugar.</p>` : '<p>concluiu a <b>Parte 1</b> do <b>Reino do Respeito</b> (8 ilhas e 50 fases), derrotou o Grande Troll das Sombras e mostrou que, na escola e na internet, o respeito vence. A aventura continua no arquipélago vizinho!</p>'}
     <p style="font-size:13px;color:#24365f">Guardiões de Beberibe · Prof. Carlos André Tavares de Lima</p></div>
     <div class="botoes"><button class="btn" data-a="ok">Guardar nome e ver os créditos</button></div>`,
     { rib: 'Parabéns!', ribCor: 'verde', fechar: false, acao: a => { if (a === 'ok') { S.cert = $('certNome').value.trim(); guardar(); fecharJanela(); RREfx.creditos(CREDITOS, () => { tocarMusica('exploracao'); anunciarLiberacoes(); }); } } });
