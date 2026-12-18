@@ -2,7 +2,7 @@
    Tudo desenhado aqui, sem imagens externas. */
 (function (root) {
   const PECAS = [
-    { nome: 'Estrela-do-mar' }, { nome: 'Renda' }, { nome: 'Caju' }, { nome: 'Búzio' }, { nome: 'Coco' }, { nome: 'Jangada' }
+    { nome: 'Estrela-do-mar' }, { nome: 'Tapioca' }, { nome: 'Caju' }, { nome: 'Búzio' }, { nome: 'Coco' }, { nome: 'Jangada' }
   ];
   const COR_PARTICULA = ['#ff7a3d', '#ffd23f', '#3fa4ff', '#ff8fb0', '#5ccc3a', '#c98a4a'];
 
