@@ -69,6 +69,27 @@
   const DICAS = ['Não suba nas falésias nem raspe a areia delas: elas são protegidas e se desgastam.', 'Comprar do artesão da cidade faz o dinheiro ficar na comunidade.', 'Pergunte a um pescador como ele sabe que o tempo vai mudar. Isso também é Geografia.', 'Na sua família alguém borda, pesca, planta ou cozinha algo especial? Peça para aprender.', 'Leve uma sacola quando for à praia e volte com o seu lixo e mais três.', 'Sente com uma pessoa idosa e pergunte: como era aqui quando você era criança?', 'Pergunte na sua escola quem já foi à Praça Matriz em festa antiga e o que mudou.', 'Pergunte onde a sua família resolve documentos e serviços da cidade.', 'Conheça a escola do seu bairro: quem a faz funcionar todos os dias?', 'Ajudar quem precisa é um direito e também um gesto de vizinhança.', 'Esporte é para todo mundo: convide quem costuma ficar de fora.', 'Pergunte a um vizinho como era a estrada quando ele era criança.', 'Visite uma casa antiga com um adulto e peça para contarem a história dela.', 'Pergunte quem na família já trabalhou com cana, mandioca ou roçado.', 'Mutirão é quando muita gente junta faz o trabalho ficar leve.', 'Peça para um mais velho contar uma festa de igreja de antigamente.', 'Plante uma muda: um pé de fruta pode alimentar a rua inteira.', 'Estradas e pontes ligam lugares e também pessoas.', 'Água doce é rara e preciosa: use só o necessário.', 'Lagoa limpa: leve de volta o seu lixo.', 'Dunas são frágeis: fique nas trilhas permitidas.', 'Rio sujo chega ao mar: não jogue lixo na rua nem na água.', 'Prefira comprar comida de quem produz na região.', 'Quem viaja também precisa cuidar do lugar que visita.', 'Pergunte a um pescador como se prepara uma ida ao mar.', 'Os mirantes mostram como a nossa costa é bonita e frágil.', 'Peça a um pescador para explicar como ele lê o vento.', 'Redes e jangadas são consertadas em grupo: ninguém faz tudo sozinho.', 'O vento é força da natureza e pode virar energia e esporte.', 'Cada distrito tem um nome com história: pergunte de onde veio o do seu.', 'Descubra qual é a serra ou o morro mais próximo de você.', 'Escola rural também é lugar de encontro da comunidade.', 'Visite o museu ou a biblioteca da sua cidade: é de graça e é de todos.', 'Parque limpo é parque bonito: cada um faz a sua parte.', 'Você aprendeu, escutou e cuidou: agora conte para alguém!'];
   FASES.forEach((f, i) => { f.dica = DICAS[i] || ''; f.id = i; });
 
+  /* ---- fases extras (fases-extra.js): entram antes da última fase (ponte) de cada ilha ---- */
+  if (root.RR_EXTRA) {
+    const velhas = FASES.slice(), ini0 = INICIO.slice(), novas = [], novoIni = [];
+    ILHAS.forEach((I, i) => {
+      novoIni.push(novas.length);
+      const base = velhas.slice(ini0[i], ini0[i] + QTD[i]), ex = root.RR_EXTRA[i] || [];
+      base.slice(0, -1).forEach(f => novas.push(f));
+      ex.forEach((e, j) => {
+        const mod = base[(j * 2 + 1) % (base.length - 1)], f = JSON.parse(JSON.stringify(mod));
+        delete f.troll; f.nome = e[0]; f.txt = e[1]; f.dica = e[2]; f.extra = true; f.perg = [e[3], [e[4], e[5], e[6]]];
+        f.goals = f.goals.map(g => g.t === 'cor' ? { t: 'cor', c: (g.c + j + 1) % 5, n: g.n + 1 + j } : g);
+        f.moves = mod.moves + 1; novas.push(f);
+      });
+      novas.push(base[base.length - 1]);
+      QTD[i] = base.length + ex.length;
+    });
+    FASES.length = 0; novas.forEach(f => FASES.push(f));
+    novoIni.forEach((v, i) => { INICIO[i] = v; });
+    FASES.forEach((f, i) => { f.id = i; });
+  }
+
   /* ================= FASES ESPECIAIS =================
      tipo: bonus (recompensas), secreta (escondida até ser liberada), desafio, sobrevivencia, chefe.
      req (como liberar): { prog: n } termina n fases principais · { conq: 'id' } conquista · { esp: 'id' } outra fase especial
@@ -110,7 +131,7 @@
   /* fases com jogadas demais: reduz o excesso (acima de 40), sem mexer nas fases de Troll */
   FASES.forEach(f => { if (!f.troll && f.moves > 40) f.moves = 40 + Math.round((f.moves - 40) * .45); });
   /* Mais desafio: menos jogadas. O fator cai de 0,88 (fase 1) até 0,64 (fase 200); as 3 primeiras fases ficam suaves. */
-  FASES.forEach((f, i) => { const k = i < 3 ? .95 : .88 - .24 * (i / 199); f.moves = Math.max(i < 3 ? 15 : 11, Math.round(f.moves * k)); });
+  FASES.forEach((f, i) => { const k = i < 3 ? .95 : .88 - .24 * (i / Math.max(1, FASES.length - 1)); f.moves = Math.max(i < 3 ? 15 : 11, Math.round(f.moves * k)); });
   [10, 16, 17, 18, 25, 26, 27, 33].forEach(i => { FASES[i].moves += 3; });
   const CAP_EXTRA = EX ? EX.CAP : [];
   const ilhaDe = L => { let i = 0; while (i < INICIO.length - 1 && L >= INICIO[i + 1]) i++; return i; };

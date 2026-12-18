@@ -76,9 +76,12 @@
     ['Num parque cuidado, todas as idades podem...', ['Só dormir', 'Conviver e brincar', 'Só trabalhar'], 1],
     ['Ser guardião é conhecer, escutar e...', ['Esquecer', 'Competir', 'Cuidar'], 2]
   ];
+  /* pergunta de cada fase: as fases extras trazem a sua; as originais usam a lista acima, na ordem */
+  const PERGF = []; let _o = 0;
+  FASES.forEach((f, i) => { if (f.perg) { const o = f.perg[1].slice(), k = i % 3, c = o.shift(); o.splice(k, 0, c); PERGF[i] = [f.perg[0], o, k]; } else if (PERG[_o]) PERGF[i] = PERG[_o] && [PERG[_o][0], PERG[_o][1], PERG[_o][2]], _o++; });
   const BOOST = ['foguete', 'dinamite', 'martelo', 'bola'];
   function perguntar(L) {
-    const [p, ops, c] = PERG[L];
+    const q = PERGF[L], p = q[0], ops = q[1], c = q[2];
     janela(`<div style="display:flex;justify-content:center"><img src="${IMG('personagens/sheldon-retrato')}" alt="" style="width:84px;height:84px;border-radius:50%;object-fit:cover;border:4px solid #f5c542"></div>
       <p style="font-weight:900;margin:6px 0">${p}</p><div class="gbOps">${ops.map((o, i) => `<button class="gbMis azul" data-a="${i}"><div><b>${o}</b></div></button>`).join('')}</div>
       <p style="font-size:13px;margin:6px 0 0;opacity:.8">Acertou? Ganha um reforço. Errou? Joga do mesmo jeito.</p>`,
@@ -96,7 +99,7 @@
     if (typeof L === 'string') return _pre(L);
     regenVidas();
     if (!infinita() && S.vidas <= 0 && ilhaLiberada(ilhaDeFase(L)) && L <= S.prog) return semVidas(L);
-    if (L <= S.prog && ilhaLiberada(ilhaDeFase(L)) && PERG[L] && !S.perg[L]) return perguntar(L);
+    if (L <= S.prog && ilhaLiberada(ilhaDeFase(L)) && PERGF[L] && !S.perg[L]) return perguntar(L);
     return _pre(L);
   };
 
