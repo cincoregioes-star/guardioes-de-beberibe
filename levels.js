@@ -89,6 +89,18 @@
     novoIni.forEach((v, i) => { INICIO[i] = v; });
     FASES.forEach((f, i) => { f.id = i; });
   }
+  /* 10 fases por ilha (a cada 10 fases muda a ilha): 5 fases originais + 4 extras + o chefe. As imagens 3D acompanham cada fase (imgO / imgE). */
+  { let o = 0, e = 0; FASES.forEach(f => { if (f.extra) f.imgE = ++e; else f.imgO = ++o; });
+    const keep = [], EXTRAS_QUE_FICAM = [0, 3, 6, 9], nIni = [], nQtd = [];
+    ILHAS.forEach((I, i) => {
+      const ini = INICIO[i], q = QTD[i], orig = [], ex = [];
+      for (let k = 0; k < q - 1; k++) (FASES[ini + k].extra ? ex : orig).push(FASES[ini + k]);
+      nIni.push(keep.length);
+      orig.slice(0, 5).forEach(f => keep.push(f)); EXTRAS_QUE_FICAM.forEach(j => ex[j] && keep.push(ex[j])); keep.push(FASES[ini + q - 1]);
+      nQtd.push(keep.length - nIni[i]);
+    });
+    FASES.length = 0; keep.forEach(f => FASES.push(f)); nIni.forEach((v, i) => { INICIO[i] = v; QTD[i] = nQtd[i]; }); FASES.forEach((f, i) => { f.id = i; });
+  }
   /* ilhas 7 a 20 (ilhas-novas.js) */
   if (root.RR_NOVAS && root.RR_NOVAS_APLICAR) root.RR_NOVAS_APLICAR({ ILHAS, FASES, QTD, INICIO });
 

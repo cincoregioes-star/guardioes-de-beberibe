@@ -95,9 +95,10 @@
     const F = root.RRFases; if (!F) return _m;
     const orig = [], ex = [];
     F.FASES.forEach((f, i) => { if (f.extra) ex.push(i); else if (!f.cons20) orig.push(i); });
-    orig.forEach((g, n) => { _m[g] = (root.RR_CONSTRUCOES || []).includes(n + 1) ? String(n + 1).padStart(3, '0') : null; });
+    orig.forEach((g, n) => { const k = F.FASES[g].imgO || (n + 1); _m[g] = (root.RR_CONSTRUCOES || []).includes(k) ? String(k).padStart(3, '0') : null; });
     ex.forEach((g, n) => {
-      if ((root.RR_CONSTRUCOES_E || []).includes(n + 1)) { _m[g] = 'e' + String(n + 1).padStart(3, '0'); return; }
+      const k = F.FASES[g].imgE || (n + 1);
+      if ((root.RR_CONSTRUCOES_E || []).includes(k)) { _m[g] = 'e' + String(k).padStart(3, '0'); return; }
       const ilha = F.ilhaDe(g), base = orig.filter(o => F.ilhaDe(o) === ilha && _m[o]);
       _m[g] = base.length ? _m[base[n % base.length]] : null;
     });

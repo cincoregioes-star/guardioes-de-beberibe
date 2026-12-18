@@ -273,7 +273,7 @@ window.RR_NOVAS_APLICAR = function (c) {
   window.RR_NOVAS.forEach((N, k) => {
     const ilha = ILHAS.length, ini = FASES.length, sig = ASSINA[k % ASSINA.length];
     ILHAS.push({ nome: N.nome, tema: N.tema, ceu: N.ceu, cons: [] });
-    N.fases.forEach((e, j) => {
+    N.fases.slice(0, 9).forEach((e, j) => {
       const r = rng(104729 * (k + 2) + 977 * (j + 3)), mask = MASKS[(k * 5 + j * 3 + (j > 4 ? 1 : 0)) % MASKS.length];
       const forte = j % 3 === 2, ob = sig[(j + (j > 5 ? 1 : 0)) % sig.length], ob2 = sig[(j + 1) % sig.length];
       const grid = Array.from({ length: 8 }, () => '........'.split(''));
@@ -290,7 +290,7 @@ window.RR_NOVAS_APLICAR = function (c) {
         txt: e[1], dica: e[2], perg: [e[3], [e[4], e[5], e[6]]], nova: true, extra: false, cons20: 'i' + String(ilha + 1).padStart(2, '0') + '-' + String(j + 1).padStart(2, '0') });
     });
     const b = JSON.parse(JSON.stringify(FASES.find(f => f.troll))); b.nome = 'Ponte Dourada de ' + N.nome; b.nova = true; b.extra = false; FASES.push(b);
-    QTD.push(N.fases.length + 1); INICIO.push(ini);
+    QTD.push(10); INICIO.push(ini);
   });
   FASES.forEach((f, i) => { f.id = i; });
 };
