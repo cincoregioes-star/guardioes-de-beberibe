@@ -219,7 +219,7 @@
     P.querySelectorAll('.miCampo:not(.pronto)').forEach(d => { const e = RRFaz.est(d.dataset.k), b = d.querySelector('i b'); if (b && e.st === 'cresce') b.style.width = Math.round(e.pct * 100) + '%'; });
   }
   function ticar() { if (!el) return; camposDom(false); hud(); RRFaz.tick(); document.querySelectorAll('.miFaz').forEach(d => { const o = mi().itens.find(x => x.u === +d.dataset.u); d.classList.toggle('alerta', !!(o && RRFaz.alerta(o))); }); }
-  RRFaz.ligar({ raiz: () => el, refresh: () => { hud(); camposDom(false); ticar(); renderTopo(); }, redesenha: () => { desenha(); camposDom(true); },
+  RRFaz.ligar({ cat: () => Object.keys(CAT).map(i => [i, CAT[i][1], CAT[i][3]]), raiz: () => el, refresh: () => { hud(); camposDom(false); ticar(); renderTopo(); }, redesenha: () => { desenha(); camposDom(true); },
     zoom: () => z, pos: (c, r) => [PX(c, r), PY(c, r)], bolhas: () => document.getElementById('miBolhas'), ferr: () => ferr, setFerr: f => { ferr = f; pintar = null; painel = false; montar(true); },
     gramaLivre: (c, r) => tipo(c, r) === 'g' && !mi().itens.some(o => o.id[0] !== '@' && Math.abs(o.x - c - .5) < .6 && Math.abs(o.y - r - .5) < .6),
     centro: () => { const r = vista.getBoundingClientRect(); return INV((r.width / 2 - tx) / z, (r.height / 2 - ty) / z); }, fechaLoja: () => { painel = false; montar(true); },

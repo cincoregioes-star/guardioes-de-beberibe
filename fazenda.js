@@ -13,9 +13,15 @@
     abobora: { n: 'Abóbora', e: '🎃', min: 40, xp: 8, v: 48, lv: 8, seed: 8, tp: 'c' },
     ovo:     { n: 'Ovo',     e: '🥚', xp: 2, v: 10, tp: 'a' },
     leite:   { n: 'Leite',   e: '🥛', xp: 4, v: 22, tp: 'a' },
+    girassol:{ n: 'Girassol', e: '🌻', min: 15, xp: 5, v: 30, lv: 6, seed: 5, tp: 'c' },
+    tulipa:  { n: 'Tulipa',   e: '🌷', min: 30, xp: 6, v: 42, lv: 7, seed: 6, tp: 'c' },
+    lavanda: { n: 'Lavanda',  e: '🪻', min: 45, xp: 8, v: 58, lv: 9, seed: 8, tp: 'c' },
+    laranja: { n: 'Laranja', e: '🍊', xp: 2, v: 12, tp: 'a' }, maca: { n: 'Maçã', e: '🍎', xp: 3, v: 18, tp: 'a' }, manga: { n: 'Manga', e: '🥭', xp: 4, v: 26, tp: 'a' },
+    limao:   { n: 'Limão', e: '🍋', xp: 5, v: 36, tp: 'a' }, caju: { n: 'Caju', e: '🍑', xp: 6, v: 50, tp: 'a' },
+    bacon:   { n: 'Bacon', e: '🥓', xp: 5, v: 40, tp: 'a' }, la: { n: 'Lã', e: '🧶', xp: 6, v: 60, tp: 'a' }, crina: { n: 'Crina', e: '✨', xp: 8, v: 90, tp: 'a' },
     racao:   { n: 'Ração',   e: '🥣', xp: 0, v: 0, tp: 'r' }
   };
-  const CULTS = ['trigo', 'milho', 'cenoura', 'tomate', 'abobora'];
+  const CULTS = ['trigo', 'milho', 'cenoura', 'tomate', 'abobora', 'girassol', 'tulipa', 'lavanda'];
   const BLD = {
     faz_silo:       { n: 'Silo', e: '🗼', w: 1.6, lv: 1, preco: 0, max: 1 },
     faz_celeiro:    { n: 'Celeiro', e: '🛖', w: 2.7, lv: 1, preco: 0, max: 1 },
@@ -25,7 +31,12 @@
     faz_moinho:     { n: 'Moinho de ração', e: '🏭', w: 2.8, lv: 3, preco: 300, max: 1, desc: 'Faz ração para os bichos' },
     faz_curral:     { n: 'Curral', e: '🐄', w: 3.8, lv: 4, preco: 500, max: 2, slots: 2, prod: 'leite', racao: 2, min: 8, bicho: '🐄', desc: 'Vacas dão leite' }
   };
-  const LOJA = ['faz_galinheiro', 'faz_moinho', 'faz_curral'];
+  const ARV = { laranja: ['Laranjeira', '🍊', 3, 120, 6], maca: ['Macieira', '🍎', 5, 220, 10], manga: ['Mangueira', '🥭', 7, 350, 15], limao: ['Limoeiro', '🍋', 9, 500, 22], caju: ['Cajueiro', '🍑', 11, 700, 30] };
+  Object.keys(ARV).forEach(k => { const a = ARV[k]; BLD['faz_arv_' + k] = { n: a[0], e: a[1], w: 1.7, lv: a[2], preco: a[3], max: 8, slots: 1, arvore: 1, prod: k, min: a[4], desc: 'Dá ' + PROD[k].n.toLowerCase() + ' sozinha' }; });
+  BLD.faz_chiqueiro = { n: 'Chiqueiro', e: '🐖', w: 3.4, lv: 6, preco: 600, max: 2, slots: 3, prod: 'bacon', racao: 1, min: 12, bicho: '🐖', desc: 'Porcos dão bacon' };
+  BLD.faz_ovil = { n: 'Ovil', e: '🐑', w: 3.4, lv: 8, preco: 800, max: 2, slots: 3, prod: 'la', racao: 2, min: 16, bicho: '🐑', desc: 'Ovelhas dão lã' };
+  BLD.faz_estabulo = { n: 'Estábulo', e: '🐴', w: 3.8, lv: 10, preco: 1200, max: 2, slots: 2, prod: 'crina', racao: 3, min: 25, bicho: '🐴', desc: 'Cavalos dão crina' };
+  const LOJA = ['faz_galinheiro', 'faz_moinho', 'faz_curral', 'faz_chiqueiro', 'faz_ovil', 'faz_estabulo'].concat(Object.keys(ARV).map(k => 'faz_arv_' + k));
   const F = () => S.mi && S.mi.faz;
   const need = lv => 12 + 8 * lv;
   const fmt = ms => { ms = Math.max(0, Math.ceil(ms / 1000)); const h = Math.floor(ms / 3600), m = Math.floor(ms % 3600 / 60), s = ms % 60; return h ? `${h}h${String(m).padStart(2, '0')}` : `${m}:${String(s).padStart(2, '0')}`; };
@@ -69,7 +80,7 @@
   function novoNiv(lv) { const n = []; CULTS.forEach(k => { if (PROD[k].lv === lv) n.push(PROD[k].e + ' ' + PROD[k].n); }); LOJA.forEach(k => { if (BLD[k].lv === lv) n.push(BLD[k].e + ' ' + BLD[k].n); }); return n.length ? ' Novo: ' + n.join(', ') : ''; }
   function xpAdd(n) { const f = F(); f.xp += n; while (f.xp >= need(f.lv)) { f.xp -= need(f.lv); f.lv++; const p = 25 * f.lv; S.moedas += p; const lv = f.lv; setTimeout(() => { toast(`⭐ Nível ${lv}! +${p} 🪙.${novoNiv(lv)}`); som('faz-cavalo'); }, 400); } }
   function est(k) { const c = F().campos[k]; if (!c) return { st: 'vazio' }; const t = now(); if (t >= c.fim) return { st: 'pronto', c }; return { st: 'cresce', c, pct: Math.max(0, 1 - (c.fim - t) / c.tot), resta: c.fim - t }; }
-  const bicho = id => id === 'faz_galinheiro' ? 'faz-galinha' : 'faz-vaca';
+  const bicho = id => id === 'faz_galinheiro' ? 'faz-galinha' : id === 'faz_estabulo' ? 'faz-cavalo' : id === 'faz_ovil' ? 'faz-galinha' : 'faz-vaca';
   const fim = (r, ok, msg) => { if (r === false) return; guardar(); if (hook) hook.refresh(); };
   const erro = m => { som('erro'); toast(m); return false; };
 
@@ -100,7 +111,7 @@
   }
 
   /* ---------- bichos e moinho ---------- */
-  function bd(u, id) { const f = F(), d = BLD[id]; let b = f.bld[u]; if (!b) b = f.bld[u] = d.slots ? { s: Array(d.slots).fill(0) } : { fim: 0, q: 0 }; return b; }
+  function bd(u, id) { const f = F(), d = BLD[id]; let b = f.bld[u]; if (!b) b = f.bld[u] = d.arvore ? { s: [{ fim: now() + d.min * 60000 }] } : d.slots ? { s: Array(d.slots).fill(0) } : { fim: 0, q: 0 }; return b; }
   function alimentar(u, id, i) {
     const d = BLD[id], b = bd(u, id); if (b.s[i]) return false; if (qtd('racao') < d.racao) return erro(`Falta ração! Faça no moinho (precisa de ${d.racao} 🥣).`);
     F().arm.racao -= d.racao; b.s[i] = { fim: now() + d.min * 60000 }; som(bicho(id)); fim(); return true;
@@ -108,7 +119,7 @@
   function alimentarTodos(u, id) { const b = bd(u, id); let n = 0; b.s.forEach((s, i) => { if (!s && qtd('racao') >= BLD[id].racao) { F().arm.racao -= BLD[id].racao; b.s[i] = { fim: now() + BLD[id].min * 60000 }; n++; } }); if (!n) return erro('Falta ração! Faça no moinho.'); som(bicho(id)); fim(); return true; }
   function coletar(u, id, i) {
     const d = BLD[id], b = bd(u, id), s = b.s[i]; if (!s || now() < s.fim) return false;
-    if (!add(d.prod, 1)) return erro('Celeiro cheio! Venda produtos ou melhore o celeiro.'); b.s[i] = 0; xpAdd(PROD[d.prod].xp); som(bicho(id)); fim(); return true;
+    if (!add(d.prod, 1)) return erro('Celeiro cheio! Venda produtos ou melhore o celeiro.'); b.s[i] = d.arvore ? { fim: now() + d.min * 60000 } : 0; xpAdd(PROD[d.prod].xp); som(d.arvore ? 'faz-planta' : bicho(id)); fim(); return true;
   }
   function moer(u) { const b = bd(u, 'faz_moinho'); if (b.fim) return false; if (qtd('trigo') < 2 || qtd('milho') < 1) return erro('Precisa de 2 🌾 trigo e 1 🌽 milho.'); F().arm.trigo -= 2; F().arm.milho -= 1; b.fim = now() + 60000; b.q = 3; som('construir'); fim(); return true; }
   function moerColeta(u) { const b = bd(u, 'faz_moinho'); if (!b.fim || now() < b.fim) return false; if (livre('c') < b.q) return erro('Silo cheio!'); add('racao', b.q); b.fim = 0; b.q = 0; som('coletar'); fim(); return true; }
@@ -134,7 +145,7 @@
   function bancaPega(i) { const s = bancaLista()[i]; if (!s || now() < s.fim) return false; S.moedas += s.preco; F().banca[i] = 0; xpAdd(1); som('coletar'); fim(); return true; }
   function bancaTira(i) { const s = bancaLista()[i]; if (!s || now() >= s.fim) return false; if (!add(s.it, 1)) return erro('Armazém cheio!'); F().banca[i] = 0; fim(); return true; }
   const custoUp = tp => 80 * (((tp === 'a' ? F().capA : F().capC) - 40) / 20 + 1);
-  function melhorar(tp) { const c = custoUp(tp); if ((tp === 'a' ? F().capA : F().capC) >= 200) return erro('Já está no máximo!'); if (S.moedas < c) return erro(`Faltam ${c - S.moedas} moedas.`); S.moedas -= c; if (tp === 'a') F().capA += 20; else F().capC += 20; som('construir'); fim(); return true; }
+  function melhorar(tp) { const c = custoUp(tp); if ((tp === 'a' ? F().capA : F().capC) >= 300) return erro('Já está no máximo!'); if (S.moedas < c) return erro(`Faltam ${c - S.moedas} moedas.`); S.moedas -= c; if (tp === 'a') F().capA += 20; else F().capC += 20; som('construir'); fim(); return true; }
 
   /* ---------- loja da fazenda ---------- */
   function lojaHtml() {
@@ -145,7 +156,7 @@
   }
   function comprarBld(id) {
     const d = BLD[id], f = F(); if (f.lv < d.lv) return erro(`Chega no nível ${d.lv}.`); if (S.mi.itens.filter(o => o.id === id).length >= d.max) return erro('Você já tem o máximo deste prédio.');
-    if (S.moedas < d.preco) return erro(`Faltam ${d.preco - S.moedas} moedas.`); S.moedas -= d.preco; const [x, y] = hook.centro(); S.mi.itens.push({ u: (S.mi.prox = (S.mi.prox || 4) + 1), id, x, y }); som('martelada'); toast(`${d.n} comprado! Arraste para onde quiser.`); hook.fechaLoja(); fim(); return true;
+    if (S.moedas < d.preco) return erro(`Faltam ${d.preco - S.moedas} moedas.`); S.moedas -= d.preco; const [x, y] = hook.centro(); const nu = (S.mi.prox = (S.mi.prox || 4) + 1); S.mi.itens.push({ u: nu, id, x, y }); if (d.slots) bd(nu, id); som('martelada'); toast(`${d.n} comprado! Arraste para onde quiser.`); hook.fechaLoja(); fim(); return true;
   }
 
   /* ---------- telas (modais) ---------- */
@@ -155,7 +166,7 @@
     const f = F();
     if (M.t === 'arm') {
       const bloco = (tp, ic, nome) => { const lista = Object.keys(PROD).filter(k => (tp === 'a' ? PROD[k].tp === 'a' : PROD[k].tp !== 'a') && qtd(k) > 0).map(k => chip(k, qtd(k))).join('') || '<i>vazio</i>';
-        return `<div class="fRow"><b>${ic} ${nome} ${tot(tp)}/${cap(tp)}</b>${cap(tp) >= 200 ? '' : btn('up:' + tp, '⬆ +20 · 🪙' + custoUp(tp), S.moedas >= custoUp(tp))}</div><div class="fChips">${lista}</div>`; };
+        return `<div class="fRow"><b>${ic} ${nome} ${tot(tp)}/${cap(tp)}</b>${cap(tp) >= 300 ? '' : btn('up:' + tp, '⬆ +20 · 🪙' + custoUp(tp), S.moedas >= custoUp(tp))}</div><div class="fChips">${lista}</div>`; };
       return `<h3>Armazém</h3>${bloco('c', '🗼', 'Silo')}${bloco('a', '🛖', 'Celeiro')}<p class="fDica">Venda na banca da estrada ou entregue pedidos no caminhão.</p>`;
     }
     if (M.t === 'ped') {
@@ -195,6 +206,7 @@
   function abrir(t, a) { fechaBolha(); if (t === 'ped') garantePed(); if (t === 'bnc') bancaLista(); M = { t, a }; pintaM(); }
   function abrirBld(it) {
     const id = it.id; if (id === 'faz_silo' || id === 'faz_celeiro') abrir('arm'); else if (id === 'faz_caminhao') abrir('ped'); else if (id === 'faz_banca') abrir('bnc');
+    else if (BLD[id] && BLD[id].arvore) { const s0 = bd(it.u, id).s[0]; if (now() >= s0.fim) coletar(it.u, id, 0); else toast(`${BLD[id].e} ${BLD[id].n}: pronta em ${fmt(s0.fim - now())}`); }
     else if (id === 'faz_moinho') abrir('moi', { u: it.u }); else if (BLD[id] && BLD[id].slots) abrir('anim', { u: it.u, id });
   }
   function fecha() { M = null; pintaM(); }
@@ -246,6 +258,7 @@
     if (id === 'faz_caminhao') return f.ped.some(pedOk);
     if (id === 'faz_banca') return f.banca.some(s => s && now() >= s.fim);
     if (id === 'faz_moinho') return !!(b && b.fim && now() >= b.fim);
+    if (BLD[id] && BLD[id].arvore) return !!b && now() >= b.s[0].fim;
     if (BLD[id] && BLD[id].slots) return !b || b.s.some(s => !s ? qtd('racao') >= BLD[id].racao : now() >= s.fim);
     return false;
   }
@@ -296,23 +309,31 @@
   /* ---------- ilha vitrine (para gravar vídeo/prints): tudo comprado, muitas plantações e bichos ---------- */
   function vitrine() {
     const m = S.mi; try { localStorage.setItem('guardioes_mi_bkp', JSON.stringify(m)); } catch (e) { }
-    const ex = new Set((window.RR_MI_EXTRA || []).map(e => e.id)), tem = id => ex.has(id) || id === 'casa_praia' || id === 'sobrado';
+    const cat = hook.cat(), cid = new Set(cat.map(c => c[0])), f = m.faz, t = now(); let sd = 11; const rnd = () => (sd = sd * 16807 % 2147483647) / 2147483647;
     m.lotes = []; for (let y = 0; y < 5; y++) for (let x = 0; x < 5; x++) m.lotes.push(x + ',' + y);
-    const u = () => (m.prox = (m.prox || 4) + 1), keep = m.itens.filter(o => o.id[0] === '@' || o.id === 'casa_familia' || ['faz_silo', 'faz_celeiro', 'faz_banca', 'faz_caminhao'].includes(o.id));
-    m.itens = keep; m.chao = {}; const f = m.faz;
+    const u = () => (m.prox = (m.prox || 4) + 1); m.itens = m.itens.filter(o => o.id[0] === '@' || o.id === 'casa_familia' || ['faz_silo', 'faz_celeiro', 'faz_banca', 'faz_caminhao'].includes(o.id)); m.chao = {};
     for (let c = 21; c <= 23; c++) for (let r = 17; r <= 19; r++) m.chao[c + ',' + r] = 'c';
-    f.lv = 12; f.xp = 40; f.capC = 140; f.capA = 140; f.tut = 'fim'; S.moedas = Math.max(S.moedas, 5000); S.cristais = Math.max(joias(), 20);
+    f.lv = 15; f.xp = 60; f.capC = 300; f.capA = 300; f.tut = 'fim'; S.moedas = Math.max(S.moedas, 9000); S.cristais = Math.max(joias(), 30);
     const camp = {}; [17, 18, 19].forEach(c => [19, 20].forEach(r => { camp[c + ',' + r] = 0; }));
-    [[1, 0], [2, 0], [3, 0], [1, 1], [2, 1], [3, 1]].forEach(([lx, ly]) => { for (let c = lx * 8 + 1; c <= lx * 8 + 6; c++) for (let r = ly * 8 + 2; r <= ly * 8 + 5; r++) camp[c + ',' + r] = 0; });
-    f.campos = camp; const cs = CULTS.slice(0, 5), t = now(); let i = 0;
-    Object.keys(camp).forEach(k => { const cul = cs[(i * 7 + Math.floor(i / 6)) % cs.length]; i++; const d = PROD[cul].min * 60000, st = i % 5; if (st === 0) return; const frac = st === 1 ? 1.01 : [0, .2, .55, .8][st % 4] || .4; f.campos[k] = { c: cul, ini: t - d * frac, fim: t - d * frac + d, tot: d, reg: st === 3 ? 1 : 0, adu: 0 }; });
-    const poe = (id, x, y) => { if (id.indexOf('faz_') === 0 || tem(id)) m.itens.push({ u: u(), id, x, y }); };
-    poe('faz_moinho', 19.5, 26.0); poe('faz_galinheiro', 11.5, 27.5); poe('faz_galinheiro', 16.0, 29.5); poe('faz_curral', 27.0, 27.5); poe('faz_curral', 31.5, 29.5);
-    [['casa_varanda', 6.0, 19.8], ['casa_praia', 9.5, 19.8], ['sobrado', 33.0, 19.8], ['casa_varanda', 36.0, 19.8], ['palmeira', 4.5, 22.2], ['palmeira', 14.0, 22.4], ['palmeira', 26.0, 22.4], ['palmeira', 38.0, 22.2], ['coqueiro', 3.5, 14.0], ['coqueiro', 36.5, 12.0], ['arvore_rua', 24.0, 9.0], ['arvore_canteiro', 7.0, 8.0], ['cerca_viva', 12.0, 14.2], ['trator', 22.0, 15.6], ['picape', 28.0, 23.6], ['jardim', 24.5, 20.5]].forEach(([id, x, y]) => poe(id, x, y));
+    const zonas = [['girassol', 'tulipa'], ['trigo', 'milho'], ['cenoura', 'tomate'], ['abobora', 'milho'], ['lavanda', 'girassol']];
+    for (let ly = 0; ly <= 1; ly++) for (let lx = 0; lx <= 4; lx++) for (let c = lx * 8 + 1; c <= lx * 8 + 6; c++) for (let r = ly * 8 + 2; r <= ly * 8 + 4; r++) camp[c + ',' + r] = zonas[lx][(r + ly) % 2];
+    f.campos = {}; Object.keys(camp).forEach(k => { const cul = camp[k] || CULTS[Math.floor(rnd() * 5)], d = PROD[cul].min * 60000, fr = rnd() < .2 ? 1.01 : .1 + rnd() * .85; f.campos[k] = { c: cul, ini: t - d * fr, fim: t - d * fr + d, tot: d, reg: rnd() < .4 ? 1 : 0, adu: 0 }; });
+    const poe = (id, x, y) => { if (id.indexOf('faz_') === 0 || cid.has(id)) m.itens.push({ u: u(), id, x: +x.toFixed(2), y: +y.toFixed(2) }); };
+    const animais = ['faz_galinheiro', 'faz_curral', 'faz_chiqueiro', 'faz_ovil', 'faz_estabulo'];
+    for (let i = 0; i < 14; i++) poe(i === 6 ? 'faz_moinho' : animais[i % 5], 3 + (i % 7) * 5.2, i < 7 ? 26 : 30.2);
+    const frutas = Object.keys(ARV).map(k => 'faz_arv_' + k);
+    for (let r = 0; r < 2; r++) for (let x = 2; x < 38.5; x += 2.1) poe(frutas[Math.floor(x / 2.1 + r) % 5], x, 6.8 + r * 1.7);
+    for (let x = 2; x < 38.5; x += 2.1) poe(frutas[Math.floor(x / 2.1) % 5], x, 14.6);
+    const dec = cat.filter(c => c[0].indexOf('faz_') !== 0 && c[0] !== 'trofeu'), grandes = dec.filter(c => c[2] >= 2.2), peq = dec.filter(c => c[2] < 2.2), esc = a => a[Math.floor(rnd() * a.length)][0];
+    const preenche = (y, x0, x1, passo, ev) => { for (let x = x0; x < x1; x += passo + rnd() * .5) { if (ev && x > 15 && x < 24.6) continue; poe(rnd() < .45 ? esc(grandes) : esc(peq), x, y + rnd() * .5); } };
+    preenche(18.2, 1.5, 38, 2.2, true); preenche(20.4, 1.5, 38, 1.9, true); preenche(21.7, 1.2, 38.5, 1.5, true); preenche(23.6, 1.5, 38.5, 1.4, false);
+    [33, 34.7, 36.4, 38.1].forEach((y, i) => preenche(y, 1.5 + (i % 2), 38.5, 1.9, false));
+    for (let x = 2; x < 38.5; x += 3.1) poe(esc(grandes), x, 24.4 + (x % 2));
+    for (let x = 1.5; x < 38.5; x += 1.7) { poe(rnd() < .5 ? 'canteiro' : esc(peq), x, 15.9); poe(esc(peq), x + .8, 5.2); poe(esc(peq), x + .4, 1.6); }
     Object.keys(f.bld).forEach(k => delete f.bld[k]);
-    m.itens.forEach(o => { const d = BLD[o.id]; if (d && d.slots) f.bld[o.u] = { s: Array.from({ length: d.slots }, (_, j) => j === 0 ? 0 : j === 1 ? { fim: t - 1 } : { fim: t + 120000 }) }; });
-    f.arm = { trigo: 38, milho: 26, cenoura: 18, tomate: 14, abobora: 9, ovo: 22, leite: 12, racao: 10 };
-    f.banca = [{ it: 'tomate', preco: 26, fim: t + 90000 }, { it: 'milho', preco: 8, fim: t - 1 }, { it: 'ovo', preco: 10, fim: t + 60000 }, { it: 'abobora', preco: 48, fim: t + 150000 }, { it: 'leite', preco: 22, fim: t + 80000 }, 0]; f.ped = []; garantePed();
+    m.itens.forEach(o => { const d = BLD[o.id]; if (d && d.arvore) f.bld[o.u] = { s: [{ fim: rnd() < .4 ? t - 1 : t + rnd() * d.min * 60000 }] }; else if (d && d.slots) f.bld[o.u] = { s: Array.from({ length: d.slots }, (_, j) => j === 0 ? 0 : j === 1 ? { fim: t - 1 } : { fim: t + 120000 }) }; });
+    f.arm = { trigo: 60, milho: 40, cenoura: 30, tomate: 25, abobora: 15, girassol: 12, tulipa: 10, lavanda: 8, ovo: 30, leite: 20, laranja: 14, maca: 12, manga: 10, bacon: 8, la: 6, racao: 20 };
+    f.banca = [{ it: 'tomate', preco: 26, fim: t + 90000 }, { it: 'girassol', preco: 30, fim: t - 1 }, { it: 'maca', preco: 18, fim: t + 60000 }, { it: 'la', preco: 60, fim: t + 150000 }, { it: 'leite', preco: 22, fim: t + 80000 }, { it: 'manga', preco: 26, fim: t + 30000 }, { it: 'ovo', preco: 10, fim: t - 1 }, 0]; f.ped = []; garantePed();
     guardar();
   }
   const tutStatus = () => { const f = F(); return f && f.tut && f.tut !== 'fim'; };
