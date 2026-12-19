@@ -552,6 +552,23 @@
       }
       return null;
     }
+    function hints(max) {
+      const out = [];
+      for (const x of ALL) if (swappable(x) && x.p.sp) { out.push([x, x]); if (out.length >= max) return out; }
+      for (const x of ALL) {
+        if (!swappable(x)) continue;
+        for (const [dr, dc] of [[0, 1], [1, 0]]) {
+          const y = at(x.r + dr, x.c + dc);
+          if (!swappable(y)) continue;
+          [x.p, y.p] = [y.p, x.p];
+          const ok = findGroups().length > 0;
+          [x.p, y.p] = [y.p, x.p];
+          if (ok) { out.push([x, y]); if (out.length >= max) return out; }
+        }
+      }
+      return out;
+    }
+    G.hints = hints;
     G.hint = hint;
 
     function shuffle() {

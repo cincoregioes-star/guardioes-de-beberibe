@@ -965,7 +965,7 @@ function somRaio(n) {
 }
 const novoFx = () => ({ dying: [], part: [], beams: [], booms: [], zaps: [], flies: [], textos: [], voos: [], flashes: [], tiros: [] });
 fx = novoFx();
-let settleRes = [], ultimaAcao = 0, refSel = null, selCel = null, arrasto = null, hintPar = null, tremor = 0, tremorF = 0;
+let settleRes = [], ultimaAcao = 0, refSel = null, selCel = null, arrasto = null, hintPar = null, hintLista = [], tremor = 0, tremorF = 0;
 let mostrado = [];
 const agora = () => performance.now();
 window.__RR = { get G() { return G; }, get S() { return S; } };
@@ -1141,7 +1141,7 @@ const Hk = {
   },
   toast: t => toast(t),
   moves: () => { hudSujo = true; if (G && G.moves === 5 && G.state === 'play') som('poucas-jogadas'); },
-  idle: () => { ultimaAcao = agora(); hintPar = null; },
+  idle: () => { ultimaAcao = agora(); hintPar = null; limpaDica(); },
   trollAttack: () => { const t = document.querySelector('#castelo .vilaoGrande'); if (t) { t.classList.remove('ataque'); void t.offsetWidth; t.classList.add('ataque'); const im = t.querySelector('img'); if (im) { im.src = IMG('personagens/troll-ataque'); setTimeout(() => { if (G && G.state === 'play') im.src = IMG('personagens/troll-corpo'); }, 1400); } } aviso('Fofoca do Troll!'); },
   end: r => setTimeout(() => r === 'won' ? vitoria() : (G && G.bombaExplodiu ? bombaExplodiu() : semJogadas()), 450)
 };
@@ -1182,6 +1182,11 @@ function desenharBomba(x, b, cx0, cy0, cel) {
   x.restore();
 }
 
+function bannerDica(n) {
+  let b = $('dicaBanner'); if (!b) { b = document.createElement('div'); b.id = 'dicaBanner'; $('sJogo').appendChild(b); }
+  b.innerHTML = `💡 <b>${n > 1 ? 'Dica: há ' + n + ' jogadas possíveis' : 'Dica: há uma jogada possível'}</b><span>Troque as peças que estão pulsando</span>`; b.classList.add('on');
+}
+function limpaDica() { hintLista = []; const b = $('dicaBanner'); if (b) b.classList.remove('on'); }
 function aviso(t) { const a = $('aviso'); a.textContent = t; a.classList.remove('on'); void a.offsetWidth; a.classList.add('on'); clearTimeout(avisoT); avisoT = setTimeout(() => a.classList.remove('on'), 1150); }
 
 function iniciarFase(L) {
@@ -1305,7 +1310,7 @@ cv.addEventListener('pointerdown', ev => {
   const c = celulaEm(ev); if (!c || !c.on) return;
   cv.setPointerCapture(ev.pointerId);
   arrasto = { c, x: ev.clientX, y: ev.clientY, feito: false };
-  ultimaAcao = agora(); hintPar = null;
+  ultimaAcao = agora(); hintPar = null; limpaDica();
 });
 cv.addEventListener('pointermove', ev => {
   if (!arrasto || arrasto.feito || refSel) return;
@@ -1353,7 +1358,8 @@ function quadro() {
     if (p.s < 1) { p.s = Math.min(1, p.s + dt * 4.5); parado = false; }
   }
   if (parado && settleRes.length) { const rs = settleRes; settleRes = []; rs.forEach(r => r()); }
-  if (G.canAct() && !hintPar && t - ultimaAcao > 5000) hintPar = G.hint();
+  if ($('modal').classList.contains('on') || $('historia').classList.contains('on')) ultimaAcao = t;
+  if (G.canAct() && !hintPar && t - ultimaAcao > 3000) { hintPar = G.hint(); hintLista = G.hints ? G.hints(4) : (hintPar ? [hintPar] : []); if (hintPar) bannerDica(hintLista.length); }
   desenhar(t);
   desenharTopo(t);
 }
@@ -1422,11 +1428,11 @@ function desenhar(t) {
   }
   // peças
   x.save(); x.beginPath(); x.rect(-2, -2, W + 4, Hh + 4); x.clip();
-  const hp = hintPar && G.canAct() ? hintPar : null;
+  const hl = hintPar && G.canAct() ? hintLista : null, hpDe = c => hl && hl.find(h => h[0] === c || h[1] === c);
   for (const row of G.cells) for (const c of row) {
     const p = c.p; if (!p) continue;
     let ex = 0, ey = 0, esc = p.s, sx = 1, sy = 1;
-    if (hp && (hp[0] === c || hp[1] === c)) { const w = Math.sin(t / 110) * .07; if (hp[0] === hp[1]) esc *= 1 + Math.abs(w); else { const s = c === hp[0] ? 1 : -1; ex = (hp[1].c - hp[0].c) * w * s; ey = (hp[1].r - hp[0].r) * w * s; } }
+    const hp = hpDe(c); if (hp) { const w = Math.sin(t / 110) * .07; if (hp[0] === hp[1]) esc *= 1 + Math.abs(w); else { const s = c === hp[0] ? 1 : -1; ex = (hp[1].c - hp[0].c) * w * s; ey = (hp[1].r - hp[0].r) * w * s; } }
     if (p.pulo && t - p.pulo < 200) { const k = (t - p.pulo) / 200, b = Math.sin(k * Math.PI) * .16; sx = 1 + b; sy = 1 - b; }
     if (arrasto && arrasto.c === c && !arrasto.feito) esc *= 1.08;
     desenharPeca(x, p, (p.x + ex) * cel, (p.y + ey) * cel, esc, sx, sy, t);

@@ -1231,3 +1231,7 @@ html.u3-painel_modal .card .preInner p[style*="24365f"],html.u3-painel_modal .ca
 .medalha b{font-size:calc(var(--m)*.3)!important;text-shadow:0 1px 0 rgba(255,255,255,.7),0 -1px 0 rgba(0,0,0,.25)}
 .evBt.azul .evAn{background:radial-gradient(circle at 35% 28%,#a8dcff,#2f8fe8 55%,#144fa0)}
 .evBt.cinza .evAn{background:radial-gradient(circle at 35% 28%,#e0e0e0,#8a8a8a 55%,#555);filter:saturate(.7)}
+
+/* aviso de dica depois de 3 segundos parado */
+#dicaBanner{position:absolute;left:50%;top:max(8px,env(safe-area-inset-top));transform:translate(-50%,-140%);z-index:30;display:flex;flex-direction:column;align-items:center;padding:6px 16px 7px;border-radius:16px;border:3px solid #ffcf3f;background:linear-gradient(#2a4f9a,#13306a);color:#fff;font-size:15px;box-shadow:0 4px 0 #0a1c44,0 0 18px rgba(255,214,80,.7);transition:transform .3s;pointer-events:none;text-align:center;line-height:1.15}
+#dicaBanner.on{transform:translate(-50%,0)}#dicaBanner span{font-size:12px;font-weight:800;opacity:.9}
