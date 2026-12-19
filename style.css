@@ -1245,3 +1245,4 @@ html.u3-painel_modal .card .preInner p[style*="24365f"],html.u3-painel_modal .ca
 @keyframes nvFlut{0%,100%{transform:translate(0,0)}50%{transform:translate(10px,-6px)}}
 .miNuvem.nevoa{background:radial-gradient(ellipse at 30% 30%,rgba(255,255,255,.95),rgba(255,255,255,0) 55%),radial-gradient(ellipse at 70% 40%,rgba(255,255,255,.92),rgba(255,255,255,0) 55%),radial-gradient(ellipse at 45% 75%,rgba(255,255,255,.95),rgba(255,255,255,0) 58%),rgba(235,246,255,.6)}
 .miLotes{z-index:31}
+body:has(#miTela) #btInstalar{display:none!important}
