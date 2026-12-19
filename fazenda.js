@@ -336,7 +336,29 @@
     f.banca = [{ it: 'tomate', preco: 26, fim: t + 90000 }, { it: 'girassol', preco: 30, fim: t - 1 }, { it: 'maca', preco: 18, fim: t + 60000 }, { it: 'la', preco: 60, fim: t + 150000 }, { it: 'leite', preco: 22, fim: t + 80000 }, { it: 'manga', preco: 26, fim: t + 30000 }, { it: 'ovo', preco: 10, fim: t - 1 }, 0]; f.ped = []; garantePed();
     guardar();
   }
+  function encher() {      /* preenche os espaços vazios sem apagar nada */
+    const m = S.mi, f = m.faz, t = now(); let sd = 77; const rnd = () => (sd = sd * 16807 % 2147483647) / 2147483647;
+    const cat = hook.cat(), W = {}; cat.forEach(c => { W[c[0]] = c[2] || 1; }); Object.keys(BLD).forEach(k => { W[k] = BLD[k].w || 1.5; });
+    const rad = id => Math.max(.55, (W[id] || 1) * .3);
+    const colocados = m.itens.filter(o => o.id[0] !== '@').map(o => ({ x: o.x, y: o.y, r: rad(o.id) }));
+    const u = () => (m.prox = (m.prox || 4) + 1);
+    const frutas = Object.keys(ARV).map(k => 'faz_arv_' + k), animais = ['faz_galinheiro', 'faz_curral', 'faz_chiqueiro', 'faz_ovil', 'faz_estabulo'].filter(k => BLD[k]);
+    const dec = cat.filter(c => c[0].indexOf('faz_') !== 0 && c[0] !== 'trofeu' && ['cenario', 'moveis'].includes(c[1])), casas = cat.filter(c => c[1] === 'casas' && c[0] !== 'casa_familia'), grandes = dec.filter(c => c[2] >= 2.2), peq = dec.filter(c => c[2] < 2.2), esc = a => a[Math.floor(rnd() * a.length)][0];
+    const cand = []; for (let y = 1; y < 39.5; y += .8) for (let x = 1; x < 39.5; x += .8) cand.push([x + rnd() * .3, y + rnd() * .3]);
+    for (let i = cand.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [cand[i], cand[j]] = [cand[j], cand[i]]; }
+    let n = 0, na = 0, nf = 0, nc = 0;
+    cand.forEach(([x, y]) => {
+      if (n >= 300) return;
+      if (hook.tipo(Math.floor(x), Math.floor(y)) !== 'g' || hook.tipo(Math.floor(x), Math.floor(y - .7)) === 'k' || hook.tipo(Math.floor(x), Math.floor(y + .7)) === 'k') return;
+      const k = n % 10; let id;
+      if (k < 2 && nf < 60) { id = frutas[Math.floor(rnd() * frutas.length)]; nf++; } else if (k === 2 && na < 14 && animais.length) { id = animais[na % animais.length]; na++; } else if (nc < 14 && casas.length && rnd() < .06) { id = esc(casas); nc++; } else id = rnd() < .3 && grandes.length ? esc(grandes) : esc(peq);
+      const r = rad(id); if (colocados.some(o => Math.hypot(o.x - x, (o.y - y) * 1.3) < o.r + r)) return;
+      colocados.push({ x, y, r }); const it = { u: u(), id, x: +x.toFixed(2), y: +y.toFixed(2) }; m.itens.push(it); n++;
+      const d = BLD[id]; if (d && d.arvore) f.bld[it.u] = { s: [{ fim: rnd() < .4 ? t - 1 : t + rnd() * d.min * 60000 }] }; else if (d && d.slots) f.bld[it.u] = { s: Array.from({ length: d.slots }, (_, j) => j === 0 ? 0 : j === 1 ? { fim: t - 1 } : { fim: t + 120000 }) };
+    });
+    f.enc = 1; guardar(); return n;
+  }
   const tutStatus = () => { const f = F(); return f && f.tut && f.tut !== 'fim'; };
   function ligar(h) { hook = h; }
-  window.RRFaz = { ROAD, PROD, BLD, CULTS, init, est, need, icone, arte, ligar, agir, toque, abrirBld, fechaBolha, tick, lojaHtml, hudHtml, alerta, prontos, entregaveis, comprarCampo, garantePed, colherTudo, fechaModal: fecha, tutIniciar, tutParar: tutLimpa, vitrine, tutStatus };
+  window.RRFaz = { ROAD, PROD, BLD, CULTS, init, est, need, icone, arte, ligar, agir, toque, abrirBld, fechaBolha, tick, lojaHtml, hudHtml, alerta, prontos, entregaveis, comprarCampo, garantePed, colherTudo, fechaModal: fecha, tutIniciar, tutParar: tutLimpa, vitrine, tutStatus, encher };
 })();
