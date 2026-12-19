@@ -40,13 +40,15 @@
   async function abrir(novaAba) {
     if (!am()) { telaCriar(); return; }
     aba = novaAba || aba;
-    const abas = [['amigos', '👥 Amigos'], ['caixa', `🎁 Caixa${caixaN ? ' (' + caixaN + ')' : ''}`], ['rank', '🏆 Campeonato']];
-    const topo = `<div class="amTopo">${abas.map(([k, n]) => `<button class="btn peq ${aba === k ? '' : 'cinza'}" data-a="aba" data-v="${k}">${n}</button>`).join('')}</div>`;
+    const abas = [['amigos', '👥'], ['caixa', `🎁${caixaN ? ' ' + caixaN : ''}`], ['rank', '🏆'], ['turma', '🏫']];
+    const NA = { amigos: 'Amigos', caixa: 'Caixa', rank: 'Campeonato', turma: 'Turma' };
+    const topo = `<div class="amTopo">${abas.map(([k, n]) => `<button class="btn peq ${aba === k ? '' : 'cinza'}" data-a="aba" data-v="${k}" aria-label="${NA[k]}" style="font-size:22px">${n}</button>`).join('')}</div><p class="amDica" style="margin:0 2px 6px;text-align:center;font-size:15px">${NA[aba]}</p>`;
     janela(topo + '<div class="amCorpo"><p class="amDica">Carregando…</p></div>', { rib: 'Amigos', acao: tratar });
     try {
       let h = '';
       if (aba === 'amigos') { const l = await rpc('rr_amigos', { p_token: am().token }); cache.amigos = l; h = htmlAmigos(l); }
       else if (aba === 'caixa') { const l = await rpc('rr_caixa', { p_token: am().token }); cache.caixa = l; caixaN = l.length; h = htmlCaixa(l); }
+      else if (aba === 'turma') { const t = await rpc('rr_turma', { p_token: am().token }); cache.turma = t; h = htmlTurma(t); }
       else { const l = await rpc('rr_ranking', { p_token: am().token }); cache.rank = l; h = htmlRank(l); }
       const c = document.querySelector('.amCorpo'); if (c) c.innerHTML = h;
     } catch (e) { const c = document.querySelector('.amCorpo'); if (c) c.innerHTML = '<p class="amDica">Sem conexão. Verifique a internet e tente de novo.</p>'; }
@@ -66,9 +68,19 @@
     return `<p class="amDica">Termina em <b>${tempoRank()}</b>. Vença fases, faça mais pontos e suba no pódio!</p><div class="amPodio">${pod}</div>
       <div class="amLista">${l.map(p => `<div class="amLin ${p.eu ? 'eu' : ''}"><span class="amPos">${p.pos}º</span><img src="${ret(p.avatar)}" alt=""><div><b>${p.apelido}${p.eu ? ' (você)' : ''}</b></div><b>${p.pontos.toLocaleString('pt-BR')}</b></div>`).join('')}</div>`; };
 
+  const htmlTurma = t => !t.tem ? `<p class="amDica">Professores: criem uma turma e passem o código aos alunos. Alunos: digitem o código da turma. Só aparecem apelidos e pontos da semana.</p>
+    <div class="amAdd"><input id="amTurma" maxlength="6" placeholder="Código da turma" autocomplete="off" autocapitalize="characters"><button class="btn peq" data-a="entrarT">Entrar</button></div>
+    <div class="amAdd"><input id="amTurmaNome" maxlength="30" placeholder="Nome da turma (ex.: 7º ano A)" style="letter-spacing:0;text-transform:none;font-size:16px"><button class="btn peq laranja" data-a="criarT">Criar turma</button></div>`
+    : `<div class="amMeu"><div><small>Sua turma</small><b style="font-size:20px;color:#6b1020">${t.nome}</b><small>${t.membros} aluno(s) · ${t.pontos_turma.toLocaleString('pt-BR')} pts na semana</small><small>Código: <b>${t.codigo}</b></small></div><button class="btn peq laranja" data-a="compT">Compartilhar</button></div>
+    <div class="amLista">${t.ranking.map(p => `<div class="amLin ${p.eu ? 'eu' : ''}"><span class="amPos">${p.pos}º</span><img src="${ret(p.avatar)}" alt=""><div><b>${p.apelido}${p.eu ? ' (você)' : ''}</b></div><b>${p.pontos.toLocaleString('pt-BR')}</b></div>`).join('')}</div><div class="botoes"><button class="btn peq cinza" data-a="sairT">Sair da turma</button></div>`;
   async function tratar(a, b) {
     try {
       if (a === 'aba') { abrir(b.dataset.v); return; }
+      if (a === 'criarT' || a === 'entrarT') { const M = { codigo_nao_existe: 'Código de turma não encontrado.', turma_cheia: 'Turma cheia.', limite: 'Limite de turmas atingido.', nome: 'Escreva o nome da turma.' };
+        const r = a === 'criarT' ? await rpc('rr_criar_turma', { p_token: am().token, p_nome: (document.getElementById('amTurmaNome').value || '').trim() }) : await rpc('rr_entrar_turma', { p_token: am().token, p_codigo: document.getElementById('amTurma').value || '' });
+        if (r.ok) { som('coletar'); toast(a === 'criarT' ? 'Turma criada! Passe o código aos alunos.' : `Você entrou na turma ${r.nome}!`); abrir('turma'); } else { som('erro'); toast(M[r.erro] || 'Não deu certo.'); } return; }
+      if (a === 'sairT') { await rpc('rr_sair_turma', { p_token: am().token }); abrir('turma'); return; }
+      if (a === 'compT') { const t = cache.turma, tx = `Entre na turma "${t.nome}" no Guardiões de Beberibe! Código da turma: ${t.codigo}  https://cincoregioes-star.github.io/guardioes-de-beberibe/`; if (navigator.share) navigator.share({ text: tx }).catch(() => {}); else { navigator.clipboard && navigator.clipboard.writeText(tx); toast('Convite copiado!'); } return; }
       if (a === 'comp') { const t = `Joga comigo no Guardiões de Beberibe! Meu código de amigo: ${cod(am().codigo)}  https://cincoregioes-star.github.io/guardioes-de-beberibe/`; if (navigator.share) navigator.share({ text: t }).catch(() => {}); else { navigator.clipboard && navigator.clipboard.writeText(t); toast('Convite copiado!'); } return; }
       if (a === 'add') { const v = (document.getElementById('amIn').value || '').trim(); if (v.length < 6) { toast('Digite o código de 6 letras.'); return; }
         const r = await rpc('rr_add_amigo', { p_token: am().token, p_codigo: v }); const M = { codigo_nao_existe: 'Código não encontrado.', e_voce: 'Esse é o seu próprio código!', limite: 'Você já tem amigos demais.', sem_conta: 'Crie seu perfil primeiro.' };
