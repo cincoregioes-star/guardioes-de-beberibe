@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="Guardiões">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" type="image/png" href="assets/icons/icon-192.png">
-<link rel="stylesheet" href="style.css?v=110">
+<link rel="stylesheet" href="style.css?v=113">
 </head>
 <body>
 
@@ -153,10 +153,10 @@
 if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 (function () {
   let ev = null; const ja = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
-  const b = document.createElement('button'); b.id = 'btInstalar'; b.textContent = '📲 Instalar o app'; b.style.cssText = 'display:none;position:fixed;left:50%;transform:translateX(-50%);top:max(8px,env(safe-area-inset-top));z-index:99999;padding:8px 16px;border-radius:999px;border:3px solid #ffcf3f;background:#b01c28;color:#fff;font:400 16px "Lilita One",sans-serif;box-shadow:0 3px 0 #5c0a12';
+  const b = document.createElement('button'); b.id = 'btInstalar'; b.textContent = '📲 Instalar o app   ✕'; b.style.cssText = 'display:none;position:fixed;left:10px;bottom:90px;z-index:99999;padding:8px 16px;border-radius:999px;border:3px solid #ffcf3f;background:#b01c28;color:#fff;font:400 16px "Lilita One",sans-serif;box-shadow:0 3px 0 #5c0a12';
   const fecha = () => { b.style.display = 'none'; try { sessionStorage.setItem('instalarFechado', 1); } catch (e) {} };
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); ev = e; if (!ja && !sessionStorage.getItem('instalarFechado')) b.style.display = 'block'; });
-  b.onclick = async () => { if (ev) { ev.prompt(); await ev.userChoice.catch(() => {}); ev = null; } fecha(); };
+  b.onclick = async e => { if (e.offsetX > b.offsetWidth - 34) { fecha(); return; } if (ev) { ev.prompt(); await ev.userChoice.catch(() => {}); ev = null; } fecha(); };
   addEventListener('appinstalled', fecha);
   addEventListener('DOMContentLoaded', () => document.body.appendChild(b));
   if (!ja && /iphone|ipad/i.test(navigator.userAgent) && !sessionStorage.getItem('instalarFechado')) addEventListener('load', () => setTimeout(() => { b.textContent = '📲 Instalar: toque em Compartilhar e "Tela de Início"'; b.style.display = 'block'; b.style.fontSize = '13px'; b.onclick = fecha; setTimeout(fecha, 9000); }, 2500));

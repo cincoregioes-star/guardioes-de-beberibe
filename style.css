@@ -625,7 +625,7 @@ img{-webkit-user-drag:none;user-select:none}
 @media (min-aspect-ratio:5/4){
   #cena .ilhaImg{width:max(100vw,calc(100vh * 1.793));height:auto}
   #cena .fundoBlur{display:none}
-  #tarefas{position:absolute!important;right:22px;top:150px;bottom:172px;width:min(400px,34vw)!important;margin:0!important;max-height:none!important;overflow-y:auto}
+  #tarefas{position:absolute!important;right:22px;top:232px;bottom:172px;width:min(400px,34vw)!important;margin:0!important;max-height:none!important;overflow-y:auto}
   #btRel{top:230px!important;right:auto!important;left:10px}
 }
 /* celular / tela em pé: ilha ampliada (arrastável para os lados), tarefas compactas embaixo */
@@ -1208,3 +1208,10 @@ html.u3-painel_modal .card .preInner p[style*="24365f"],html.u3-painel_modal .ca
 @keyframes novoPula{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
 .novoItem h3{position:relative;margin:4px 0;font-family:"Lilita One","Nunito",sans-serif;font-size:28px;color:#ffe97a;-webkit-text-stroke:2px #6b1020;paint-order:stroke fill;text-shadow:0 3px 0 #6b1020}
 .novoItem p{position:relative;margin:6px 6px 4px;padding:10px 12px;border-radius:14px;background:linear-gradient(#fffdf4,#f6ecd2);border:3px solid #b01c40;font-weight:900;color:#1d2f6b;font-size:16px}
+
+#gbAlbum{right:22px!important;top:136px!important}
+@media (max-width:900px){#gbAlbum{right:10px!important}}
+#btInstalar{top:auto!important;bottom:calc(max(86px,env(safe-area-inset-bottom) + 86px))!important;left:10px!important;transform:none!important;font-size:14px!important;padding:6px 12px!important}
+@media (min-aspect-ratio:5/4){#sReino #tarefas{top:236px!important;bottom:auto!important;max-height:calc(100% - 236px - 175px)!important}}
+#btInstalar{bottom:auto!important;top:max(64px,calc(env(safe-area-inset-top) + 58px))!important;left:8px!important}
+@media (min-aspect-ratio:5/4){#sReino #tarefas{top:268px!important}}
