@@ -4,7 +4,7 @@
    Dados em S.mi = { v:2, nome, tem:{}, itens:[{u,id,x,y}] (x,y em células), chao:{"c,r":"t|a|c|g"}, lotes:["2,2",...], prox }.
    Peças novas: acrescente linhas em assets/img/mi/lista.js (RR_MI_EXTRA) com a imagem em assets/img/mi/. */
 (function () {
-  const MIN = 5, ms = () => (S.cont && S.cont.missoes) || 0;
+  const MIN = 3, ms = () => (S.cont && S.cont.missoes) || 0;
   const A = p => 'assets/img/' + p + '.webp?v=2';
   const CS = 56, ESC = .65, LOTE = 8, GL = 5, N = LOTE * GL;                  // célula em px, células por terreno, terrenos por lado, células por lado
   /* id: [nome, categoria, imagem, largura em células, moedas, joias, missões exigidas (prêmio), luz] */
