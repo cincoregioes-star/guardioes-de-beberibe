@@ -99,7 +99,7 @@
     if (typeof L === 'string') return _pre(L);
     regenVidas();
     if (!infinita() && S.vidas <= 0 && ilhaLiberada(ilhaDeFase(L)) && L <= S.prog) return semVidas(L);
-    if (L <= S.prog && ilhaLiberada(ilhaDeFase(L)) && PERGF[L] && !S.perg[L]) return perguntar(L);
+    if (L <= S.prog && ilhaLiberada(ilhaDeFase(L)) && PERGF[L] && L % 3 === 2 && !S.perg[L]) return perguntar(L);
     return _pre(L);
   };
 

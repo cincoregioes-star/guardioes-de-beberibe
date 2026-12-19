@@ -839,6 +839,7 @@ function geloCor(img, k, c) {
   return geloCache[key];
 }
 let preSel = {};
+let PRE_INFO = { html: '', dica: '' };
 function preFase(L) {
   const esp = typeof L === 'string', F = FASE(L), i = ilhaDeFase(L), T = esp ? TIPOS[F.tipo] : null;
   if (!esp && !ilhaLiberada(i)) { S.vista = i - 1; mostrar('sReino'); toast(`Conclua ${artI(i - 1, 'a', 'o')} ${ILHAS[i - 1].nome} para seguir!`); return; }
@@ -863,16 +864,23 @@ function preFase(L) {
   const ref = ['foguete', 'dinamite', 'bola'].filter(refLiberado).map(k => `<button data-a="pre" data-k="${k}" class="${preSel[k] ? 'sel' : ''}" aria-label="${NOMES_REF[k]}"><img src="${URL_IC[{ foguete: 'rh', dinamite: 'din', bola: 'ball' }[k]]}" alt="">${preSel[k] ? `<span class="ck">${IC.check(24)}</span>` : ''}<span class="q">${S.inv[k] || 0}</span></button>`).join('');
   const estAtual = esp ? (S.esp[L] || {}).est || 0 : (S.est || {})[L] || 0, rec = (S.rec || {})[String(L)];
   const premioTxt = esp && !estAtual ? `<p class="premioEsp">Prêmio: ${IC.moeda(20)} ${F.premio.moedas} · ${IC.cristal(20)} ${F.premio.cristais}${F.premio.heroi ? ' · personagem: ' + RRMeta.HEROIS[F.premio.heroi].nome : ''}</p>` : '';
-  janela(`<div class="preInner">${esp ? `<div class="espSelo" style="--cor:${T.cor}">${T.icone} ${T.nome}</div>` : ''}${F.dif ? `<div class="difSelo ${F.dif === 2 ? 's' : ''}">${F.dif === 2 ? 'Fase Super Difícil!' : 'Fase Difícil!'}</div>` : ''}<p class="preIlha">${ILHAS[i].nome}${F.troll ? ' · Desafio do Troll' : ''}</p>
-    <div class="caso"><div class="retratoCaso">${rosto}</div><b style="display:block;color:#123c80">${F.nome}</b>${F.txt}${esp ? `<br><i style="font-size:13.5px;color:#4a3a7a">${F.hist}</i>` : ''}<div style="clear:both"></div></div>
-    <div class="linhaMetas">${metas}</div><p style="font-size:13.5px;margin:0;font-weight:800;color:#24365f">${nomes}</p>
-    <p class="preTit">Selecionar Reforços:</p><div class="preRef">${ref}</div>
-    ${seq ? `<div class="sequencia">Sequência de ${S.streak} ${S.streak > 1 ? 'vitórias' : 'vitória'}: você ganha ${seq} de presente!</div>` : `<div class="sequencia">Vença fases seguidas para ganhar reforços de presente.</div>`}
+  const infoHtml = `<div class="preInner"><div class="caso"><div class="retratoCaso">${rosto}</div><b style="display:block;color:#123c80">${F.nome}</b>${F.txt}${esp ? `<br><i style="font-size:13.5px;color:#4a3a7a">${F.hist}</i>` : ''}<div style="clear:both"></div></div>
+    <p style="font-size:13.5px;margin:0;font-weight:800;color:#24365f">${nomes}</p>
+        ${seq ? `<div class="sequencia">Sequência de ${S.streak} ${S.streak > 1 ? 'vitórias' : 'vitória'}: você ganha ${seq} de presente!</div>` : `<div class="sequencia">Vença fases seguidas para ganhar reforços de presente.</div>`}
     ${estAtual || rec ? `<div class="melhor">${RRMeta.medalhaHtml(estAtual, 34)}<span>${rec ? 'Seu recorde: <b>' + RRMeta.fmtN(rec.pts) + '</b> pontos' : ''}</span></div>` : ''}${premioTxt}${!esp && L === S.prog ? `<p style="font-size:14px;font-weight:900;color:#5a3400;display:flex;align-items:center;justify-content:center;gap:4px;margin:4px 0 0">${CHAVE(20)} +${chavesDaFase(L)} chave${chavesDaFase(L) > 1 ? 's' : ''} para o Passe do Guardião</p>` : ''}
-    </div><div class="botoes"><button class="btn" data-a="jogar" style="font-size:30px">Jogar</button></div>`,
+</div>`;
+  PRE_INFO = { html: infoHtml, dica: F.dica || 'Combine 4 ou 5 peças iguais para criar peças especiais.' };
+  janela(`<div class="preInner pre2">${esp ? `<div class="espSelo" style="--cor:${T.cor}">${T.icone} ${T.nome}</div>` : ''}${F.dif ? `<div class="difSelo ${F.dif === 2 ? 's' : ''}">${F.dif === 2 ? 'Fase Super Difícil!' : 'Fase Difícil!'}</div>` : ''}
+    <div class="preCard"><div class="preNome">${F.nome}</div><div class="preMetas"><div class="linhaMetas">${metas}</div><div class="preJog"><small>Jogadas</small><b>${F.moves}</b></div></div></div>
+    <p class="preTit">Selecionar Reforços:</p><div class="preRef">${ref}</div>
+    <div class="botoes"><button class="btn" data-a="jogar" style="font-size:32px">Jogar</button></div>
+    <div class="preBts"><button class="btn peq azul" data-a="info">ℹ️ Sobre a fase</button><button class="btn peq laranja" data-a="dica">💡 Dica</button></div>
+    </div>`,
     { pre: 1, rib: esp ? F.nome : `Fase ${L + 1}`, ribCor: F.troll || F.dif === 2 ? 'roxo' : F.dif ? 'vermelho' : '', acao: (a, b) => {
       if (a === 'pre') { const k = b.dataset.k; if (!preSel[k] && !(S.inv[k] > 0)) { toast(`Você não tem ${NOMES_REF[k]}. Compre na loja!`); return; } preSel[k] = !preSel[k]; preFase(L); }
       else if (a === 'jogar') { fecharJanela(); comecarFase(L); }
+      else if (a === 'info') { janela(PRE_INFO.html + '<div class="botoes"><button class="btn" data-a="voltar">Voltar</button></div>', { rib: 'Sobre a fase', acao: () => preFase(L) }); }
+      else if (a === 'dica') { janela(`<div style="font-size:46px;text-align:center">💡</div><p style="font-size:18px;font-weight:800">${PRE_INFO.dica}</p><div class="botoes"><button class="btn" data-a="voltar">Voltar</button></div>`, { rib: 'Dica', acao: () => preFase(L) }); }
     } });
 }
 /* a fase começa com transição: zoom e, nos chefes, a apresentação cinematográfica */
