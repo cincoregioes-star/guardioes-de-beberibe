@@ -401,6 +401,7 @@
     if (!reqExp(e).every(r => r[1])) return erro('Ainda faltam requisitos para esta expansão.');
     S.moedas -= e.moedas; S.cristais = joias() - e.joias; abreExp(e); som('martelada'); toast(`${e.e} ${e.n} desbloqueada!`); guardar(); if (hook.remonta) hook.remonta(); fim(); return true;
   }
+  function presente() { const f = F(); S.moedas = Math.max(S.moedas, 1000000); S.cristais = Math.max(S.cristais || 0, 1000000); f.lv = Math.max(f.lv, 200); if (!f.auto) f.auto = { ult: 0 }; f.ex3 = 1; guardar(); }
   function liberarTudo() { EXP.forEach(e => { if (!exps().includes(e.id)) abreExp(e); }); F().ex2 = 1; guardar(); }
   function pontes() {                       // ponte no começo e no fim da estrada
     const m = S.mi, f = F(); let a = -1, b = -1; for (let c = 0; c < 72; c++) if (hook.tipo(c, ROAD) !== 'agua') { if (a < 0) a = c; b = c; }
@@ -414,5 +415,5 @@
   }
   const tutStatus = () => { const f = F(); return f && f.tut && f.tut !== 'fim'; };
   function ligar(h) { hook = h; }
-  window.RRFaz = { ROAD, PROD, BLD, CULTS, init, est, need, icone, arte, ligar, agir, toque, abrirBld, fechaBolha, tick, lojaHtml, hudHtml, alerta, prontos, entregaveis, comprarCampo, garantePed, colherTudo, fechaModal: fecha, tutIniciar, tutParar: tutLimpa, vitrine, tutStatus, encher, EXP, liberarTudo, pontes };
+  window.RRFaz = { ROAD, PROD, BLD, CULTS, init, est, need, icone, arte, ligar, agir, toque, abrirBld, fechaBolha, tick, lojaHtml, hudHtml, alerta, prontos, entregaveis, comprarCampo, garantePed, colherTudo, fechaModal: fecha, tutIniciar, tutParar: tutLimpa, vitrine, tutStatus, encher, EXP, liberarTudo, presente, pontes };
 })();
