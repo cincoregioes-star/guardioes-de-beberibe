@@ -63,5 +63,6 @@ window.RR_MI_EXTRA = [
   { id: 'carroca', nome: 'Carroça de abóboras', cat: 'cenario', img: 'carroca', w: 1.5, moedas: 100 },
   { id: 'fardos', nome: 'Fardos de feno', cat: 'cenario', img: 'fardos', w: 1.3, moedas: 70 },
   { id: 'canteiro_flores', nome: 'Canteiro de flores', cat: 'cenario', img: 'canteiro-flores', w: 2.2, moedas: 110 },
+  { id: 'moinho_vento', nome: 'Moinho de vento', cat: 'cenario', img: 'moinho-vento', w: 2.4, moedas: 400 },
   { id: 'lagoa_patos', nome: 'Lagoa com patos', cat: 'cenario', img: 'lagoa-patos', w: 2.6, moedas: 250 }
 ];

@@ -18,6 +18,7 @@
     lavanda: { n: 'Lavanda',  e: '🪻', min: 45, xp: 8, v: 58, lv: 9, seed: 8, tp: 'c' },
     laranja: { n: 'Laranja', e: '🍊', xp: 2, v: 12, tp: 'a' }, maca: { n: 'Maçã', e: '🍎', xp: 3, v: 18, tp: 'a' }, manga: { n: 'Manga', e: '🥭', xp: 4, v: 26, tp: 'a' },
     limao:   { n: 'Limão', e: '🍋', xp: 5, v: 36, tp: 'a' }, caju: { n: 'Caju', e: '🍑', xp: 6, v: 50, tp: 'a' },
+    ovo_pato: { n: 'Ovo de pato', e: '🥚', xp: 3, v: 16, tp: 'a' }, mel: { n: 'Mel', e: '🍯', xp: 7, v: 75, tp: 'a' }, leite_cabra: { n: 'Leite de cabra', e: '🥛', xp: 5, v: 30, tp: 'a' },
     bacon:   { n: 'Bacon', e: '🥓', xp: 5, v: 40, tp: 'a' }, la: { n: 'Lã', e: '🧶', xp: 6, v: 60, tp: 'a' }, crina: { n: 'Crina', e: '✨', xp: 8, v: 90, tp: 'a' },
     racao:   { n: 'Ração',   e: '🥣', xp: 0, v: 0, tp: 'r' }
   };
@@ -36,6 +37,9 @@
   BLD.faz_chiqueiro = { n: 'Chiqueiro', e: '🐖', w: 3.4, lv: 6, preco: 600, max: 2, slots: 3, prod: 'bacon', racao: 1, min: 12, bicho: '🐖', desc: 'Porcos dão bacon' };
   BLD.faz_ovil = { n: 'Ovil', e: '🐑', w: 3.4, lv: 8, preco: 800, max: 2, slots: 3, prod: 'la', racao: 2, min: 16, bicho: '🐑', desc: 'Ovelhas dão lã' };
   BLD.faz_estabulo = { n: 'Estábulo', e: '🐴', w: 3.8, lv: 10, preco: 1200, max: 2, slots: 2, prod: 'crina', racao: 3, min: 25, bicho: '🐴', desc: 'Cavalos dão crina' };
+  BLD.faz_patos = { n: 'Patos', e: '🦆', w: 3.6, lv: 12, preco: 900, max: 2, slots: 3, prod: 'ovo_pato', racao: 1, min: 10, bicho: '🦆', desc: 'Patos botam ovos' };
+  BLD.faz_colmeia = { n: 'Colmeia', e: '🐝', w: 2.8, lv: 14, preco: 1500, max: 2, slots: 2, prod: 'mel', racao: 1, min: 30, bicho: '🐝', desc: 'Abelhas fazem mel' };
+  BLD.faz_cabril = { n: 'Cabril', e: '🐐', w: 3.6, lv: 16, preco: 1800, max: 2, slots: 3, prod: 'leite_cabra', racao: 2, min: 20, bicho: '🐐', desc: 'Cabras dão leite' };
   const ZB = { campo_futebol: ['Campo de futebol', '⚽', 5.2], quadra: ['Quadra esportiva', '🏀', 3.4], escola: ['Escola', '🏫', 4.6], posto_saude: ['Posto de saúde', '🏥', 3.4], bombeiros: ['Corpo de bombeiros', '🚒', 3.6], policia: ['Delegacia', '🚓', 3.4], roda_gigante: ['Roda-gigante', '🎡', 3.6], carrossel: ['Carrossel', '🎠', 3], montanha_russa: ['Montanha-russa', '🎢', 4.8], ponte: ['Ponte', '🌉', 4.4] };
   Object.keys(ZB).forEach(k => { BLD['faz_' + k] = { n: ZB[k][0], e: ZB[k][1], w: ZB[k][2], lv: 1, preco: 0, max: 9, zona: 1 }; });
   /* expansões da ilha: terra nova ao leste/sul, destravada por nível + moedas + joias + missões */
@@ -47,7 +51,7 @@
   ];
   const ms = () => (S.cont && S.cont.missoes) || 0, exps = () => F().exps || [];
   const reqExp = e => [['Nível ' + e.lv, F().lv >= e.lv, F().lv + '/' + e.lv], ['🪙 ' + e.moedas.toLocaleString('pt-BR'), S.moedas >= e.moedas, ''], ['💎 ' + e.joias, joias() >= e.joias, ''], ['📅 ' + e.missoes + ' missões', ms() >= e.missoes, ms() + '/' + e.missoes]];
-  const LOJA = ['faz_galinheiro', 'faz_moinho', 'faz_curral', 'faz_chiqueiro', 'faz_ovil', 'faz_estabulo'].concat(Object.keys(ARV).map(k => 'faz_arv_' + k));
+  const LOJA = ['faz_galinheiro', 'faz_moinho', 'faz_curral', 'faz_chiqueiro', 'faz_ovil', 'faz_estabulo', 'faz_patos', 'faz_colmeia', 'faz_cabril'].concat(Object.keys(ARV).map(k => 'faz_arv_' + k));
   const F = () => S.mi && S.mi.faz;
   const need = lv => 12 + 8 * lv;
   const fmt = ms => { ms = Math.max(0, Math.ceil(ms / 1000)); const h = Math.floor(ms / 3600), m = Math.floor(ms % 3600 / 60), s = ms % 60; return h ? `${h}h${String(m).padStart(2, '0')}` : `${m}:${String(s).padStart(2, '0')}`; };
@@ -91,7 +95,7 @@
   function novoNiv(lv) { const n = []; CULTS.forEach(k => { if (PROD[k].lv === lv) n.push(PROD[k].e + ' ' + PROD[k].n); }); LOJA.forEach(k => { if (BLD[k].lv === lv) n.push(BLD[k].e + ' ' + BLD[k].n); }); return n.length ? ' Novo: ' + n.join(', ') : ''; }
   function xpAdd(n) { const f = F(); f.xp += n; while (f.xp >= need(f.lv)) { f.xp -= need(f.lv); f.lv++; const p = 25 * f.lv; S.moedas += p; const lv = f.lv; setTimeout(() => { toast(`⭐ Nível ${lv}! +${p} 🪙.${novoNiv(lv)}`); som('faz-cavalo'); }, 400); } }
   function est(k) { const c = F().campos[k]; if (!c) return { st: 'vazio' }; const t = now(); if (t >= c.fim) return { st: 'pronto', c }; return { st: 'cresce', c, pct: Math.max(0, 1 - (c.fim - t) / c.tot), resta: c.fim - t }; }
-  const bicho = id => id === 'faz_galinheiro' ? 'faz-galinha' : id === 'faz_estabulo' ? 'faz-cavalo' : id === 'faz_ovil' ? 'faz-galinha' : 'faz-vaca';
+  const bicho = id => id === 'faz_galinheiro' ? 'faz-galinha' : id === 'faz_estabulo' ? 'faz-cavalo' : id === 'faz_ovil' || id === 'faz_patos' ? 'faz-galinha' : id === 'faz_colmeia' ? 'faz-planta' : 'faz-vaca';
   const fim = (r, ok, msg) => { if (r === false) return; guardar(); if (hook) hook.refresh(); };
   const erro = m => { som('erro'); toast(m); return false; };
 
@@ -346,8 +350,8 @@
     for (let ly = 0; ly <= 1; ly++) for (let lx = 0; lx <= 4; lx++) for (let c = lx * 8 + 1; c <= lx * 8 + 6; c++) for (let r = ly * 8 + 2; r <= ly * 8 + 4; r++) camp[c + ',' + r] = zonas[lx][(r + ly) % 2];
     f.campos = {}; Object.keys(camp).forEach(k => { const cul = camp[k] || CULTS[Math.floor(rnd() * 5)], d = PROD[cul].min * 60000, fr = rnd() < .2 ? 1.01 : .1 + rnd() * .85; f.campos[k] = { c: cul, ini: t - d * fr, fim: t - d * fr + d, tot: d, reg: rnd() < .4 ? 1 : 0, adu: 0 }; });
     const poe = (id, x, y) => { if (id.indexOf('faz_') === 0 || cid.has(id)) m.itens.push({ u: u(), id, x: +x.toFixed(2), y: +y.toFixed(2) }); };
-    const animais = ['faz_galinheiro', 'faz_curral', 'faz_chiqueiro', 'faz_ovil', 'faz_estabulo'];
-    for (let i = 0; i < 14; i++) poe(i === 6 ? 'faz_moinho' : animais[i % 5], 3 + (i % 7) * 5.2, i < 7 ? 26 : 30.2);
+    const animais = ['faz_galinheiro', 'faz_curral', 'faz_chiqueiro', 'faz_ovil', 'faz_estabulo', 'faz_patos', 'faz_colmeia', 'faz_cabril'];
+    for (let i = 0; i < 14; i++) poe(i === 6 ? 'faz_moinho' : animais[i % animais.length], 3 + (i % 7) * 5.2, i < 7 ? 26 : 30.2);
     const frutas = Object.keys(ARV).map(k => 'faz_arv_' + k);
     for (let r = 0; r < 2; r++) for (let x = 2; x < 38.5; x += 2.1) poe(frutas[Math.floor(x / 2.1 + r) % 5], x, 6.8 + r * 1.7);
     for (let x = 2; x < 38.5; x += 2.1) poe(frutas[Math.floor(x / 2.1) % 5], x, 14.6);
@@ -359,7 +363,7 @@
     for (let x = 1.5; x < 38.5; x += 1.7) { poe(rnd() < .5 ? 'canteiro' : esc(peq), x, 15.9); poe(esc(peq), x + .8, 5.2); poe(esc(peq), x + .4, 1.6); }
     Object.keys(f.bld).forEach(k => delete f.bld[k]);
     m.itens.forEach(o => { const d = BLD[o.id]; if (d && d.arvore) f.bld[o.u] = { s: [{ fim: rnd() < .4 ? t - 1 : t + rnd() * d.min * 60000 }] }; else if (d && d.slots) f.bld[o.u] = { s: Array.from({ length: d.slots }, (_, j) => j === 0 ? 0 : j === 1 ? { fim: t - 1 } : { fim: t + 120000 }) }; });
-    f.arm = { trigo: 60, milho: 40, cenoura: 30, tomate: 25, abobora: 15, girassol: 12, tulipa: 10, lavanda: 8, ovo: 30, leite: 20, laranja: 14, maca: 12, manga: 10, bacon: 8, la: 6, racao: 20 };
+    f.arm = { trigo: 60, milho: 40, cenoura: 30, tomate: 25, abobora: 15, girassol: 12, tulipa: 10, lavanda: 8, ovo: 30, leite: 20, ovo_pato: 10, mel: 8, leite_cabra: 10, laranja: 14, maca: 12, manga: 10, bacon: 8, la: 6, racao: 20 };
     f.banca = [{ it: 'tomate', preco: 26, fim: t + 90000 }, { it: 'girassol', preco: 30, fim: t - 1 }, { it: 'maca', preco: 18, fim: t + 60000 }, { it: 'la', preco: 60, fim: t + 150000 }, { it: 'leite', preco: 22, fim: t + 80000 }, { it: 'manga', preco: 26, fim: t + 30000 }, { it: 'ovo', preco: 10, fim: t - 1 }, 0]; f.ped = []; garantePed();
     f.exps = []; f.v2 = 1; EXP.forEach(e => abreExp(e)); guardar();
   }
@@ -369,7 +373,7 @@
     const rad = id => Math.max(.55, (W[id] || 1) * .3);
     const colocados = m.itens.filter(o => o.id[0] !== '@').map(o => ({ x: o.x, y: o.y, r: rad(o.id) }));
     const u = () => (m.prox = (m.prox || 4) + 1);
-    const frutas = Object.keys(ARV).map(k => 'faz_arv_' + k), animais = ['faz_galinheiro', 'faz_curral', 'faz_chiqueiro', 'faz_ovil', 'faz_estabulo'].filter(k => BLD[k]);
+    const frutas = Object.keys(ARV).map(k => 'faz_arv_' + k), animais = ['faz_galinheiro', 'faz_curral', 'faz_chiqueiro', 'faz_ovil', 'faz_estabulo', 'faz_patos', 'faz_colmeia', 'faz_cabril'].filter(k => BLD[k]);
     const dec = cat.filter(c => c[0].indexOf('faz_') !== 0 && c[0] !== 'trofeu' && ['cenario', 'moveis'].includes(c[1])), casas = cat.filter(c => c[1] === 'casas' && c[0] !== 'casa_familia'), grandes = dec.filter(c => c[2] >= 2.2), peq = dec.filter(c => c[2] < 2.2), esc = a => a[Math.floor(rnd() * a.length)][0];
     const R = reg || { x0: 1, x1: 71.5, y0: 1, y1: 71.5 }, cand = []; for (let y = R.y0; y < R.y1; y += .8) for (let x = R.x0; x < R.x1; x += .8) cand.push([x + rnd() * .3, y + rnd() * .3]);
     for (let i = cand.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [cand[i], cand[j]] = [cand[j], cand[i]]; }
