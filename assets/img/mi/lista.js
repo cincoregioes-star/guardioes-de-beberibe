@@ -57,5 +57,11 @@ window.RR_MI_EXTRA = [
   { id: 'pier2', nome: 'Porto de pesca', cat: 'casas', img: 'pier2', w: 3.4, joias: 60, luz: true },
   { id: 'taxi', nome: 'Táxi', cat: 'carros', img: 'taxi', w: 1.3, moedas: 200 },
   { id: 'taxi2', nome: 'Táxi amarelo', cat: 'carros', img: 'taxi2', w: 1.3, moedas: 200 },
-  { id: 'mansao2', nome: 'Casarão colonial', cat: 'casas', img: 'mansao2', w: 3.8, joias: 80, luz: true }
+  { id: 'mansao2', nome: 'Casarão colonial', cat: 'casas', img: 'mansao2', w: 3.8, joias: 80, luz: true },
+  { id: 'espantalho', nome: 'Espantalho', cat: 'cenario', img: 'espantalho', w: .9, moedas: 80 },
+  { id: 'poco_fazenda', nome: 'Poço de pedra', cat: 'cenario', img: 'poco', w: 1.2, moedas: 120 },
+  { id: 'carroca', nome: 'Carroça de abóboras', cat: 'cenario', img: 'carroca', w: 1.5, moedas: 100 },
+  { id: 'fardos', nome: 'Fardos de feno', cat: 'cenario', img: 'fardos', w: 1.3, moedas: 70 },
+  { id: 'canteiro_flores', nome: 'Canteiro de flores', cat: 'cenario', img: 'canteiro-flores', w: 2.2, moedas: 110 },
+  { id: 'lagoa_patos', nome: 'Lagoa com patos', cat: 'cenario', img: 'lagoa-patos', w: 2.6, moedas: 250 }
 ];

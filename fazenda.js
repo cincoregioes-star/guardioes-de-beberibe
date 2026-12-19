@@ -32,7 +32,7 @@
     faz_curral:     { n: 'Curral', e: '🐄', w: 3.8, lv: 4, preco: 500, max: 2, slots: 2, prod: 'leite', racao: 2, min: 8, bicho: '🐄', desc: 'Vacas dão leite' }
   };
   const ARV = { laranja: ['Laranjeira', '🍊', 3, 120, 6], maca: ['Macieira', '🍎', 5, 220, 10], manga: ['Mangueira', '🥭', 7, 350, 15], limao: ['Limoeiro', '🍋', 9, 500, 22], caju: ['Cajueiro', '🍑', 11, 700, 30] };
-  Object.keys(ARV).forEach(k => { const a = ARV[k]; BLD['faz_arv_' + k] = { n: a[0], e: a[1], w: 1.7, lv: a[2], preco: a[3], max: 8, slots: 1, arvore: 1, prod: k, min: a[4], desc: 'Dá ' + PROD[k].n.toLowerCase() + ' sozinha' }; });
+  Object.keys(ARV).forEach(k => { const a = ARV[k]; BLD['faz_arv_' + k] = { n: a[0], e: a[1], w: 1.8, lv: a[2], preco: a[3], max: 8, slots: 1, arvore: 1, prod: k, min: a[4], desc: 'Dá ' + PROD[k].n.toLowerCase() + ' sozinha' }; });
   BLD.faz_chiqueiro = { n: 'Chiqueiro', e: '🐖', w: 3.4, lv: 6, preco: 600, max: 2, slots: 3, prod: 'bacon', racao: 1, min: 12, bicho: '🐖', desc: 'Porcos dão bacon' };
   BLD.faz_ovil = { n: 'Ovil', e: '🐑', w: 3.4, lv: 8, preco: 800, max: 2, slots: 3, prod: 'la', racao: 2, min: 16, bicho: '🐑', desc: 'Ovelhas dão lã' };
   BLD.faz_estabulo = { n: 'Estábulo', e: '🐴', w: 3.8, lv: 10, preco: 1200, max: 2, slots: 2, prod: 'crina', racao: 3, min: 25, bicho: '🐴', desc: 'Cavalos dão crina' };
