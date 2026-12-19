@@ -90,6 +90,21 @@
   }
 
   /* ---------- chão (canvas) ---------- */
+  /* blocos de rua em 3D (opcionais): rua-ASFALTO|TERRA-reta|curva|t|cruz|fim .webp. Se faltar algum, usa o chão simples. Convenção: reta liga L-O; curva liga S-L; T liga O-L-S; fim liga só S. */
+  const RUAS = ['asfalto', 'terra'], FORMAS = ['reta', 'curva', 't', 'cruz', 'fim', 'faixa'];
+  function carregaRuas() { RUAS.forEach(r => FORMAS.forEach(f => { const k = 'rua-' + r + '-' + f; if (imgs[k] !== undefined) return; imgs[k] = null; const i = new Image(); i.onload = () => { imgs[k] = i; if (ctx) desenha(); }; i.src = A('mi/' + k).replace('v=2', 'v=3'); })); }
+  const ehRua = (c, r) => { const t = tipo(c, r); return t === 'a' || t === 't'; };
+  /* devolve [forma, giros de 90° no sentido horário] a partir de quais lados têm rua (N=0, L=1, S=2, O=3) */
+  function formaRua(c, r) {
+    const d = [ehRua(c, r - 1), ehRua(c + 1, r), ehRua(c, r + 1), ehRua(c - 1, r)], n = d.filter(Boolean).length;
+    if (n === 0) return ['fim', 0];
+    if (n === 1) return ['fim', (d.indexOf(true) - 2 + 4) % 4];
+    if (n === 4) return ['cruz', 0];
+    if (n === 3) return ['t', d.indexOf(false)];
+    if (d[1] && d[3]) return ['reta', 0]; if (d[0] && d[2]) return ['reta', 1];
+    for (let k = 0; k < 4; k++) if (d[(2 + k) % 4] && d[(1 + k) % 4]) return ['curva', k];   // base liga S e L; cada giro leva S→O→N→L
+    return ['reta', 0];
+  }
   function carregar(cb) { const nomes = ['grama', 'areia', 'agua', 'terra', 'asfalto', 'calcada']; let n = 0; nomes.forEach(k => { if (imgs[k]) { if (++n === nomes.length) cb(); return; } const i = new Image(); i.onload = i.onerror = () => { imgs[k] = i; if (++n === nomes.length) cb(); }; i.src = A('mi/solo-' + k).replace('v=2','v=3'); }); }
   function desenha() {
     if (!ctx) return; const D = cv.width / (N * CS), c2 = ctx; c2.setTransform(D, 0, 0, D, 0, 0);
@@ -106,6 +121,8 @@
   const IMG_DE = { g: 'grama', a: 'asfalto', t: 'terra', c: 'calcada', areia: 'areia', agua: 'agua' };
   function pinta(c, r) {
     const k = tipo(c, r), im = imgs[IMG_DE[k]]; if (!im) return; const x = c * CS, y = r * CS;
+    if (k === 'a' || k === 't') { const [f, g] = formaRua(c, r), bl = imgs['rua-' + (k === 'a' ? 'asfalto' : 'terra') + '-' + f];
+      if (bl) { ctx.save(); ctx.translate(x + CS / 2, y + CS / 2); ctx.rotate(g * Math.PI / 2); ctx.drawImage(bl, -CS / 2 - .3, -CS / 2 - .3, CS + .6, CS + .6); ctx.restore(); return; } }
     ctx.drawImage(im, x, y, CS + .6, CS + .6);
     if (k !== 'agua' && !dono(c, r + 1)) { ctx.fillStyle = 'rgba(70,45,20,.55)'; ctx.fillRect(x, y + CS - 5, CS + .6, 5); }       // barranco na frente da ilha
     if (k === 'a' || k === 't') { const lado = (dc, dr) => { const t2 = tipo(c + dc, r + dr); return t2 !== k && t2 !== 'agua'; };
@@ -125,7 +142,7 @@
     const D = Math.min(2, window.devicePixelRatio || 1); cv.width = N * CS * D; cv.height = N * CS * D; cv.style.width = N * CS + 'px'; cv.style.height = N * CS + 'px'; ctx = cv.getContext('2d');
     mundo.style.width = mundo.style.height = N * CS + 'px';
     if (antes) { tx = antes.tx; ty = antes.ty; z = antes.z; } else { z = Math.min(.8, (vista.clientWidth - 16) / (LOTE * CS * 1.5)); const c = (2 * LOTE + LOTE / 2) * CS; tx = vista.clientWidth / 2 - c * z; ty = vista.clientHeight / 2 - c * z; }
-    aplica(); carregar(() => { desenha(); }); camada(); balaoLotes(); lojaPainel(); noiteFx();
+    aplica(); carregar(() => { desenha(); carregaRuas(); }); camada(); balaoLotes(); lojaPainel(); noiteFx();
     el.onclick = ev => { const b = ev.target.closest('button'); if (!b) return; const a = b.dataset.a; if (b.dataset.brush) { pintar = pintar === b.dataset.brush ? null : b.dataset.brush; montar(true); return; }
       som('click');
       if (a === 'sair') fechar();
