@@ -100,6 +100,13 @@
     let n = 0, cheio = false; Object.keys(F().campos).forEach(k => { if (est(k).st === 'pronto') { if (colher(k, true)) n++; else cheio = true; } });
     if (!n) return erro(cheio ? 'Silo cheio! Venda produtos ou melhore o silo.' : 'Nada pronto para colher ainda.'); fim(); if (cheio) toast('Silo cheio! Algumas colheitas ficaram no campo.'); return true;
   }
+  const PRECO_AUTO = 500000, DIA = 86400000;
+  function comprarAuto() { const f = F(); if (f.auto) return false; if (S.moedas < PRECO_AUTO) return erro(`Faltam ${PRECO_AUTO - S.moedas} moedas.`); S.moedas -= PRECO_AUTO; f.auto = { ult: 0 }; som('faz-motor'); toast('🤖 Colheita automática ativada!'); fim(); return true; }
+  function autoColher() {
+    const f = F(); if (!f.auto || now() - f.auto.ult < DIA) return; let n = 0;
+    Object.keys(f.campos).forEach(k => { if (est(k).st === 'pronto' && colher(k, true)) n++; });
+    if (!n) return; f.auto.ult = now(); guardar(); toast(`🤖 Colheita automática: ${n} campos colhidos!`); hook.refresh();
+  }
   function regar(k) { const c = F().campos[k]; if (!c || c.reg) return false; c.reg = 1; c.fim -= (c.fim - now()) * .2; som('click'); fim(); return true; }
   function adubar(k) { const c = F().campos[k]; if (!c || c.adu) return false; if (S.moedas < 5) return erro('Faltam 5 moedas para o adubo.'); S.moedas -= 5; c.adu = 1; c.fim = now() + (c.fim - now()) * .5; som('construir'); fim(); return true; }
   function fertilizar(k) { const c = F().campos[k]; if (!c) return false; if (joias() < 1) return erro('Falta 1 joia para o fertilizante.'); S.cristais -= 1; c.fim = now(); som('construir'); fim(); return true; }
@@ -167,7 +174,7 @@
     if (M.t === 'arm') {
       const bloco = (tp, ic, nome) => { const lista = Object.keys(PROD).filter(k => (tp === 'a' ? PROD[k].tp === 'a' : PROD[k].tp !== 'a') && qtd(k) > 0).map(k => chip(k, qtd(k))).join('') || '<i>vazio</i>';
         return `<div class="fRow"><b>${ic} ${nome} ${tot(tp)}/${cap(tp)}</b>${cap(tp) >= 300 ? '' : btn('up:' + tp, '⬆ +20 · 🪙' + custoUp(tp), S.moedas >= custoUp(tp))}</div><div class="fChips">${lista}</div>`; };
-      return `<h3>Armazém</h3>${bloco('c', '🗼', 'Silo')}${bloco('a', '🛖', 'Celeiro')}<p class="fDica">Venda na banca da estrada ou entregue pedidos no caminhão.</p>`;
+      return `<h3>Armazém</h3>${bloco('c', '🗼', 'Silo')}${bloco('a', '🛖', 'Celeiro')}${f.auto ? `<div class="fCard"><b>🤖 Colheita automática ativa</b><br>Colhe todas as plantações prontas 1 vez por dia. ${now() - f.auto.ult >= DIA ? 'Pronta para colher.' : 'Próxima em <span class="tm" data-fim="' + (f.auto.ult + DIA) + '">' + fmt(f.auto.ult + DIA - now()) + '</span>'}</div>` : `<div class="fCard"><b>🤖 Colheita automática</b><br>Colhe todas as plantações prontas 1 vez por dia, sozinha.<div class="fRow"><span>🪙 ${PRECO_AUTO.toLocaleString('pt-BR')}</span>${btn('auto', 'Comprar', S.moedas >= PRECO_AUTO, 'verde')}</div></div>`}<p class="fDica">Venda na banca da estrada ou entregue pedidos no caminhão.</p>`;
     }
     if (M.t === 'ped') {
       return `<h3>🚚 Pedidos</h3>` + f.ped.map((p, i) => `<div class="fCard"><div class="fChips">${Object.keys(p.req).map(k => `<span class="fChip ${qtd(k) >= p.req[k] ? 'ok' : ''}">${PROD[k].e} ${Math.min(qtd(k), p.req[k])}/${p.req[k]}</span>`).join('')}</div>
@@ -213,6 +220,7 @@
   function partida() { const f = F(); if (!f.camPend) return; f.camPend = 0; f.cam = now() + TCAM; guardar(); som('faz-motor'); if (hook.motorista) hook.motorista('Vou entregar seus pedidos! Volto já! 🚚💨'); hook.refresh(); }
   function fecha() { M = null; pintaM(); partida(); }
   function tick() {
+    autoColher();
     { const f = F(); if (f.cam && f.cam <= now()) { delete f.cam; guardar(); som('faz-motor'); if (hook.motorista) hook.motorista('Voltei! Já posso carregar novos pedidos 📦'); hook.refresh(); } }
     if (M) { const h = corpo(); if (sig(h) !== ult) pintaM(); else document.querySelectorAll('#miModal .tm').forEach(s => { s.textContent = fmt(+s.dataset.fim - now()); }); }
     if (bol) { const e = est(bol.k); const t = document.querySelector('.miBolha .tm'); if (e.st === 'cresce' && t) t.textContent = fmt(e.resta); else if (e.st !== 'cresce') fechaBolha(); }
@@ -242,7 +250,7 @@
     else if (a === 'colhertudo') colherTudo();
     else if (a === 'ali') alimentar(+x, y, +z); else if (a === 'alt') alimentarTodos(+x, y); else if (a === 'col') coletar(+x, y, +z);
     else if (a === 'moer') moer(+x); else if (a === 'moic') moerColeta(+x);
-    else if (a === 'ped') entregar(+x); else if (a === 'pedx') { F().ped[+x] = novoPed(); fim(); }
+    else if (a === 'auto') comprarAuto(); else if (a === 'ped') entregar(+x); else if (a === 'pedx') { F().ped[+x] = novoPed(); fim(); }
     else if (a === 'bnc') bancaPor(x); else if (a === 'bp') bancaPreco(+x, +y); else if (a === 'bc') bancaPega(+x); else if (a === 'br') bancaTira(+x);
     else if (a === 'tutpular') { F().tut = 'fim'; guardar(); tutLimpa(); }
     else if (a === 'tutfim') { F().tut = 'fim'; S.cristais = joias() + 2; S.moedas += 50; guardar(); tutLimpa(); toast('Você já sabe o básico! +2 💎 +50 🪙'); som('coletar'); hook.refresh(); }
