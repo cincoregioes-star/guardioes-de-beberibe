@@ -1247,3 +1247,8 @@ html.u3-painel_modal .card .preInner p[style*="24365f"],html.u3-painel_modal .ca
 .miLotes{z-index:31}
 body:has(#miTela) #btInstalar{display:none!important}
 
+.miBarra{gap:4px!important}.miBarra .btn.peq{padding:6px 8px;min-width:0;white-space:nowrap}.miBarra .miMM{width:34px;padding:6px 0;font-size:13px}
+@media (max-width:520px){.miBarra .btn.peq{font-size:12px;padding:6px 6px}.miBarra .miMM{width:30px}}
+.miBarra .btn{flex:0 0 auto!important}
+@media (max-width:520px){.miBarra{padding:5px 5px;gap:3px!important}.miBarra .btn{font-size:11.5px!important;padding:6px 5px!important}.miBarra .miMM{width:28px!important;padding:6px 0!important}}
+.miBarra{flex-wrap:wrap!important;justify-content:center;width:max-content;max-width:96vw!important}

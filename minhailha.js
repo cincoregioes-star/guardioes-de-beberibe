@@ -99,7 +99,7 @@
     if (o.id === '@eu') { const h = heroiKey(); w = PERS[h] * ESC / .65 * .8 * SP / CS; d.classList.add('miEu'); d.innerHTML = htmlEu(h); }
     else if (o.id === '@sheldon') { w = .62 * SP / CS; d.classList.add('miEu'); d.innerHTML = '<img class="miCorpo" src="assets/img/personagens/sheldon-corpo.webp" alt="" draggable="false">' + (temBandana() ? '<img class="miAc" src="assets/img/acessorios/bandana.webp" style="left:46%;top:38%;width:46%;transform:translate(-50%,-50%)" alt="" draggable="false">' : ''); }
     else { const c = CAT[o.id]; if (!c) return null; d.src = A(c[2]); d.draggable = false; w = c[3] * ESC * SP / CS; if (c[7]) d.dataset.luz = 1; }
-    d.style.cssText = `left:${PX(o.x, o.y)}px;top:${PY(o.x, o.y)}px;width:${w * CS}px;z-index:${Math.round((o.x + o.y) * 10)}`; if (sel === o.u) d.classList.add('sel'); return d;
+    d.style.cssText = `left:${PX(o.x, o.y)}px;top:${PY(o.x, o.y)}px;width:${w * CS * (o.s || 1)}px;z-index:${Math.round((o.x + o.y) * 10)}`; if (sel === o.u) d.classList.add('sel'); return d;
   }
 
   /* ---------- chão (canvas) ---------- */
@@ -177,7 +177,7 @@
     el.innerHTML = `<div class="miTopo"><button class="miX" data-a="sair">✕</button><b class="miTit">${mi().nome}</b><button class="miLapis" data-a="nome">✏️</button></div>
       <div class="miVista" id="miVista"><div class="miMundo" id="miMundo"><canvas id="miCv"></canvas><div class="miPecas" id="miPecas"></div><div class="miNuvens" id="miNuvens"></div><div class="miLotes" id="miLotes"></div><div class="miNoite" id="miNoite"></div></div></div>
       <div class="miChao ${pintar ? 'on' : ''}" id="miChao">${Object.keys(CHAO).map(k => `<button data-brush="${k}" class="${pintar === k ? 'sel' : ''}"><i style="background-image:url(${A('mi/' + CHAO[k][2])})"></i><span>${CHAO[k][0]}</span><small>${CHAO[k][1] ? '🪙' + CHAO[k][1] + '/cél.' : 'grátis'}</small></button>`).join('')}</div>
-      <div class="miBarra"><button class="btn peq ${painel ? 'laranja' : ''}" data-a="loja">🛍️ Loja</button><button class="btn peq ${pintar ? 'laranja' : 'azul'}" data-a="chao">🛣️ Ruas</button><button class="btn peq verde" data-a="terra">🌍 Terra</button><button class="btn peq ${noite ? 'laranja' : 'cinza'}" data-a="noite">${noite ? '☀️ Dia' : '🌙 Noite'}</button><button class="btn peq cinza" data-a="guardar" ${sel ? '' : 'disabled'} aria-label="Guardar peça">🗑</button></div>
+      <div class="miBarra"><button class="btn peq ${painel ? 'laranja' : ''}" data-a="loja">🛍️ Loja</button><button class="btn peq ${pintar ? 'laranja' : 'azul'}" data-a="chao">🛣️ Ruas</button><button class="btn peq verde" data-a="terra">🌍 Terra</button><button class="btn peq ${noite ? 'laranja' : 'cinza'}" data-a="noite">${noite ? '☀️ Dia' : '🌙 Noite'}</button><button class="btn peq azul miMM" data-a="menos" ${sel ? '' : 'disabled'} aria-label="Diminuir peça">➖</button><button class="btn peq azul miMM" data-a="mais" ${sel ? '' : 'disabled'} aria-label="Aumentar peça">➕</button><button class="btn peq cinza" data-a="guardar" ${sel && !String(sel).startsWith('@') ? '' : 'disabled'} aria-label="Guardar peça no inventário">🗑</button></div>
       <div class="miPainel ${painel ? 'on' : ''}" id="miPainel"></div>`;
     vista = document.getElementById('miVista'); vista.style.filter = noite ? 'brightness(.5) saturate(.9) hue-rotate(8deg)' : ''; mundo = document.getElementById('miMundo'); cv = document.getElementById('miCv');
     cv.width = WW; cv.height = HH; cv.style.width = WW + 'px'; cv.style.height = HH + 'px'; ctx = cv.getContext('2d');
@@ -191,7 +191,8 @@
       else if (a === 'chao') { pintar = pintar ? null : 'g'; painel = false; montar(true); }
       else if (a === 'terra') { const b2 = document.querySelector('.miLote'); if (!b2) { toast('Você já comprou todas as terras!'); } else { const bx = parseFloat(b2.style.left), by = parseFloat(b2.style.top); tx = vista.clientWidth / 2 - bx * z; ty = vista.clientHeight / 2 - by * z; limita(); aplica(); toast('Toque no balão verde para comprar esta terra.'); } }
       else if (a === 'noite') { noite = !noite; montar(true); }
-      else if (a === 'guardar' && sel) { mi().itens = mi().itens.filter(o => o.u !== sel); sel = null; guardar(); montar(true); }
+      else if ((a === 'mais' || a === 'menos') && sel) { const it = mi().itens.find(o => o.u === sel); if (it) { it.s = Math.max(.4, Math.min(2.6, +((it.s || 1) * (a === 'mais' ? 1.12 : 1 / 1.12)).toFixed(3))); guardar(); camada(); } }
+      else if (a === 'guardar' && sel) { const g0 = mi().itens.find(o => o.u === sel); if (g0 && CAT[g0.id]) { mi().tem[g0.id] = 1; toast('Guardada no inventário! Reponha pela Loja > Colocar.'); } mi().itens = mi().itens.filter(o => o.u !== sel); sel = null; guardar(); montar(true); }
       else if (a === 'nome') { const n = prompt('Nome da ilha (só você vê):', mi().nome); if (n && n.trim()) { mi().nome = n.trim().slice(0, 22); guardar(); montar(true); } }
       else if (b.dataset.cat) { cat = b.dataset.cat; montar(true); }
       else if (b.dataset.buy) comprar(b.dataset.buy); else if (b.dataset.put) colocar(b.dataset.put); else if (b.dataset.lote) comprarLote(b.dataset.lote); };
@@ -238,6 +239,7 @@
   }
 
   /* ---------- gestos: arrastar a tela, zoom, mover peças e pintar o chão ---------- */
+  function botoes(on, char) { const q = k => el.querySelector('[data-a=' + k + ']'); ['menos', 'mais'].forEach(k => { const b = q(k); if (b) b.disabled = !on; }); const g = q('guardar'); if (g) g.disabled = !on || !!char; }
   function gestos() {
     const ptr = new Map(); let modo = null, ref = null, item = null, pinch = null, custo = 0, avisou = false;
     const mundoXY = (e) => { const r = vista.getBoundingClientRect(); return INV((e.clientX - r.left - tx) / z, (e.clientY - r.top - ty) / z); };
@@ -248,9 +250,9 @@
       if (ptr.size === 2) { const [a, b] = [...ptr.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), z, cx: (a[0] + b[0]) / 2, cy: (a[1] + b[1]) / 2 }; modo = 'pinch'; return; }
       const it = e.target.closest('.miIt');
       if (pintar && !it) { modo = 'pintar'; custo = 0; avisou = false; pinta1(e); return; }
-      if (it) { const u = +it.dataset.u; sel = u; item = mi().itens.find(o => o.u === u); document.querySelectorAll('.miIt').forEach(x => x.classList.toggle('sel', +x.dataset.u === sel)); const g = el.querySelector('[data-a=guardar]'); if (g) g.disabled = item.id[0] === '@';
+      if (it) { const u = +it.dataset.u; sel = u; item = mi().itens.find(o => o.u === u); document.querySelectorAll('.miIt').forEach(x => x.classList.toggle('sel', +x.dataset.u === sel)); botoes(true, item.id[0] === '@');
         const [x, y] = mundoXY(e); ref = [x - item.x, y - item.y]; modo = 'item'; it.classList.add('pega'); return; }
-      if (sel) { sel = null; document.querySelectorAll('.miIt.sel').forEach(x => x.classList.remove('sel')); const g = el.querySelector('[data-a=guardar]'); if (g) g.disabled = true; }
+      if (sel) { sel = null; document.querySelectorAll('.miIt.sel').forEach(x => x.classList.remove('sel')); botoes(false); }
       modo = 'pan'; ref = [e.clientX - tx, e.clientY - ty]; };
     vista.onpointermove = e => { if (!ptr.has(e.pointerId)) return; ptr.set(e.pointerId, [e.clientX, e.clientY]);
       if (modo === 'pinch' && ptr.size >= 2) { const [a, b] = [...ptr.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), nz = Math.max(.3, Math.min(2.4, pinch.z * d / pinch.d)), r = vista.getBoundingClientRect(), px = pinch.cx - r.left, py = pinch.cy - r.top; tx = px - (px - tx) * nz / z; ty = py - (py - ty) * nz / z; z = nz; limita(); aplica(); return; }
