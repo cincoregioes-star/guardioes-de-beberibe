@@ -172,7 +172,7 @@
   function montar(manter) {
     el = el || document.createElement('div'); el.id = 'miTela'; if (!el.isConnected) document.body.appendChild(el); el.onclick = null;
     const antes = manter && vista ? { tx, ty, z } : null;
-    if (!manter) { clearTimeout(entra); entra = setTimeout(() => { if (!el) return; try { tocarMusica('faz-musica'); ambiente('fazenda'); setTimeout(() => som('faz-galo'), 700); } catch (e) { } }, 5000); }   /* a música do jogo toca 5 s e some, entra o áudio da fazenda */
+    if (!manter) { clearTimeout(entra); entra = setTimeout(() => { if (!el) return; try { tocarMusica('faz-musica'); sonsFazenda(); } catch (e) { } }, 5000); }   /* a música do jogo toca 5 s e some, entra o áudio da fazenda */
     el.innerHTML = `<div class="miTopo"><button class="miX" data-a="sair">✕</button><b class="miTit">${mi().nome}</b><button class="miLapis" data-a="nome">✏️</button></div>
       <div class="miHud" id="miHud"></div><div class="miFerr" id="miFerr"></div>
       <div class="miLado"><button data-f="abrir:arm">📦<small>Armazém</small></button><button data-f="abrir:ped" id="miBPed">🚚<small>Pedidos</small></button><button data-f="colhertudo" id="miBCol">🧺<small>Colher</small></button><button data-f="abrir:plantar">🌱<small>Plantar</small></button></div>
@@ -200,7 +200,10 @@
       else if (b.dataset.buy) comprar(b.dataset.buy); else if (b.dataset.put) colocar(b.dataset.put); else if (b.dataset.lote) comprarLote(b.dataset.lote); };
     gestos();
   }
-  let cat = 'faz', entra = 0, ferr = null, relogio = 0, sigC = '';
+  let cat = 'faz', entra = 0, esporadico = 0;
+  /* de vez em quando, baixinho: bicho ou trator da fazenda */
+  function sonsFazenda() { clearTimeout(esporadico); esporadico = setTimeout(() => { if (!el) return; const l = ['faz-galinha', 'faz-vaca', 'faz-galo', 'faz-cavalo', 'faz-trator']; try { som(l[Math.floor(Math.random() * l.length)], .22); } catch (e) { } sonsFazenda(); }, 12000 + Math.random() * 15000); }
+  let ferrIni = 0, ferr = null, relogio = 0, sigC = '';
   const semGuardar = u => { if (!u) return true; if (String(u).startsWith('@')) return true; const o = mi().itens.find(x => x.u === u); return !o || o.id.indexOf('faz_') === 0; };
   const hud = () => { const h = document.getElementById('miHud'); if (h) h.innerHTML = RRFaz.hudHtml(); const bp = document.getElementById('miBPed'), bc = document.getElementById('miBCol'); if (bp) bp.classList.toggle('al', RRFaz.entregaveis() > 0); if (bc) bc.classList.toggle('al', RRFaz.prontos() > 0); };
   const ferrChip = () => { const f = document.getElementById('miFerr'); if (!f) return; if (!ferr) { f.innerHTML = ''; f.className = 'miFerr'; return; } f.className = 'miFerr on'; f.innerHTML = (ferr.t === 'campo' ? `Toque na grama para criar campos (🪙 ${mi().faz ? 20 + 10 * Math.max(0, Object.keys(mi().faz.campos).length - 6) : 20} cada)` : `Plantando ${RRFaz.PROD[ferr.cul].e} ${RRFaz.PROD[ferr.cul].n}: toque nos campos vazios`) + ' <button data-a="ferrx">✕</button>'; };
@@ -301,7 +304,7 @@
     S.moedas -= c[4] || 0; S.cristais -= c[5] || 0; mi().tem[id] = 1; guardar(); som('construir'); renderTopo(); toast('Comprado! Toque em Colocar.'); montar(true); }
   function colocar(id) { const u = (mi().prox = (mi().prox || 4) + 1), r = vista.getBoundingClientRect(), [x, y] = INV((r.width / 2 - tx) / z, (r.height / 2 - ty) / z);
     mi().itens.push({ u, id, x, y }); sel = u; painel = false; guardar(); som('coletar'); montar(true); toast('Arraste a peça para onde quiser!'); }
-  function fechar() { clearInterval(relogio); clearTimeout(entra); try { ambiente(null); tocarMusica('exploracao'); } catch (e) { } RRFaz.fechaModal(); ferr = null; if (el) { el.remove(); el = null; vista = mundo = cv = ctx = null; } sel = null; pintar = null; painel = false; if (typeof renderReino === 'function') renderReino(); }
+  function fechar() { clearInterval(relogio); clearTimeout(entra); clearTimeout(esporadico); try { tocarMusica('exploracao'); } catch (e) { } RRFaz.fechaModal(); ferr = null; if (el) { el.remove(); el = null; vista = mundo = cv = ctx = null; } sel = null; pintar = null; painel = false; if (typeof renderReino === 'function') renderReino(); }
 
   window.RRMinhaIlha = { abrir, liberada, MIN, ms, premiar: id => { if (S.mi) { S.mi.tem[id] = 1; guardar(); } else { S.miPre = S.miPre || {}; S.miPre[id] = 1; guardar(); } } };
   const st = document.createElement('style'); st.textContent = `

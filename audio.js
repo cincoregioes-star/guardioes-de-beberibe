@@ -15,9 +15,9 @@
   const BASE = root.RR_AUDIO_BASE || 'assets/audio/';
 
   /* ---------- 1. BIBLIOTECA: nome do som -> arquivo ---------- */
-  const EFEITOS = ['faz-cavar', 'faz-planta', 'faz-galinha', 'faz-galo', 'faz-vaca', 'faz-cavalo', 'faz-motor', 'acerto', 'agua-gota', 'bau', 'bola', 'bomba', 'caixa', 'celular', 'click', 'coletar', 'combinar', 'combo-grande', 'combo-medio', 'construir', 'corrente', 'dinamite', 'derrota', 'embaralhar', 'erro-resposta', 'erro', 'especial', 'estrela', 'festa-final', 'figurinha', 'fogo-apagando', 'foguete', 'furadeira', 'gelo-quebrando', 'gelo-rachando', 'helice', 'hover', 'inicio-fase', 'janela', 'martelada', 'moeda', 'monstro-derrotado', 'poucas-jogadas', 'serrote', 'torre-caindo', 'troca', 'troll-dano', 'troll-derrotado', 'troll-risada', 'vitoria'];
+  const EFEITOS = ['faz-trator', 'faz-cavar', 'faz-planta', 'faz-galinha', 'faz-galo', 'faz-vaca', 'faz-cavalo', 'faz-motor', 'acerto', 'agua-gota', 'bau', 'bola', 'bomba', 'caixa', 'celular', 'click', 'coletar', 'combinar', 'combo-grande', 'combo-medio', 'construir', 'corrente', 'dinamite', 'derrota', 'embaralhar', 'erro-resposta', 'erro', 'especial', 'estrela', 'festa-final', 'figurinha', 'fogo-apagando', 'foguete', 'furadeira', 'gelo-quebrando', 'gelo-rachando', 'helice', 'hover', 'inicio-fase', 'janela', 'martelada', 'moeda', 'monstro-derrotado', 'poucas-jogadas', 'serrote', 'torre-caindo', 'troca', 'troll-dano', 'troll-derrotado', 'troll-risada', 'vitoria'];
   const TRANSICOES = ['ilha', 'intro', 'whoosh', 'magic', 'levelup', 'unlock', 'boss-intro', 'ending', 'gameover'];
-  const AMBIENTES = ['fazenda', 'ondas-do-mar', 'vento-suave'];
+  const AMBIENTES = ['ondas-do-mar', 'vento-suave'];
   const MUSICAS = ['musica-abertura', 'musica-mapa', 'musica-final', 'musica-troll', 'musica-suspense-1', 'musica-circo-1', 'musica-circo-2', 'musica-circo-3']
     .concat([1, 2, 3, 4, 5, 6, 7, 8].map(n => 'musica-ilha-' + n), Array.from({ length: 15 }, (_, k) => 'musica-extra-' + (k + 1)));
 
@@ -95,7 +95,7 @@
   let ativo = 0, musicaAtual = '', musicaReserva = '', baseMusica = .28, taxa = 1, fadeT = 0;
   const arquivoMusica = n => BASE + 'music/' + (PAPEL_MUSICA[n] || n) + '.mp3';
   const volAlvo = () => Math.min(1, baseMusica * vol('volMus', 50) / .5);
-  function ajustarVolMusica() { baseMusica = musicaAtual === 'musica-final' ? .7 : .28; const c = canais[ativo]; if (!fadeT) c.volume = lig('musica') ? volAlvo() : 0; }
+  function ajustarVolMusica() { baseMusica = musicaAtual === 'musica-final' ? .7 : musicaAtual === 'faz-musica' ? .13 : .28; const c = canais[ativo]; if (!fadeT) c.volume = lig('musica') ? volAlvo() : 0; }
   function fade(de, para, ms) {
     clearInterval(fadeT); const t0 = performance.now();
     fadeT = setInterval(() => {
@@ -110,7 +110,7 @@
     if (!lig('musica')) { canais.forEach(c => c.pause()); musicaAtual = n; return; }
     if (musicaAtual === n && !canais[ativo].paused) { ajustarVolMusica(); return; }
     const antigo = canais[ativo]; ativo = 1 - ativo; const novo = canais[ativo];
-    musicaAtual = n; baseMusica = n === 'musica-final' ? .7 : .28; taxa = 1;
+    musicaAtual = n; baseMusica = n === 'musica-final' ? .7 : n === 'faz-musica' ? .13 : .28; taxa = 1;
     novo.onerror = () => { if (musicaReserva && musicaAtual !== musicaReserva) { const r = musicaReserva; musicaReserva = ''; musicaAtual = ''; tocarMusica(r); } };
     novo.src = arquivoMusica(n); novo.playbackRate = 1; novo.volume = 0;
     const p = novo.play(); if (p && p.catch) p.catch(() => { });
