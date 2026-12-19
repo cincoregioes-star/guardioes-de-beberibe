@@ -182,7 +182,7 @@
 
   /* nuvens sobre as terras bloqueadas: somem quando a terra é comprada. Arte 3D em assets/img/mi/nuvem1..3.webp (se faltar, usa uma névoa simples) */
   let nuvImgs = null;
-  function sondaNuvens(cb) { if (nuvImgs) return cb(); nuvImgs = []; let n = 0; [1, 2, 3].forEach(i => { const im = new Image(); im.onload = () => { nuvImgs.push('mi/nuvem' + i); if (++n === 3) cb(); }; im.onerror = () => { if (++n === 3) cb(); }; im.src = A('mi/nuvem' + i); }); }
+  function sondaNuvens(cb) { if (nuvImgs) return cb(); nuvImgs = []; let n = 0; [1, 2, 3, 4].forEach(i => { const im = new Image(); im.onload = () => { nuvImgs.push('mi/nuvem' + i); if (++n === 4) cb(); }; im.onerror = () => { if (++n === 4) cb(); }; im.src = A('mi/nuvem' + i); }); }
   function nuvens() {
     const Nv = document.getElementById('miNuvens'); if (!Nv) return;
     sondaNuvens(() => { if (!document.getElementById('miNuvens')) return;
