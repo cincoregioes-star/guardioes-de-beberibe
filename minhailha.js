@@ -1,118 +1,234 @@
-/* Guardiões de Beberibe · MINHA ILHA
-   Ganha-se ao cumprir a 5ª missão do dia (S.cont.missoes >= 5). O jogador escolhe a base e o nome, compra e arruma casas, carros, móveis e objetos arrastando.
-   Itens com "req" são prêmios por missões cumpridas (grátis ao atingir o número). Dados em S.mi = { nome, base, tem:{}, itens:[{u,id,x,y}] }. Para criar peças novas: linha em CAT. */
+/* Guardiões de Beberibe · MINHA ILHA (construtor de cidade)
+   Ganha-se ao cumprir a 5ª missão do dia. O mundo é uma grade de células: o jogador PINTA o chão (grama, terra, asfalto, calçada), coloca peças pequenas, arrasta a tela
+   para os lados, dá zoom, liga o modo noite (os postes e casas acendem) e COMPRA terrenos vizinhos para expandir a ilha.
+   Dados em S.mi = { v:2, nome, tem:{}, itens:[{u,id,x,y}] (x,y em células), chao:{"c,r":"t|a|c|g"}, lotes:["2,2",...], prox }.
+   Peças novas: acrescente linhas em assets/img/mi/lista.js (RR_MI_EXTRA) com a imagem em assets/img/mi/. */
 (function () {
   const MIN = 5, ms = () => (S.cont && S.cont.missoes) || 0;
-  const A = p => 'assets/img/' + p + '.webp?v=1';
-  /* id: [nome, categoria, imagem, largura % da ilha, moedas, joias, missões exigidas (prêmio grátis)] */
+  const A = p => 'assets/img/' + p + '.webp?v=2';
+  const CS = 44, LOTE = 8, GL = 5, N = LOTE * GL;                  // célula em px, células por terreno, terrenos por lado, células por lado
+  /* id: [nome, categoria, imagem, largura em células, moedas, joias, missões exigidas (prêmio), luz] */
   const CAT = {
-    casa_praia: ['Casa de praia', 'casas', 'mi/casa-praia', 17, 0, 0, 5],
-    sobrado:    ['Sobrado colonial', 'casas', 'mi/sobrado', 12, 0, 60],
-    picape:     ['Picape de cocos', 'carros', 'mi/picape', 11, 0, 0, 10],
-    buggy:      ['Buggy das dunas', 'carros', 'mi/buggy', 11, 0, 40],
-    jangada:    ['Jangada', 'carros', 'mi/jangada', 12, 250, 0],
-    mesa:       ['Mesa com guarda-sol', 'moveis', 'mi/mesa', 9, 0, 0, 15],
-    rede:       ['Rede entre coqueiros', 'moveis', 'mi/rede', 12, 180, 0],
-    jardim:     ['Banco e lampião', 'moveis', 'mi/jardim', 10, 120, 0],
-    bancos:     ['Bancos da praça', 'moveis', 'decor/bancos', 8, 90, 0],
-    lagoa:      ['Lagoa com cachoeira', 'cenario', 'mi/lagoa', 17, 0, 35],
-    trofeu:     ['Fonte do Campeão', 'cenario', 'mi/trofeu', 11, 0, 0, 99],
-    arvore:     ['Árvore frondosa', 'cenario', 'decor/arvore', 8, 60, 0],
-    canteiro:   ['Canteiro de flores', 'cenario', 'decor/canteiro', 8, 80, 0],
-    horta:      ['Horta', 'cenario', 'decor/horta', 9, 140, 0],
-    pomar:      ['Pomar', 'cenario', 'decor/pomar', 9, 200, 0],
-    coreto:     ['Coreto', 'cenario', 'decor/coreto', 10, 0, 25],
-    estatua:    ['Estátua do Guardião', 'cenario', 'decor/estatua', 8, 0, 30]
+    casa_praia: ['Casa de praia', 'casas', 'mi/casa-praia', 3.4, 0, 0, 5, 1],
+    sobrado:    ['Sobrado colonial', 'casas', 'mi/sobrado', 2.5, 0, 60, 0, 1],
+    picape:     ['Picape de cocos', 'carros', 'mi/picape', 1.5, 0, 0, 10],
+    buggy:      ['Buggy das dunas', 'carros', 'mi/buggy', 1.5, 0, 40],
+    jangada:    ['Jangada', 'carros', 'mi/jangada', 2, 250, 0],
+    mesa:       ['Mesa com guarda-sol', 'moveis', 'mi/mesa', 1.5, 0, 0, 15],
+    rede:       ['Rede entre coqueiros', 'moveis', 'mi/rede', 2, 180, 0],
+    jardim:     ['Banco e lampião', 'moveis', 'mi/jardim', 1.6, 120, 0, 0, 1],
+    bancos:     ['Bancos da praça', 'moveis', 'decor/bancos', 1.3, 90, 0],
+    lagoa:      ['Lagoa com cachoeira', 'cenario', 'mi/lagoa', 3, 0, 35],
+    trofeu:     ['Fonte do Campeão', 'cenario', 'mi/trofeu', 1.8, 0, 0, 99],
+    arvore:     ['Árvore frondosa', 'cenario', 'decor/arvore', 1.3, 60, 0],
+    canteiro:   ['Canteiro de flores', 'cenario', 'decor/canteiro', 1.2, 80, 0],
+    horta:      ['Horta', 'cenario', 'decor/horta', 1.6, 140, 0],
+    pomar:      ['Pomar', 'cenario', 'decor/pomar', 1.8, 200, 0],
+    tomate:     ['Plantação de tomate', 'cenario', 'decor/tomate', 1.5, 160, 0],
+    fonte:      ['Fonte da praça', 'cenario', 'decor/fonte', 1.6, 0, 20],
+    coreto:     ['Coreto', 'cenario', 'decor/coreto', 2, 0, 25, 0, 1],
+    estatua:    ['Estátua do Guardião', 'cenario', 'decor/estatua', 1.3, 0, 30]
   };
-  const CATS = [['casas', '🏠 Casas'], ['carros', '🚗 Carros'], ['moveis', '🪑 Móveis'], ['cenario', '🌴 Cenário']];
-  const AV = { dandara: 7, nina: 8, tico: 6, henrique: 6, duda: 6.5, joaquim: 6, sheldon: 5 };
-  const mi = () => S.mi, nomes = ['Ilha do Sol', 'Refúgio do Mar', 'Recanto dos Guardiões', 'Ilha Coqueiral', 'Porto Feliz', 'Ilha da Jangada'];
-  let edit = true, sel = null, cat = 'casas', painel = false, el = null;
+  const EXTRA = window.RR_MI_EXTRA || [];           // [{id,nome,cat,img,w,moedas,joias,luz}] vindo de assets/img/mi/lista.js
+  EXTRA.forEach(e => { CAT[e.id] = [e.nome, e.cat, 'mi/' + e.img, e.w || 1.2, e.moedas || 0, e.joias || 0, e.req || 0, e.luz ? 1 : 0]; });
+  const CATS = [['casas', '🏠 Casas'], ['carros', '🚗 Carros'], ['moveis', '🪑 Móveis'], ['cenario', '🌴 Cenário'], ['urbano', '🚦 Cidade']];
+  const CHAO = { g: ['Grama', 0, 'solo-grama'], t: ['Rua de terra', 0, 'solo-terra'], a: ['Asfalto', 5, 'solo-asfalto'], c: ['Calçada', 2, 'solo-calcada'] };
+  const PERS = { dandara: .95, nina: 1.5, tico: .8, henrique: .75, duda: 1.1, joaquim: .85 }; // largura do personagem em células
+  const NOMES = ['Ilha do Sol', 'Refúgio do Mar', 'Recanto dos Guardiões', 'Ilha Coqueiral', 'Porto Feliz', 'Ilha da Jangada'];
+  const mi = () => S.mi;
+  let el = null, mundo = null, cv = null, ctx = null, vista = null, sel = null, painel = false, pintar = null, noite = false, tx = 0, ty = 0, z = 1, imgs = {};
 
   const liberada = () => ms() >= MIN;
-  function premiosAuto() { if (!S.mi) return; Object.keys(S.miPre || {}).forEach(id => { S.mi.tem[id] = 1; }); S.miPre = {}; Object.keys(CAT).forEach(id => { const r = CAT[id][6]; if (r && r <= ms() && r !== 99 && !S.mi.tem[id]) { S.mi.tem[id] = 1; S.mi.novo = (S.mi.novo || []).concat(id); } }); }
+  const lotes = () => mi().lotes;
+  const dono = (c, r) => c >= 0 && r >= 0 && c < N && r < N && lotes().includes(Math.floor(c / LOTE) + ',' + Math.floor(r / LOTE));
+  const precoLote = () => 400 * lotes().length;
+  const heroiKey = () => { const k = ((RRMeta.HEROIS[S.heroi || 'leo'] || {}).arq || 'dandara').replace('-retrato', ''); return PERS[k] ? k : 'dandara'; };
+
+  function premiosAuto() { if (!S.mi) return; Object.keys(S.miPre || {}).forEach(id => { S.mi.tem[id] = 1; }); S.miPre = {};
+    Object.keys(CAT).forEach(id => { const r = CAT[id][6]; if (r && r <= ms() && r !== 99 && !S.mi.tem[id]) { S.mi.tem[id] = 1; S.mi.novo = (S.mi.novo || []).concat(id); } }); }
+
+  function migrar() {
+    const m = S.mi; if (!m || m.v === 2) return;
+    const nv = { v: 2, nome: m.nome || 'Minha ilha', tem: m.tem || {}, chao: {}, lotes: ['2,2'], prox: m.prox || 4, itens: [] };
+    (m.itens || []).forEach(o => nv.itens.push({ u: o.u, id: o.id, x: 20 + (o.x - 50) / 10, y: 20 + (o.y - 60) / 10 }));
+    S.mi = nv; guardar();
+  }
   function abrir() {
     if (!liberada()) { toast(`Cumpra ${MIN} missões do dia para ganhar sua ilha! (${ms()}/${MIN})`); som('erro'); return; }
-    if (!S.mi) { escolher(); return; }
-    premiosAuto(); montar();
+    if (!S.mi) { criar(); return; }
+    migrar(); premiosAuto(); montar();
     if (S.mi.novo && S.mi.novo.length) { const n = S.mi.novo.map(i => CAT[i][0]).join(', '); S.mi.novo = []; guardar(); setTimeout(() => toast('Prêmio por missões: ' + n + '!'), 600); }
   }
-  function escolher() {
-    const sug = nomes[Math.floor(Math.random() * nomes.length)];
+  function criar() {
+    const sug = NOMES[Math.floor(Math.random() * NOMES.length)];
     el = el || document.createElement('div'); el.id = 'miTela'; document.body.appendChild(el);
-    el.innerHTML = `<div class="miNovo"><h2>Parabéns! Você ganhou uma ilha!</h2><p>Escolha a sua base e dê um nome.</p>
-      <div class="miBases">${[1, 2].map(b => `<button data-base="${b}" class="${b === 1 ? 'sel' : ''}"><img src="${A('mi/base-' + b)}" alt=""></button>`).join('')}</div>
-      <input id="miNome" maxlength="22" value="${sug}" autocomplete="off"><div class="miSug">${nomes.map(n => `<button data-nome="${n}">${n}</button>`).join('')}</div>
+    el.innerHTML = `<div class="miNovo"><h2>Parabéns! Você ganhou uma ilha!</h2><p>Dê um nome para a sua ilha. Nela você constrói a sua cidade, com ruas, casas e carros.</p>
+      <input id="miNome" maxlength="22" value="${sug}" autocomplete="off"><div class="miSug">${NOMES.map(n => `<button data-nome="${n}">${n}</button>`).join('')}</div>
       <p class="miAviso">O nome da ilha só aparece para você.</p><button class="btn" id="miOk">Criar minha ilha</button><button class="btn peq cinza" id="miSai">Depois</button></div>`;
-    let base = 1;
     el.onclick = e => { const b = e.target.closest('button'); if (!b) return;
-      if (b.dataset.base) { base = +b.dataset.base; el.querySelectorAll('.miBases button').forEach(x => x.classList.toggle('sel', x === b)); }
-      else if (b.dataset.nome) document.getElementById('miNome').value = b.dataset.nome;
+      if (b.dataset.nome) document.getElementById('miNome').value = b.dataset.nome;
       else if (b.id === 'miSai') fechar();
-      else if (b.id === 'miOk') { const nome = (document.getElementById('miNome').value || '').trim().slice(0, 22) || sug; S.mi = { nome, base, tem: { casa_praia: 1 }, itens: [{ u: 1, id: 'casa_praia', x: 50, y: 56 }, { u: 2, id: '@eu', x: 66, y: 66 }, { u: 3, id: '@sheldon', x: 72, y: 70 }], prox: 4 }; guardar(); som('construir'); premiosAuto(); montar(); } };
+      else if (b.id === 'miOk') { const nome = (document.getElementById('miNome').value || '').trim().slice(0, 22) || sug;
+        S.mi = { v: 2, nome, tem: { casa_praia: 1 }, chao: {}, lotes: ['2,2'], prox: 4, itens: [{ u: 1, id: 'casa_praia', x: 18.5, y: 19.5 }, { u: 2, id: '@eu', x: 21.5, y: 21.5 }, { u: 3, id: '@sheldon', x: 22.6, y: 22 }] };
+        guardar(); som('construir'); premiosAuto(); montar(); } };
   }
-  const heroiKey = () => { const k = ((RRMeta.HEROIS[S.heroi || 'leo'] || {}).arq || 'dandara').replace('-retrato', ''); return AV[k] ? k : 'dandara'; };
-  /* acessórios vestidos no corpo inteiro: posições em % da caixa da imagem do personagem (largura da cabeça por personagem) */
+
+  /* ---------- peças ---------- */
+  const acessorios = () => { const eq = ((S.deco || {}).eq || {})[S.heroi || 'leo'] || {}, a = window.RR_ACESS || [], o = []; ['corpo', 'cabeca', 'rosto'].forEach(sl => { const x = a.find(v => v.id === eq[sl]); if (x && x.id !== 'bandana') o.push(x); }); return o; };
   const CAB = { dandara: 62, nina: 46, tico: 62, henrique: 58, duda: 50, joaquim: 62 };
-  function vestidos(h) { const eq = ((S.deco || {}).eq || {})[S.heroi || 'leo'] || {}, a = window.RR_ACESS || [], o = []; ['corpo', 'cabeca', 'rosto'].forEach(sl => { const x = a.find(v => v.id === eq[sl]); if (x && x.id !== 'bandana') o.push(x); }); return o; }
-  function htmlEu(h) { const w = CAB[h] || 55; return `<img class="miCorpo" src="assets/img/personagens/${h}-corpo.webp" alt="" draggable="false">` + vestidos(h).map(x => {
-    const u = 'assets/img/acessorios/' + x.img + '.webp'; const st = x.slot === 'cabeca' ? `left:50%;top:10%;width:${w * 1.25}%;transform:translate(-50%,-100%)` : x.slot === 'rosto' ? `left:50%;top:12.5%;width:${w * .72}%;transform:translate(-50%,-50%)` : `left:50%;top:24%;width:${x.id === 'capa' ? 96 : 88}%;transform:translateX(-50%)`;
+  function htmlEu(h) { const w = CAB[h] || 55; return `<img class="miCorpo" src="assets/img/personagens/${h}-corpo.webp" alt="" draggable="false">` + acessorios().map(x => { const u = 'assets/img/acessorios/' + x.img + '.webp';
+    const st = x.slot === 'cabeca' ? `left:50%;top:10%;width:${w * 1.25}%;transform:translate(-50%,-100%)` : x.slot === 'rosto' ? `left:50%;top:12.5%;width:${w * .72}%;transform:translate(-50%,-50%)` : `left:50%;top:24%;width:${x.id === 'capa' ? 96 : 88}%;transform:translateX(-50%)`;
     return `<img class="miAc" src="${u}" style="${st}" alt="" draggable="false">`; }).join(''); }
-  const temBandana = () => { const eq = ((S.deco || {}).eq || {})[S.heroi || 'leo'] || {}; return eq.corpo === 'bandana'; };
-  function nomeBase(it) { return it.id === '@eu' ? { img: `assets/img/personagens/${heroiKey()}-corpo.webp`, w: AV[heroiKey()] } : it.id === '@sheldon' ? { img: 'assets/img/personagens/sheldon-corpo.webp', w: 5 } : { img: A(CAT[it.id][2]), w: CAT[it.id][3] }; }
-  function montar() {
-    el = el || document.createElement('div'); el.id = 'miTela'; document.body.appendChild(el); el.onclick = null; el.className = '';
+  const temBandana = () => (((S.deco || {}).eq || {})[S.heroi || 'leo'] || {}).corpo === 'bandana';
+  function itemEl(o) {
+    const d = document.createElement(o.id[0] === '@' ? 'div' : 'img'); d.dataset.u = o.u; d.className = 'miIt';
+    let w;
+    if (o.id === '@eu') { const h = heroiKey(); w = PERS[h]; d.classList.add('miEu'); d.innerHTML = htmlEu(h); }
+    else if (o.id === '@sheldon') { w = .8; d.classList.add('miEu'); d.innerHTML = '<img class="miCorpo" src="assets/img/personagens/sheldon-corpo.webp" alt="" draggable="false">' + (temBandana() ? '<img class="miAc" src="assets/img/acessorios/bandana.webp" style="left:46%;top:38%;width:46%;transform:translate(-50%,-50%)" alt="" draggable="false">' : ''); }
+    else { const c = CAT[o.id]; if (!c) return null; d.src = A(c[2]); d.draggable = false; w = c[3]; if (c[7]) d.dataset.luz = 1; }
+    d.style.cssText = `left:${o.x * CS}px;top:${o.y * CS}px;width:${w * CS}px;z-index:${Math.round(o.y * 10)}`; if (sel === o.u) d.classList.add('sel'); return d;
+  }
+
+  /* ---------- chão (canvas) ---------- */
+  function carregar(cb) { const nomes = ['grama', 'areia', 'agua', 'terra', 'asfalto', 'calcada']; let n = 0; nomes.forEach(k => { if (imgs[k]) { if (++n === nomes.length) cb(); return; } const i = new Image(); i.onload = i.onerror = () => { imgs[k] = i; if (++n === nomes.length) cb(); }; i.src = A('mi/solo-' + k).replace('v=2','v=3'); }); }
+  function desenha() {
+    if (!ctx) return; const D = cv.width / (N * CS), c2 = ctx; c2.setTransform(D, 0, 0, D, 0, 0);
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) pinta(c, r);
+    c2.setTransform(1, 0, 0, 1, 0, 0);
+  }
+  function tipo(c, r) {
+    if (!dono(c, r)) return 'agua';
+    const t = (mi().chao || {})[c + ',' + r]; if (t) return t;
+    // borda da ilha vira areia
+    if (!dono(c - 1, r) || !dono(c + 1, r) || !dono(c, r - 1) || !dono(c, r + 1)) return 'areia';
+    return 'g';
+  }
+  const IMG_DE = { g: 'grama', a: 'asfalto', t: 'terra', c: 'calcada', areia: 'areia', agua: 'agua' };
+  function pinta(c, r) {
+    const k = tipo(c, r), im = imgs[IMG_DE[k]]; if (!im) return; const x = c * CS, y = r * CS;
+    ctx.drawImage(im, x, y, CS + .6, CS + .6);
+    if (k !== 'agua' && !dono(c, r + 1)) { ctx.fillStyle = 'rgba(70,45,20,.55)'; ctx.fillRect(x, y + CS - 5, CS + .6, 5); }       // barranco na frente da ilha
+    if (k === 'a' || k === 't') { const lado = (dc, dr) => { const t2 = tipo(c + dc, r + dr); return t2 !== k && t2 !== 'agua'; };
+      ctx.fillStyle = k === 'a' ? 'rgba(0,0,0,.28)' : 'rgba(60,30,0,.22)'; if (lado(0, -1)) ctx.fillRect(x, y, CS, 2); if (lado(0, 1)) ctx.fillRect(x, y + CS - 2, CS, 2); if (lado(-1, 0)) ctx.fillRect(x, y, 2, CS); if (lado(1, 0)) ctx.fillRect(x + CS - 2, y, 2, CS); }
+  }
+
+  /* ---------- montagem ---------- */
+  function montar(manter) {
+    el = el || document.createElement('div'); el.id = 'miTela'; if (!el.isConnected) document.body.appendChild(el); el.onclick = null;
+    const antes = manter && vista ? { tx, ty, z } : null;
     el.innerHTML = `<div class="miTopo"><button class="miX" data-a="sair">✕</button><b class="miTit">${mi().nome}</b><button class="miLapis" data-a="nome">✏️</button></div>
-      <div class="miIlha" id="miIlha"><img class="miBase" src="${A('mi/base-' + mi().base)}" alt="" draggable="false"><div class="miCamada" id="miCam"></div></div>
-      <div class="miBarra"><button class="btn peq" data-a="loja">🛍️ Loja</button><button class="btn peq ${edit ? 'laranja' : 'azul'}" data-a="edit">${edit ? '✓ Pronto' : '✋ Arrumar'}</button><button class="btn peq cinza" data-a="guardar" ${sel ? '' : 'disabled'}>🗑 Guardar peça</button></div>
+      <div class="miVista" id="miVista"><div class="miMundo" id="miMundo"><canvas id="miCv"></canvas><div class="miPecas" id="miPecas"></div><div class="miLotes" id="miLotes"></div><div class="miNoite" id="miNoite"></div></div></div>
+      <div class="miChao ${pintar ? 'on' : ''}" id="miChao">${Object.keys(CHAO).map(k => `<button data-brush="${k}" class="${pintar === k ? 'sel' : ''}"><i style="background-image:url(${A('mi/' + CHAO[k][2])})"></i><span>${CHAO[k][0]}</span><small>${CHAO[k][1] ? '🪙' + CHAO[k][1] + '/cél.' : 'grátis'}</small></button>`).join('')}</div>
+      <div class="miBarra"><button class="btn peq ${painel ? 'laranja' : ''}" data-a="loja">🛍️ Loja</button><button class="btn peq ${pintar ? 'laranja' : 'azul'}" data-a="chao">🛣️ Ruas</button><button class="btn peq verde" data-a="terra">🌍 Terra</button><button class="btn peq ${noite ? 'laranja' : 'cinza'}" data-a="noite">${noite ? '☀️ Dia' : '🌙 Noite'}</button><button class="btn peq cinza" data-a="guardar" ${sel ? '' : 'disabled'} aria-label="Guardar peça">🗑</button></div>
       <div class="miPainel ${painel ? 'on' : ''}" id="miPainel"></div>`;
-    el.onclick = ev => { const b = ev.target.closest('button'); if (!b) return; const a = b.dataset.a; som('click');
-      if (a === 'sair') fechar(); else if (a === 'edit') { edit = !edit; sel = null; montar(); } else if (a === 'loja') { painel = !painel; montar(); }
-      else if (a === 'guardar' && sel) { mi().itens = mi().itens.filter(o => o.u !== sel); sel = null; guardar(); montar(); }
-      else if (a === 'nome') { const n = prompt('Nome da ilha (só você vê):', mi().nome); if (n && n.trim()) { mi().nome = n.trim().slice(0, 22); guardar(); montar(); } }
-      else if (b.dataset.cat) { cat = b.dataset.cat; montar(); }
-      else if (b.dataset.buy) comprar(b.dataset.buy); else if (b.dataset.put) colocar(b.dataset.put); };
-    camada(); lojaPainel();
+    vista = document.getElementById('miVista'); vista.style.filter = noite ? 'brightness(.5) saturate(.9) hue-rotate(8deg)' : ''; mundo = document.getElementById('miMundo'); cv = document.getElementById('miCv');
+    const D = Math.min(2, window.devicePixelRatio || 1); cv.width = N * CS * D; cv.height = N * CS * D; cv.style.width = N * CS + 'px'; cv.style.height = N * CS + 'px'; ctx = cv.getContext('2d');
+    mundo.style.width = mundo.style.height = N * CS + 'px';
+    if (antes) { tx = antes.tx; ty = antes.ty; z = antes.z; } else { z = Math.min(.8, (vista.clientWidth - 16) / (LOTE * CS * 1.5)); const c = (2 * LOTE + LOTE / 2) * CS; tx = vista.clientWidth / 2 - c * z; ty = vista.clientHeight / 2 - c * z; }
+    aplica(); carregar(() => { desenha(); }); camada(); balaoLotes(); lojaPainel(); noiteFx();
+    el.onclick = ev => { const b = ev.target.closest('button'); if (!b) return; const a = b.dataset.a; if (b.dataset.brush) { pintar = pintar === b.dataset.brush ? null : b.dataset.brush; montar(true); return; }
+      som('click');
+      if (a === 'sair') fechar();
+      else if (a === 'loja') { painel = !painel; if (painel) pintar = null; montar(true); }
+      else if (a === 'chao') { pintar = pintar ? null : 'g'; painel = false; montar(true); }
+      else if (a === 'terra') { const b2 = document.querySelector('.miLote'); if (!b2) { toast('Você já comprou todas as terras!'); } else { const bx = parseFloat(b2.style.left), by = parseFloat(b2.style.top); tx = vista.clientWidth / 2 - bx * z; ty = vista.clientHeight / 2 - by * z; limita(); aplica(); toast('Toque no balão verde para comprar esta terra.'); } }
+      else if (a === 'noite') { noite = !noite; montar(true); }
+      else if (a === 'guardar' && sel) { mi().itens = mi().itens.filter(o => o.u !== sel); sel = null; guardar(); montar(true); }
+      else if (a === 'nome') { const n = prompt('Nome da ilha (só você vê):', mi().nome); if (n && n.trim()) { mi().nome = n.trim().slice(0, 22); guardar(); montar(true); } }
+      else if (b.dataset.cat) { cat = b.dataset.cat; montar(true); }
+      else if (b.dataset.buy) comprar(b.dataset.buy); else if (b.dataset.put) colocar(b.dataset.put); else if (b.dataset.lote) comprarLote(b.dataset.lote); };
+    gestos();
   }
+  let cat = 'casas';
+  const aplica = () => { if (mundo) mundo.style.transform = `translate(${tx}px,${ty}px) scale(${z})`; };
+  function limita() { const vw = vista.clientWidth, vh = vista.clientHeight, W = N * CS * z; tx = Math.min(vw * .6, Math.max(vw * .4 - W, tx)); ty = Math.min(vh * .6, Math.max(vh * .4 - W, ty)); }
   function camada() {
-    const C = document.getElementById('miCam'); if (!C) return;
-    C.innerHTML = '';
-    mi().itens.slice().sort((a, b) => a.y - b.y).forEach(o => {
-      const d = nomeBase(o), eu = o.id === '@eu', t = document.createElement(eu || o.id === '@sheldon' ? 'div' : 'img'); if (eu) { t.className = 'miEu'; t.innerHTML = htmlEu(heroiKey()); } else if (o.id === '@sheldon') { t.className = 'miEu'; t.innerHTML = '<img class="miCorpo" src="assets/img/personagens/sheldon-corpo.webp" alt="" draggable="false">' + (temBandana() ? '<img class="miAc" src="assets/img/acessorios/bandana.webp" style="left:46%;top:38%;width:46%;transform:translate(-50%,-50%)" alt="" draggable="false">' : ''); } else { t.src = d.img; t.draggable = false; } t.dataset.u = o.u;
-      t.style.cssText = `left:${o.x}%;top:${o.y}%;width:${d.w}%;z-index:${Math.round(o.y)}`; if (sel === o.u) t.classList.add('sel'); C.appendChild(t);
-      t.onpointerdown = ev => { ev.preventDefault(); sel = o.u; C.querySelectorAll('img,.miEu').forEach(x => x.classList.toggle('sel', +x.dataset.u === sel)); const g = el.querySelector('[data-a=guardar]'); if (g) g.disabled = !(edit && o.id[0] !== '@');
-        if (!edit) return; t.setPointerCapture(ev.pointerId); t.classList.add('pega');
-        t.onpointermove = m => { const r = C.getBoundingClientRect(); o.x = Math.max(3, Math.min(97, (m.clientX - r.left) / r.width * 100)); o.y = Math.max(12, Math.min(97, (m.clientY - r.top) / r.height * 100)); t.style.left = o.x + '%'; t.style.top = o.y + '%'; t.style.zIndex = Math.round(o.y); };
-        t.onpointerup = () => { t.onpointermove = t.onpointerup = null; t.classList.remove('pega'); guardar(); }; };
-    });
-    C.classList.toggle('edita', edit);
+    const P = document.getElementById('miPecas'); if (!P) return; P.innerHTML = '';
+    mi().itens.slice().sort((a, b) => a.y - b.y).forEach(o => { const e = itemEl(o); if (e) P.appendChild(e); });
+    noiteFx();
   }
+  function noiteFx() {
+    const Nz = document.getElementById('miNoite'); if (!Nz) return; Nz.className = 'miNoite' + (noite ? ' on' : ''); Nz.innerHTML = '';
+    if (!noite) return;
+    mi().itens.forEach(o => { const c = CAT[o.id]; if (!c || !c[7]) return; const g = document.createElement('i'); const w = c[3] * CS; g.style.cssText = `left:${o.x * CS}px;top:${(o.y - c[3] * .45) * CS}px;width:${w * 2.2}px;height:${w * 2.2}px;margin:${-w * 1.1}px 0 0 ${-w * 1.1}px`; Nz.appendChild(g); });
+  }
+  function balaoLotes() {
+    const L = document.getElementById('miLotes'); if (!L) return; L.innerHTML = '';
+    if (lotes().length >= GL * GL) return;
+    for (let ly = 0; ly < GL; ly++) for (let lx = 0; lx < GL; lx++) { const k = lx + ',' + ly; if (lotes().includes(k)) continue;
+      const viz = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => lotes().includes((lx + a) + ',' + (ly + b))); if (!viz) continue;
+      const b = document.createElement('button'); b.dataset.lote = k; b.className = 'miLote'; b.style.cssText = `left:${(lx + .5) * LOTE * CS}px;top:${(ly + .5) * LOTE * CS}px`;
+      b.innerHTML = `<small>Comprar terra</small><span>🪙 ${precoLote()}</span>`; L.appendChild(b); }
+  }
+  function comprarLote(k) {
+    const p = precoLote(); if (S.moedas < p) { som('erro'); toast(`Faltam ${p - S.moedas} moedas para comprar esta terra.`); return; }
+    S.moedas -= p; mi().lotes.push(k); guardar(); som('construir'); renderTopo(); toast('Terra comprada! Sua ilha cresceu.'); desenha(); balaoLotes();
+  }
+
+  /* ---------- gestos: arrastar a tela, zoom, mover peças e pintar o chão ---------- */
+  function gestos() {
+    const ptr = new Map(); let modo = null, ref = null, item = null, pinch = null, custo = 0, avisou = false;
+    const mundoXY = (e) => { const r = vista.getBoundingClientRect(); return [(e.clientX - r.left - tx) / z / CS, (e.clientY - r.top - ty) / z / CS]; };
+    const pinta1 = (e) => { const [x, y] = mundoXY(e), c = Math.floor(x), r = Math.floor(y); if (!dono(c, r)) return; const k = c + ',' + r, atual = tipo(c, r), b = pintar;
+      if (atual === b || (b === 'g' && !(mi().chao || {})[k])) return; const pr = CHAO[b][1]; if (pr && S.moedas < pr) { if (!avisou) { avisou = true; som('erro'); toast('Moedas insuficientes para pintar mais ruas.'); } return; }
+      S.moedas -= pr; custo += pr; mi().chao = mi().chao || {}; if (b === 'g') delete mi().chao[k]; else mi().chao[k] = b; ctx.setTransform(cv.width / (N * CS), 0, 0, cv.width / (N * CS), 0, 0);
+      for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) if (c + dc >= 0 && r + dr >= 0 && c + dc < N && r + dr < N) pinta(c + dc, r + dr); ctx.setTransform(1, 0, 0, 1, 0, 0); };
+    vista.onpointerdown = e => { if (e.target.closest('.miLote')) return; vista.setPointerCapture(e.pointerId); ptr.set(e.pointerId, [e.clientX, e.clientY]);
+      if (ptr.size === 2) { const [a, b] = [...ptr.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), z, cx: (a[0] + b[0]) / 2, cy: (a[1] + b[1]) / 2 }; modo = 'pinch'; return; }
+      const it = e.target.closest('.miIt');
+      if (pintar && !it) { modo = 'pintar'; custo = 0; avisou = false; pinta1(e); return; }
+      if (it) { const u = +it.dataset.u; sel = u; item = mi().itens.find(o => o.u === u); document.querySelectorAll('.miIt').forEach(x => x.classList.toggle('sel', +x.dataset.u === sel)); const g = el.querySelector('[data-a=guardar]'); if (g) g.disabled = item.id[0] === '@';
+        const [x, y] = mundoXY(e); ref = [x - item.x, y - item.y]; modo = 'item'; it.classList.add('pega'); return; }
+      if (sel) { sel = null; document.querySelectorAll('.miIt.sel').forEach(x => x.classList.remove('sel')); const g = el.querySelector('[data-a=guardar]'); if (g) g.disabled = true; }
+      modo = 'pan'; ref = [e.clientX - tx, e.clientY - ty]; };
+    vista.onpointermove = e => { if (!ptr.has(e.pointerId)) return; ptr.set(e.pointerId, [e.clientX, e.clientY]);
+      if (modo === 'pinch' && ptr.size >= 2) { const [a, b] = [...ptr.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), nz = Math.max(.45, Math.min(2.4, pinch.z * d / pinch.d)), r = vista.getBoundingClientRect(), px = pinch.cx - r.left, py = pinch.cy - r.top; tx = px - (px - tx) * nz / z; ty = py - (py - ty) * nz / z; z = nz; limita(); aplica(); return; }
+      if (modo === 'pan') { tx = e.clientX - ref[0]; ty = e.clientY - ref[1]; limita(); aplica(); }
+      else if (modo === 'pintar') pinta1(e);
+      else if (modo === 'item' && item) { const [x, y] = mundoXY(e); item.x = Math.max(.5, Math.min(N - .5, x - ref[0])); item.y = Math.max(1, Math.min(N - .2, y - ref[1])); const t = document.querySelector(`.miIt[data-u="${item.u}"]`); if (t) { t.style.left = item.x * CS + 'px'; t.style.top = item.y * CS + 'px'; t.style.zIndex = Math.round(item.y * 10); } } };
+    const fim = e => { ptr.delete(e.pointerId); if (modo === 'pinch') { if (ptr.size < 2) modo = null; return; }
+      if (modo === 'item') { document.querySelectorAll('.miIt.pega').forEach(x => x.classList.remove('pega')); noiteFx(); guardar(); } if (modo === 'pintar') { guardar(); renderTopo(); } modo = null; item = null; };
+    vista.onpointerup = vista.onpointercancel = fim;
+    vista.onwheel = e => { e.preventDefault(); const nz = Math.max(.45, Math.min(2.4, z * (e.deltaY < 0 ? 1.12 : 1 / 1.12))), r = vista.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top; tx = px - (px - tx) * nz / z; ty = py - (py - ty) * nz / z; z = nz; limita(); aplica(); };
+  }
+
+  /* ---------- loja da ilha ---------- */
   function lojaPainel() {
     const P = document.getElementById('miPainel'); if (!P || !painel) return;
     const ids = Object.keys(CAT).filter(i => CAT[i][1] === cat);
     P.innerHTML = `<div class="miAbas">${CATS.map(([k, n]) => `<button data-cat="${k}" class="${k === cat ? 'sel' : ''}">${n}</button>`).join('')}<button data-a="loja" style="background:#e2663f;color:#fff;border-color:#b9381f">✕</button><span class="miSaldo">🪙 ${S.moedas} · 💎 ${S.cristais}</span></div>
-      <div class="miGrade">${ids.map(id => { const c = CAT[id], tem = mi().tem[id], req = c[6];
+      <div class="miGrade">${ids.length ? ids.map(id => { const c = CAT[id], tem = mi().tem[id], req = c[6];
         const bt = tem ? `<button class="btn peq" data-put="${id}">Colocar</button>` : req === 99 ? '<small>🏆 Prêmio do campeonato</small>' : req ? `<small>🔒 Cumpra ${req} missões (${Math.min(ms(), req)}/${req})</small>`
           : `<button class="btn peq ${(c[4] ? S.moedas >= c[4] : S.cristais >= c[5]) ? 'azul' : 'cinza'}" data-buy="${id}">${c[4] ? '🪙 ' + c[4] : '💎 ' + c[5]}</button>`;
-        return `<div class="miCard ${tem ? '' : 'lock'}"><img src="${A(c[2])}" alt=""><b>${c[0]}</b>${bt}</div>`; }).join('')}</div>`;
+        return `<div class="miCard ${tem ? '' : 'lock'}"><img src="${A(c[2])}" alt=""><b>${c[0]}</b>${bt}</div>`; }).join('') : '<p class="miVazio">Postes, semáforos, placas e cercas chegam em breve!</p>'}</div>`;
   }
   function comprar(id) { const c = CAT[id]; if ((c[4] && S.moedas < c[4]) || (c[5] && S.cristais < c[5])) { som('erro'); toast(c[4] ? 'Moedas insuficientes.' : `Faltam ${c[5] - S.cristais} joias.`); return; }
-    S.moedas -= c[4] || 0; S.cristais -= c[5] || 0; mi().tem[id] = 1; guardar(); som('construir'); renderTopo(); toast('Comprado! Toque em Colocar.'); montar(); }
-  function colocar(id) { const u = (mi().prox = (mi().prox || 4) + 1); mi().itens.push({ u, id, x: 50, y: 60 }); sel = u; edit = true; painel = false; guardar(); som('coletar'); montar(); toast('Arraste a peça para onde quiser!'); }
-  function fechar() { if (el) { el.remove(); el = null; } sel = null; if (typeof renderReino === 'function') { renderReino(); } }
-  window.RRMinhaIlha = { abrir, liberada, MIN, ms, premiar: id => { S.mi = S.mi || null; if (S.mi) { S.mi.tem[id] = 1; guardar(); } else { S.miPre = (S.miPre || {}); S.miPre[id] = 1; guardar(); } } };
+    S.moedas -= c[4] || 0; S.cristais -= c[5] || 0; mi().tem[id] = 1; guardar(); som('construir'); renderTopo(); toast('Comprado! Toque em Colocar.'); montar(true); }
+  function colocar(id) { const u = (mi().prox = (mi().prox || 4) + 1), r = vista.getBoundingClientRect(), x = (r.width / 2 - tx) / z / CS, y = (r.height / 2 - ty) / z / CS;
+    mi().itens.push({ u, id, x, y }); sel = u; painel = false; guardar(); som('coletar'); montar(true); toast('Arraste a peça para onde quiser!'); }
+  function fechar() { if (el) { el.remove(); el = null; vista = mundo = cv = ctx = null; } sel = null; pintar = null; painel = false; if (typeof renderReino === 'function') renderReino(); }
+
+  window.RRMinhaIlha = { abrir, liberada, MIN, ms, premiar: id => { if (S.mi) { S.mi.tem[id] = 1; guardar(); } else { S.miPre = S.miPre || {}; S.miPre[id] = 1; guardar(); } } };
   const st = document.createElement('style'); st.textContent = `
-#miTela{position:fixed;inset:0;z-index:99990;background:linear-gradient(#3aa7f4,#a6defc 60%,#fff2c7);display:flex;flex-direction:column;align-items:center;overflow:hidden;font-family:"Nunito",sans-serif}
-.miTopo{display:flex;align-items:center;gap:10px;margin-top:max(10px,env(safe-area-inset-top));padding:6px 14px;border-radius:20px;background:linear-gradient(#7a1626,#4a0a16);border:3px solid #ffcf3f;color:#ffe97a}.miTit{font:400 24px "Lilita One","Nunito",sans-serif}
-.miX,.miLapis{width:38px;height:38px;border-radius:50%;border:3px solid #ffcf3f;background:linear-gradient(#e2663f,#b9381f);color:#fff;font-size:18px;font-weight:900}.miLapis{background:linear-gradient(#7cc4ff,#1f5fbf)}
-.miIlha{position:relative;width:min(100vw,calc((100vh - 190px)*1.793));aspect-ratio:1280/714;margin:auto 0}.miBase{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;-webkit-mask-image:radial-gradient(ellipse 52% 56% at 50% 50%,#000 70%,transparent 100%);mask-image:radial-gradient(ellipse 52% 56% at 50% 50%,#000 70%,transparent 100%)}@media (max-aspect-ratio:1/1){.miIlha{width:100vw;transform:scale(1.7)}}
-.miCamada{position:absolute;inset:0}.miCamada .miEu{position:absolute;transform:translate(-50%,-100%);touch-action:none;cursor:pointer;filter:drop-shadow(0 5px 4px rgba(0,30,60,.4))}.miEu img{position:absolute;height:auto;filter:none!important;transform:none;pointer-events:none}.miEu .miCorpo{position:static;width:100%;display:block}.miEu .miAc{outline:0!important}.miCamada img{position:absolute;height:auto;transform:translate(-50%,-100%);filter:drop-shadow(0 5px 4px rgba(0,30,60,.4));touch-action:none;cursor:pointer}.miCamada.edita img{cursor:grab}.miCamada .miEu.sel,.miCamada img.sel{outline:3px dashed #fff;outline-offset:3px}.miCamada .miEu.pega,.miCamada img.pega{filter:drop-shadow(0 10px 8px rgba(0,30,60,.5)) brightness(1.1)}
-.miBarra{display:flex;gap:8px;margin-bottom:max(10px,env(safe-area-inset-bottom));padding:8px 12px;border-radius:18px;border:3px solid #ffcf3f;background:linear-gradient(#2a4f9a,#13306a)}.miBarra .btn{font-size:17px!important;padding:6px 12px!important;height:auto!important;min-height:0!important;width:auto!important}
-.miPainel{position:absolute;left:0;right:0;bottom:0;max-height:55vh;transform:translateY(105%);transition:transform .25s;background:linear-gradient(#fff6d8,#f0dca8);border-top:4px solid #c98a00;border-radius:22px 22px 0 0;padding:10px;overflow-y:auto;z-index:2}.miPainel.on{transform:none}
+#miTela{position:fixed;inset:0;z-index:99990;background:#2aa6c9;display:flex;flex-direction:column;align-items:center;overflow:hidden;font-family:"Nunito",sans-serif;touch-action:none}
+.miTopo{position:absolute;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:5;display:flex;align-items:center;gap:10px;padding:6px 14px;border-radius:20px;background:linear-gradient(#7a1626,#4a0a16);border:3px solid #ffcf3f;color:#ffe97a}.miTit{font:400 22px "Lilita One","Nunito",sans-serif;white-space:nowrap}
+.miX,.miLapis{width:36px;height:36px;border-radius:50%;border:3px solid #ffcf3f;background:linear-gradient(#e2663f,#b9381f);color:#fff;font-size:17px;font-weight:900}.miLapis{background:linear-gradient(#7cc4ff,#1f5fbf)}
+.miVista{position:absolute;inset:0;overflow:hidden;cursor:grab;touch-action:none;background:#34b8cc url(assets/img/mi/solo-agua.webp?v=2) 0 0/140px}
+.miMundo{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}.miMundo canvas{position:absolute;left:0;top:0;image-rendering:auto}
+.miPecas,.miNoite,.miLotes{position:absolute;inset:0;pointer-events:none}.miPecas{pointer-events:none}
+.miIt{position:absolute;height:auto;transform:translate(-50%,-100%);pointer-events:auto;touch-action:none;cursor:pointer;filter:drop-shadow(0 3px 2px rgba(0,30,60,.4));user-select:none;-webkit-user-drag:none}
+.miIt.miEu{filter:drop-shadow(0 3px 2px rgba(0,30,60,.4))}.miEu img{position:absolute;height:auto;pointer-events:none}.miEu img.miCorpo{position:static;width:100%;display:block}.miEu .miAc{position:absolute}
+.miIt.sel{outline:2px dashed #fff;outline-offset:2px}.miIt.pega{filter:drop-shadow(0 8px 6px rgba(0,30,60,.5)) brightness(1.1)}
+.miLote{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 10px;border-radius:14px;border:3px solid #ffcf3f;background:linear-gradient(#5fd33c,#2c9a14);color:#fff;font-family:"Lilita One","Nunito",sans-serif;box-shadow:0 3px 0 #14500a,0 0 16px rgba(255,236,120,.9);animation:miPula 1.2s ease-in-out infinite;z-index:3}
+.miLote small{font-size:13px;text-shadow:0 1px 0 #14500a}.miLote span{font-size:18px;text-shadow:0 2px 0 #14500a}@keyframes miPula{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.08)}}
+.miNoite.on{background:rgba(8,16,70,.25);mix-blend-mode:multiply}.miNoite.on i{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(255,236,140,.95),rgba(255,200,60,.35) 45%,rgba(255,200,60,0) 70%);mix-blend-mode:screen;pointer-events:none}
+.miChao{position:absolute;left:50%;transform:translate(-50%,20px);bottom:calc(76px + env(safe-area-inset-bottom));z-index:5;display:none;gap:6px;padding:6px 8px;border-radius:16px;border:3px solid #ffcf3f;background:linear-gradient(#2a4f9a,#13306a)}.miChao.on{display:flex;transform:translate(-50%,0)}
+.miChao button{display:flex;flex-direction:column;align-items:center;gap:1px;padding:3px 6px;border-radius:12px;border:3px solid transparent;background:rgba(255,255,255,.12);color:#fff;font-weight:900;font-size:11px}.miChao button.sel{border-color:#ffcf3f;background:rgba(255,207,63,.3)}.miChao i{width:34px;height:34px;border-radius:8px;border:2px solid #fff;background-size:cover}.miChao small{font-size:10px;opacity:.9}
+.miBarra{position:absolute;left:50%;transform:translateX(-50%);bottom:max(10px,env(safe-area-inset-bottom));z-index:5;display:flex;gap:4px;padding:6px 7px;max-width:98vw;border-radius:18px;border:3px solid #ffcf3f;background:linear-gradient(#2a4f9a,#13306a)}.miBarra .btn{font-size:13.5px!important;padding:6px 8px!important;height:auto!important;min-height:0!important;width:auto!important;white-space:nowrap}
+.miPainel{position:absolute;left:0;right:0;bottom:0;max-height:55vh;transform:translateY(105%);transition:transform .25s;background:linear-gradient(#fff6d8,#f0dca8);border-top:4px solid #c98a00;border-radius:22px 22px 0 0;padding:10px;overflow-y:auto;z-index:6}.miPainel.on{transform:none}
 .miAbas{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px}.miAbas button{padding:6px 10px;border-radius:12px;border:2px solid #c98a00;background:#fff;font-weight:900;color:#4a2a00}.miAbas button.sel{background:#ffcf3f}.miSaldo{margin-left:auto;font-weight:900;color:#12457f}
-.miGrade{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}.miCard{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 4px 8px;border-radius:14px;background:#fffdf4;border:3px solid #c98a00;text-align:center}.miCard img{height:66px;object-fit:contain}.miCard b{font-size:12px;color:#4a2a00;line-height:1.1}.miCard small{font-size:11px;font-weight:900;color:#7a2a2a}.miCard.lock img{filter:grayscale(.8) brightness(.9)}
-.miNovo{margin:auto;width:min(92vw,520px);padding:16px;border-radius:24px;background:linear-gradient(#fff6d8,#f0dca8);border:5px solid #c98a00;text-align:center;color:#4a2a00}.miNovo h2{margin:0 0 4px;font:400 26px "Lilita One","Nunito",sans-serif;color:#7a1626}.miBases{display:flex;gap:8px;margin:8px 0}.miBases button{flex:1;padding:3px;border-radius:14px;border:4px solid #fff;background:#fff}.miBases button.sel{border-color:#ff8a1f;box-shadow:0 0 12px #ffcf3f}.miBases img{width:100%;display:block;border-radius:10px}
-#miNome{width:100%;box-sizing:border-box;padding:10px;border-radius:12px;border:3px solid #c98a00;font:900 20px "Nunito",sans-serif;text-align:center}.miSug{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0}.miSug button{padding:4px 10px;border-radius:12px;border:2px solid #c98a00;background:#fff;font-weight:800;font-size:13px}.miAviso{font-size:12px;font-weight:800;margin:4px}
-.miCamada div.miEu{position:absolute;transform:translate(-50%,-100%);height:auto}.miCamada .miEu img{transform:none;filter:none;outline:0}.miCamada .miEu img.miCorpo{position:static;width:100%;display:block}.miCamada .miEu img.miAc{position:absolute}.miCamada div.miEu.sel{outline:3px dashed #fff;outline-offset:3px}`;
+.miGrade{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}.miCard{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 4px 8px;border-radius:14px;background:#fffdf4;border:3px solid #c98a00;text-align:center}.miCard img{height:66px;object-fit:contain}.miCard b{font-size:12px;color:#4a2a00;line-height:1.1}.miCard small{font-size:11px;font-weight:900;color:#7a2a2a}.miCard.lock img{filter:grayscale(.8) brightness(.9)}.miVazio{grid-column:1/-1;text-align:center;font-weight:800;color:#6a4a10}
+.miNovo{margin:auto;width:min(92vw,520px);padding:16px;border-radius:24px;background:linear-gradient(#fff6d8,#f0dca8);border:5px solid #c98a00;text-align:center;color:#4a2a00}.miNovo h2{margin:0 0 4px;font:400 26px "Lilita One","Nunito",sans-serif;color:#7a1626}
+#miNome{width:100%;box-sizing:border-box;padding:10px;border-radius:12px;border:3px solid #c98a00;font:900 20px "Nunito",sans-serif;text-align:center}.miSug{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0}.miSug button{padding:4px 10px;border-radius:12px;border:2px solid #c98a00;background:#fff;font-weight:800;font-size:13px}.miAviso{font-size:12px;font-weight:800;margin:4px}`;
   document.head.appendChild(st);
 })();
