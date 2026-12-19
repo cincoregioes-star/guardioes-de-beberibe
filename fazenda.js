@@ -134,7 +134,7 @@
   }
   function garantePed() { const f = F(); while (f.ped.length < 3) f.ped.push(novoPed()); }
   const pedOk = p => Object.keys(p.req).every(k => qtd(k) >= p.req[k]);
-  function entregar(i) { const p = F().ped[i]; if (!p || !pedOk(p)) return erro('Ainda faltam produtos para este pedido.'); Object.keys(p.req).forEach(k => { F().arm[k] -= p.req[k]; }); S.moedas += p.moedas; if (p.j) S.cristais = joias() + 1; F().ped[i] = novoPed(); xpAdd(p.xp); som('faz-motor'); toast(`Pedido entregue! +${p.moedas} 🪙${p.j ? ' +1 💎' : ''}`); fim(); return true; }
+  function entregar(i) { if (fora()) return erro('O caminhão está fora entregando.'); const p = F().ped[i]; if (!p || !pedOk(p)) return erro('Ainda faltam produtos para este pedido.'); Object.keys(p.req).forEach(k => { F().arm[k] -= p.req[k]; }); S.moedas += p.moedas; if (p.j) S.cristais = joias() + 1; F().ped[i] = novoPed(); F().camPend = 1; xpAdd(p.xp); som('faz-motor'); toast(`Pedido entregue! +${p.moedas} 🪙${p.j ? ' +1 💎' : ''}`); fim(); return true; }
 
   /* ---------- banca da estrada ---------- */
   const nBanca = () => 3 + Math.min(5, Math.floor(F().lv / 2));
@@ -205,12 +205,15 @@
   }
   function abrir(t, a) { fechaBolha(); if (t === 'ped') garantePed(); if (t === 'bnc') bancaLista(); M = { t, a }; pintaM(); }
   function abrirBld(it) {
-    const id = it.id; if (id === 'faz_silo' || id === 'faz_celeiro') abrir('arm'); else if (id === 'faz_caminhao') abrir('ped'); else if (id === 'faz_banca') abrir('bnc');
+    const id = it.id; if (id === 'faz_silo' || id === 'faz_celeiro') abrir('arm'); else if (id === 'faz_caminhao') { if (fora()) toast('O caminhão está entregando… volta em ' + fmt(F().cam - now())); else abrir('ped'); } else if (id === 'faz_banca') abrir('bnc');
     else if (BLD[id] && BLD[id].arvore) { const s0 = bd(it.u, id).s[0]; if (now() >= s0.fim) coletar(it.u, id, 0); else toast(`${BLD[id].e} ${BLD[id].n}: pronta em ${fmt(s0.fim - now())}`); }
     else if (id === 'faz_moinho') abrir('moi', { u: it.u }); else if (BLD[id] && BLD[id].slots) abrir('anim', { u: it.u, id });
   }
-  function fecha() { M = null; pintaM(); }
+  const TCAM = 90000, fora = () => !!(F().cam && F().cam > now());
+  function partida() { const f = F(); if (!f.camPend) return; f.camPend = 0; f.cam = now() + TCAM; guardar(); som('faz-motor'); if (hook.motorista) hook.motorista('Vou entregar seus pedidos! Volto já! 🚚💨'); hook.refresh(); }
+  function fecha() { M = null; pintaM(); partida(); }
   function tick() {
+    { const f = F(); if (f.cam && f.cam <= now()) { delete f.cam; guardar(); som('faz-motor'); if (hook.motorista) hook.motorista('Voltei! Já posso carregar novos pedidos 📦'); hook.refresh(); } }
     if (M) { const h = corpo(); if (sig(h) !== ult) pintaM(); else document.querySelectorAll('#miModal .tm').forEach(s => { s.textContent = fmt(+s.dataset.fim - now()); }); }
     if (bol) { const e = est(bol.k); const t = document.querySelector('.miBolha .tm'); if (e.st === 'cresce' && t) t.textContent = fmt(e.resta); else if (e.st !== 'cresce') fechaBolha(); }
   }
@@ -255,7 +258,7 @@
   }
   function alerta(it) {
     const f = F(); if (!f) return false; const id = it.id, b = f.bld[it.u];
-    if (id === 'faz_caminhao') return f.ped.some(pedOk);
+    if (id === 'faz_caminhao') return !fora() && f.ped.some(pedOk);
     if (id === 'faz_banca') return f.banca.some(s => s && now() >= s.fim);
     if (id === 'faz_moinho') return !!(b && b.fim && now() >= b.fim);
     if (BLD[id] && BLD[id].arvore) return !!b && now() >= b.s[0].fim;
