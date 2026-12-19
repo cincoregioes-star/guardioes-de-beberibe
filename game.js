@@ -35,7 +35,14 @@ try { S = Object.assign(novo(), JSON.parse(localStorage.getItem(SAVE_KEY)) || {}
 while (S.cons.length < ILHAS.length) S.cons.push([]);
 S.obraPend = null;
 /* as construções aparecem sozinhas: cada fase vencida ergue a construção do seu lugar (a que está sendo erguida agora fica de fora até a obra terminar) */
-const sincCons = () => ILHAS.forEach((I, i) => { S.cons[i] = I.cons.map((c, k) => (INICIO[i] + k < S.prog && !(S.obraPend && S.obraPend[0] === i && S.obraPend[1] === k)) ? 1 : 0); });
+/* as construções são pagas com joias: vencer a fase LIBERA o lugar, e o jogador toca no balão de preço para erguer (a ponte sobe sozinha na última fase da ilha) */
+S.erg = S.erg || {};
+const ehPonte = (i, k) => ILHAS[i].cons[k] && ILHAS[i].cons[k][3] === 'ponte';
+const venceu = (i, k) => INICIO[i] + k < S.prog;
+if (S.ergV !== 1) { S.ergV = 1; ILHAS.forEach((I, i) => I.cons.forEach((c, k) => { if (venceu(i, k)) S.erg[i + '_' + k] = 1; })); }   // jogos salvos antes: o que já estava de pé continua de pé
+const sincCons = () => ILHAS.forEach((I, i) => { S.cons[i] = I.cons.map((c, k) => (venceu(i, k) && (ehPonte(i, k) || S.erg[i + '_' + k]) && !(S.obraPend && S.obraPend[0] === i && S.obraPend[1] === k)) ? 1 : 0); });
+const precoCons = (i, k) => 2 + Math.floor(k * .6) + Math.floor(i / 5);
+window.RR_ESTADO = i => ({ lib: ILHAS[i].cons.map((c, k) => !ehPonte(i, k) && venceu(i, k) && !S.erg[i + '_' + k]), preco: k => precoCons(i, k), prox: ILHAS[i].cons.findIndex((c, k) => !venceu(i, k) && !ehPonte(i, k)) });
 sincCons();
 if (S.xpV !== 2) { S.xpV = 2; S.xp = S.prog + ILHAS.filter((_, i) => i < ILHAS.length - 1 && S.prog >= INICIO[i] + QTD[i]).length; S.titulo = undefined; }
 while (S.bau.length < ILHAS.length) S.bau.push(0);
@@ -318,10 +325,10 @@ function renderReino() {
   $('cena').innerHTML = `<div class="fundoBlur" style="background-image:url('${IMG('ilhas/ilha-' + (ARTE_IMG(i) + 1))}')${ILHAS[i].matiz && !(window.RR_ILHAS_PROPRIAS || []).includes(i + 1) ? `;filter:hue-rotate(${ILHAS[i].matiz}deg)` : ''}"></div>` + ilhaSVG(i, I, S.cons[i], null, false, genteIlha(i));
   cenaPan = 0; $('cena').style.setProperty('--pan', '0px'); ajustarCena();
   const feitasC = S.cons[i].filter(Boolean).length, nC = I.cons.length;
-  const prox = S.cons[i].indexOf(0), cp = prox >= 0 ? I.cons[prox] : null;
+  const est = RR_ESTADO(i), libK = est.lib.indexOf(true), prox = libK >= 0 ? libK : S.cons[i].indexOf(0), cp = prox >= 0 ? I.cons[prox] : null;
   const pontos = I.cons.map((c, k) => `<i class="${S.cons[i][k] ? 'on' : ''} ${c[3] === 'ponte' ? 'pt' : ''}"></i>`).join('');
   let h = barraTitulo();
-  h += `<div class="proxCons"><img class="miniCons" src="${cp ? RRConst.url(cp, IMG) : IMG('decor/ponte')}" alt=""><div class="nm"><small>${cp ? (cp[3] === 'ponte' ? 'Última fase: a ponte do distrito' : 'Próxima construção') : 'Distrito completo!'}</small><b>${cp ? cp[0] : 'Todas as construções erguidas'}</b><span class="venca">${cp ? `Vença a <u>Fase ${INICIO[i] + prox + 1}</u> para erguer` : `${feitasC} de ${nC} construções douradas`}</span></div></div><div class="pontosCons" aria-label="${feitasC} de ${nC} construções">${pontos}</div>${guiaFase(i, prox, cp)}`;
+  h += `<div class="proxCons"><img class="miniCons" src="${cp ? RRConst.url(cp, IMG) : IMG('decor/ponte')}" alt=""><div class="nm"><small>${cp ? (libK >= 0 ? 'Liberada! Toque no balão' : cp[3] === 'ponte' ? 'Última fase: a ponte do distrito' : 'Próxima construção') : 'Distrito completo!'}</small><b>${cp ? cp[0] : 'Todas as construções erguidas'}</b><span class="venca">${cp ? (libK >= 0 ? `Custa <u>${precoCons(i, libK)} joias</u> para erguer` : `Vença a <u>Fase ${INICIO[i] + prox + 1}</u> para erguer`) : `${feitasC} de ${nC} construções douradas`}</span></div></div><div class="pontosCons" aria-label="${feitasC} de ${nC} construções">${pontos}</div>${guiaFase(i, prox, cp)}`;
   $('tarefas').innerHTML = h;
   $('btFase').textContent = S.prog >= NF ? 'Jogo concluído!' : `Fase ${S.prog + 1}`;
 }
@@ -381,6 +388,17 @@ function animarObra(i, k, fim) {
   setTimeout(passo, 650);
 }
 /* depois de vencer uma fase pela primeira vez: a construção do lugar dela é erguida sozinha */
+
+/* tocar no balão de preço: paga em joias e a obra começa */
+function comprarCons(i, k) {
+  if (obraRodando || S.erg[i + '_' + k]) return;
+  const c = ILHAS[i].cons[k], p = precoCons(i, k);
+  if (S.cristais < p) { som('erro'); toast(`Faltam ${p - S.cristais} joias para erguer ${c[0]}. Vença fases para ganhar mais!`); return; }
+  S.cristais -= p; S.erg[i + '_' + k] = 1; S.obraPend = [i, k]; S.compraManual = 1; som('moeda'); guardar(); renderTopo(); sincCons(); renderReino();
+  rodarObraPendente(null);
+}
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.balao'); if (b) { e.stopPropagation(); comprarCons(+b.dataset.i, +b.dataset.k); } }, true);
+function todasErguidas(i) { return ILHAS[i].cons.every((c, k) => ehPonte(i, k) || S.erg[i + '_' + k]); }
 function rodarObraPendente(seguir) {
   const o = S.obraPend; if (!o) { seguir && seguir(); return; }
   const [i, k] = o, I = ILHAS[i], c = I.cons[k];
@@ -389,9 +407,10 @@ function rodarObraPendente(seguir) {
     S.obraPend = null; sincCons(); guardar();
     toast(c[3] === 'ponte' ? `Ponte Dourada pronta! ${ILHAS[i + 1] ? ILHAS[i + 1].nome + ' liberada.' : ''}` : `${c[0]} pronto!`);
     if (i === NI - 1 && S.cons[i].every(Boolean)) { festaFogos(40); }
-    S.vista = ilhaAtual(); renderTopo(); renderReino();
+    S.vista = S.compraManual ? i : ilhaAtual(); S.compraManual = 0; renderTopo(); renderReino();
+    S.fest = S.fest || {}; const festa = !S.fest[i] && c[3] !== 'ponte' && todasErguidas(i); if (festa) S.fest[i] = 1;
     const fimIlha = c[3] === 'ponte' || (i === NI - 1 && S.cons[i].every(Boolean));
-    ganharXp(XP_TIPO[c[3]] || 1, () => fimIlha ? abrirBau(i, seguir) : seguir && seguir());
+    ganharXp(XP_TIPO[c[3]] || 1, () => { const f2 = () => fimIlha ? abrirBau(i, seguir) : seguir && seguir(); if (festa) { guardar(); setTimeout(() => historia('fest' + i, f2), 600); } else f2(); });
   }), 500);
 }
 function abrirBau(i, depois) {
@@ -1579,7 +1598,7 @@ async function vitoria() {
   }
   S.cristais += cristais; S.moedas += moedas; S.streak++;
   const relH = relVitoria();
-  if (primeira) { S.prog = L + 1; const iL = ilhaDe(L); S.obraPend = [iL, L - INICIO[iL]]; sincCons(); }
+  if (primeira) { S.prog = L + 1; const iL = ilhaDe(L), kL = L - INICIO[iL]; S.obraPend = ehPonte(iL, kL) ? [iL, kL] : null; sincCons(); if (!ehPonte(iL, kL)) S.novaLib = [iL, kL]; }
   S.vista = ilhaAtual(); guardar();
   const meta = RRMeta.registrarFase(L, { est, pts, tempo, pecas: RUN.pecas, moedas });
   if (L === FINAL1 || L === FINAL2) festaFogos(60);

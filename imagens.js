@@ -155,6 +155,23 @@
     if (!T) return i === 0 ? [[46,33],[58,32],[40,40],[52,40],[64,40],[34,47],[46,47],[58,47],[70,47],[40,54],[52,54],[64,54],[76,54],[28,61],[64,61]].map(p => [p[0], p[1], W_SPOT]) : null;
     return Array.from({ length: 15 }, (_, k) => { const t = T[k % T.length], s = SLOT[Math.floor(k / T.length)] || SLOT[2]; return [t[0] + s[0], t[1] + s[1] + 2.2, i > 5 ? W_SPOT_N : W_SPOT]; });
   });
+  /* afasta as construções de cada ilha para ninguém ficar em cima de ninguém (só a base do prédio conta; um pode ficar atrás do outro) */
+  SPOTS.forEach((sp, i) => {
+    if (!sp || !TERRENOS[i]) return;
+    const N = 10, home = sp.slice(0, N).map(p => p.slice()), P = sp.slice(0, N);
+    const hw = p => p[2] * .46, hh = p => p[2] * AR * 130 / 120 * .2;
+    for (let it = 0; it < 260; it++) {
+      for (let a = 0; a < N; a++) for (let b = a + 1; b < N; b++) {
+        const A1 = P[a], B1 = P[b], dx = B1[0] - A1[0], dy = B1[1] - A1[1], ox = hw(A1) + hw(B1) - Math.abs(dx), oy = hh(A1) + hh(B1) - Math.abs(dy);
+        if (ox > 0 && oy > 0) {
+          if (ox / (hw(A1) + hw(B1)) < oy / (hh(A1) + hh(B1))) { const m = (dx >= 0 ? 1 : -1) * ox / 2 * 1.02; A1[0] -= m; B1[0] += m; }
+          else { const m = (dy >= 0 ? 1 : -1) * oy / 2 * 1.02; A1[1] -= m; B1[1] += m; }
+        }
+      }
+      P.forEach((p, k) => { p[0] += (home[k][0] - p[0]) * .01; p[1] += (home[k][1] - p[1]) * .01; p[0] = Math.max(11, Math.min(89, p[0])); p[1] = Math.max(24, Math.min(80, p[1])); });
+    }
+    P.forEach((p, k) => { p[0] = +p[0].toFixed(1); p[1] = +p[1].toFixed(1); sp[k] = p; });
+  });
   const spotCons = (art, k) => {   // [x, y do chão, largura em % da ilha]
     if (SPOTS[art] && SPOTS[art][k]) return SPOTS[art][k];
     const L = LOTES[art].length;
@@ -165,6 +182,7 @@
   const posCons = (sp, c) => { const esc = root.RRConst ? root.RRConst.escala(c) : 1, w = sp[2] * esc, h = w * AR * 130 / 120; return { l: sp[0] - w / 2, t: sp[1] - h * 118 / 130, w }; };
   const caminho = c => c === 'ponte' ? 'decor/ponte' : c.startsWith('decor/') ? c : 'predios/' + c;
   function ilha(i, I, built, h, comCeu, gente) {
+    const i0 = i, EST = (root.RR_ESTADO && root.RR_ESTADO(i0)) || { lib: [], preco: () => 0 };
     const propria = (root.RR_ILHAS_PROPRIAS || []).includes(i + 1);   // arte nova feita no Flow (assets/img/ilhas/lista.js)
     const matiz = !propria && I && I.matiz; if (!propria && I && I.art !== undefined) i = I.art; // ilhas da Parte 2 reutilizam a arte e as posições de uma ilha original
     const pecas = [];
@@ -174,12 +192,17 @@
       const hh = ALTURA(nome), w = hh / ((RAZAO[nome] || 2.2) * AR);
       pecas.push(`<img class="lote gente${nome === 'rendeira' ? ' parado' : ''}" src="${img('personagens/' + nome)}" alt="" style="left:${p[0] - w / 2}%;top:${p[1] - hh}%;width:${w}%;z-index:${Math.round(p[1])};animation-delay:-${g * 1.7}s${g % 2 ? ';--vira:-1' : ''}" draggable="false">`);
     }
-    const prox = built ? built.indexOf(0) : 0;
+    const prox = (root.RR_ESTADO && root.RR_ESTADO(i)) ? (root.RR_ESTADO(i).prox) : (built ? built.indexOf(0) : 0);
     I.cons.forEach((c, k) => {
       if (c[3] === 'ponte') return;
       const ok = built && built[k], sp = spotCons(i, k);
       if (ok) { const q = posCons(sp, c); pecas.push(`<img class="lote pronto dourada" data-k="${k}" src="${root.RRConst.url(c, img)}" alt="${c[0]}" style="left:${q.l}%;top:${q.t}%;width:${q.w}%;aspect-ratio:120/130;z-index:${Math.round(sp[1])}" draggable="false">`); }
-      else if (k === prox) { const q = posBase([sp[0], sp[1] - 2], 7); pecas.push(`<img class="lote obra" data-k="${k}" src="${img('base/predios/construcao')}" alt="Próxima construção" style="left:${q.l}%;top:${q.t}%;width:${q.w}%;z-index:${Math.round(sp[1])};opacity:.9" draggable="false">`); }
+      else if (EST.lib[k]) {
+        const q = posBase([sp[0], sp[1] - 2], 7);
+        pecas.push(`<img class="lote obra pronta" data-k="${k}" src="${img('base/predios/construcao')}" alt="" style="left:${q.l}%;top:${q.t}%;width:${q.w}%;z-index:${Math.round(sp[1])}" draggable="false">`);
+        pecas.push(`<button class="lote balao" data-i="${i0}" data-k="${k}" style="left:${sp[0]}%;top:${sp[1] - sp[2] * AR * .9}%;z-index:${Math.round(sp[1]) + 40}"><small>${c[0]}</small><span class="preco"><i class="gem"></i>${EST.preco(k)}</span></button>`);
+      }
+      else if (k === prox && !(built && built[k])) { const q = posBase([sp[0], sp[1] - 2], 7); pecas.push(`<img class="lote obra" data-k="${k}" src="${img('base/predios/construcao')}" alt="Próxima construção" style="left:${q.l}%;top:${q.t}%;width:${q.w}%;z-index:${Math.round(sp[1])};opacity:.55;filter:grayscale(.6)" draggable="false">`); }
     });
     I.cons.forEach((c, k) => {
       if (c[3] !== 'ponte' || !(built && built[k]) || !PONTES[i]) return;
@@ -190,5 +213,5 @@
   }
   const predio = (c, w) => `<img class="miniImg" src="${img(caminho(c))}" alt="" style="width:${px(w || 44)};height:${px(w || 44)}" draggable="false">`;
 
-  root.RRArte = Object.assign({}, A, { URL_IC: URL, makeSprites, TROLL, HEROI, IC, ilha, predio, IMG: img, LOTES, posLote, ENFEITES, posEnfeite, maxGente, PONTES, posPonte, posObra, OBRA_RAZAO, posBase, W_CHAO, W_LOTE, ESCALA, BASE_TOPO, spotCons, posCons });
+  root.RRArte = Object.assign({}, A, { SPOTS, URL_IC: URL, makeSprites, TROLL, HEROI, IC, ilha, predio, IMG: img, LOTES, posLote, ENFEITES, posEnfeite, maxGente, PONTES, posPonte, posObra, OBRA_RAZAO, posBase, W_CHAO, W_LOTE, ESCALA, BASE_TOPO, spotCons, posCons });
 })(window);
