@@ -52,7 +52,7 @@
     m.chao = {}; m.prox = m.prox || 4; const u = () => (m.prox = m.prox + 1);
     if (!m.itens.some(o => o.id === '@eu')) m.itens.push({ u: u(), id: '@eu', x: 22.9, y: 20.9 });
     if (!m.itens.some(o => o.id === '@sheldon')) m.itens.push({ u: u(), id: '@sheldon', x: 22.0, y: 21.2 });
-    m.faz = { v: 1, xp: 0, lv: 1, campos: {}, arm: { trigo: 3 }, capC: 40, capA: 40, bld: {}, banca: [], ped: [] };
+    m.faz = { v: 1, tut: { p: 0, base: [] }, xp: 0, lv: 1, campos: {}, arm: { trigo: 3 }, capC: 40, capA: 40, bld: {}, banca: [], ped: [] };
     [17, 18, 19].forEach(c => [19, 20].forEach(r => { m.faz.campos[c + ',' + r] = 0; }));
     [[21, 17], [22, 17], [21, 18], [22, 18], [21, 19], [22, 19]].forEach(([c, r]) => { m.chao[c + ',' + r] = 'c'; });   // terreno da casa
     [['casa_familia', 22.3, 19.5], ['faz_silo', 17.0, 17.6], ['faz_celeiro', 20.4, 17.6], ['faz_banca', 22.7, 21.8], ['faz_caminhao', 17.4, 22.7]].forEach(([id, x, y]) => {
@@ -229,6 +229,9 @@
     else if (a === 'moer') moer(+x); else if (a === 'moic') moerColeta(+x);
     else if (a === 'ped') entregar(+x); else if (a === 'pedx') { F().ped[+x] = novoPed(); fim(); }
     else if (a === 'bnc') bancaPor(x); else if (a === 'bp') bancaPreco(+x, +y); else if (a === 'bc') bancaPega(+x); else if (a === 'br') bancaTira(+x);
+    else if (a === 'tutpular') { F().tut = 'fim'; guardar(); tutLimpa(); }
+    else if (a === 'tutfim') { F().tut = 'fim'; S.cristais = joias() + 2; S.moedas += 50; guardar(); tutLimpa(); toast('Você já sabe o básico! +2 💎 +50 🪙'); som('coletar'); hook.refresh(); }
+    else if (a === 'tutreset') { F().tut = { p: 0, base: Object.keys(F().campos).filter(k => F().campos[k]) }; guardar(); }
     else if (a === 'up') melhorar(x); else if (a === 'comprar') comprarBld(x);
     pintaM();
   }
@@ -248,6 +251,71 @@
   }
   const prontos = () => Object.keys(F().campos).filter(k => est(k).st === 'pronto').length;
   const entregaveis = () => F().ped.filter(pedOk).length;
+
+  /* ---------- tutorial passo a passo (a mãozinha mostra onde tocar; o passo é deduzido do estado do jogo) ---------- */
+  let tutRel = 0;
+  const celTela = k => { const [c, r] = k.split(',').map(Number), p = hook.pos(c + .5, r + .5), m = document.getElementById('miMundo').getBoundingClientRect(), z = hook.zoom(); return [m.left + p[0] * z, m.top + p[1] * z]; };
+  function tutLimpa() { clearInterval(tutRel); tutRel = 0; ['miMao', 'miTut'].forEach(i => { const e = document.getElementById(i); if (e) e.remove(); }); document.querySelectorAll('.tutAlvo').forEach(e => e.classList.remove('tutAlvo')); }
+  function tutPasso() {
+    const f = F(), t = f && f.tut, raiz = hook && hook.raiz(); if (!raiz || !t || t === 'fim') { tutLimpa(); return; }
+    const novo = Object.keys(f.campos).filter(k => f.campos[k] && !t.base.includes(k)), K = t.K || novo[0]; if (K) t.K = K;
+    if (t.p < 1 && K) t.p = 1;
+    if (t.p === 1 && K && f.campos[K].reg) t.p = 2;
+    if (t.p === 2 && K && est(K).st === 'pronto') { t.p = 3; t.h = tot('c'); }
+    if (t.p === 3 && K && f.campos[K] === 0) { t.p = 4; t.b = f.banca.filter(Boolean).length; }
+    if (t.p === 4 && f.banca.filter(Boolean).length > (t.b || 0)) t.p = 5;
+    let txt = '', alvo = null;
+    const vazio = Object.keys(f.campos).find(k => f.campos[k] === 0), fer = hook.ferr();
+    if (t.p === 0) {
+      if (M && M.t === 'plantar') { txt = '2) Toque em 🌾 Trigo'; alvo = '#miModal [data-f="ferr:trigo"]'; }
+      else if (fer && fer.t === 'plantar') { txt = '3) Agora toque no campo vazio para plantar'; alvo = vazio; }
+      else { txt = '1) Toque num campo vazio (a terra marrom)'; alvo = vazio; }
+    } else if (t.p === 1) {
+      if (bol) { txt = '5) Toque em 💧 Regar: a planta cresce mais rápido'; alvo = '.miBolha [data-f^="reg:"]'; } else { txt = '4) Toque na plantinha para ver as opções'; alvo = K; }
+    } else if (t.p === 2) {
+      if (S.cristais === undefined || joias() < 1) S.cristais = 1;
+      if (bol) { txt = '7) Toque em 💎 Já! (ganhou 1 joia de presente) para terminar na hora'; alvo = '.miBolha [data-f^="fert:"]'; } else { txt = '6) Toque na plantinha de novo'; alvo = K; }
+    } else if (t.p === 3) { txt = '8) Está pronto! Toque no campo com ✔ para colher'; alvo = K; }
+    else if (t.p === 4) {
+      if (M && M.t === 'bnc') { txt = '10) Toque no produto para pôr à venda'; alvo = '#miModal [data-f^="bnc:"]'; }
+      else { txt = '9) Toque na banca da estrada para vender'; alvo = '.miFaz[data-id="faz_banca"]'; }
+    } else { txt = '🎉 Pronto! Quando vender, toque na 🪙 para pegar o dinheiro. Plante, crie bichos e atenda os pedidos do caminhão!'; }
+    let tb = document.getElementById('miTut'); if (!tb) { tb = document.createElement('div'); tb.id = 'miTut'; raiz.appendChild(tb); }
+    const h = `<b>${txt}</b>` + (t.p >= 5 ? '<button class="btn peq verde" data-f="tutfim">Entendi!</button>' : '<button class="btn peq cinza" data-f="tutpular">Pular</button>');
+    if (tb.dataset.h !== h) { tb.dataset.h = h; tb.innerHTML = h; }
+    document.querySelectorAll('.tutAlvo').forEach(e => e.classList.remove('tutAlvo'));
+    let mao = document.getElementById('miMao'); if (!alvo) { if (mao) mao.remove(); return; }
+    let x, y;
+    if (!/^\d+,\d+$/.test(alvo)) { const e = document.querySelector(alvo); if (!e) { if (mao) mao.remove(); return; } e.classList.add('tutAlvo'); const r = e.getBoundingClientRect(); x = r.left + r.width / 2; y = r.top + r.height * .55; }
+    else [x, y] = celTela(alvo);
+    if (!mao) { mao = document.createElement('div'); mao.id = 'miMao'; mao.textContent = '👆'; raiz.appendChild(mao); }
+    const rr = raiz.getBoundingClientRect(); mao.style.left = (x - rr.left) + 'px'; mao.style.top = (y - rr.top) + 'px';
+  }
+  function tutIniciar() { const f = F(); clearInterval(tutRel); tutRel = 0; if (!f || !f.tut || f.tut === 'fim') return; tutPasso(); tutRel = setInterval(tutPasso, 350); }
+
+  /* ---------- ilha vitrine (para gravar vídeo/prints): tudo comprado, muitas plantações e bichos ---------- */
+  function vitrine() {
+    const m = S.mi; try { localStorage.setItem('guardioes_mi_bkp', JSON.stringify(m)); } catch (e) { }
+    const ex = new Set((window.RR_MI_EXTRA || []).map(e => e.id)), tem = id => ex.has(id) || id === 'casa_praia' || id === 'sobrado';
+    m.lotes = []; for (let y = 0; y < 5; y++) for (let x = 0; x < 5; x++) m.lotes.push(x + ',' + y);
+    const u = () => (m.prox = (m.prox || 4) + 1), keep = m.itens.filter(o => o.id[0] === '@' || o.id === 'casa_familia' || ['faz_silo', 'faz_celeiro', 'faz_banca', 'faz_caminhao'].includes(o.id));
+    m.itens = keep; m.chao = {}; const f = m.faz;
+    for (let c = 21; c <= 23; c++) for (let r = 17; r <= 19; r++) m.chao[c + ',' + r] = 'c';
+    f.lv = 12; f.xp = 40; f.capC = 140; f.capA = 140; f.tut = 'fim'; S.moedas = Math.max(S.moedas, 5000); S.cristais = Math.max(joias(), 20);
+    const camp = {}; [17, 18, 19].forEach(c => [19, 20].forEach(r => { camp[c + ',' + r] = 0; }));
+    [[1, 0], [2, 0], [3, 0], [1, 1], [2, 1], [3, 1]].forEach(([lx, ly]) => { for (let c = lx * 8 + 1; c <= lx * 8 + 6; c++) for (let r = ly * 8 + 2; r <= ly * 8 + 5; r++) camp[c + ',' + r] = 0; });
+    f.campos = camp; const cs = CULTS.slice(0, 5), t = now(); let i = 0;
+    Object.keys(camp).forEach(k => { const cul = cs[(i * 7 + Math.floor(i / 6)) % cs.length]; i++; const d = PROD[cul].min * 60000, st = i % 5; if (st === 0) return; const frac = st === 1 ? 1.01 : [0, .2, .55, .8][st % 4] || .4; f.campos[k] = { c: cul, ini: t - d * frac, fim: t - d * frac + d, tot: d, reg: st === 3 ? 1 : 0, adu: 0 }; });
+    const poe = (id, x, y) => { if (id.indexOf('faz_') === 0 || tem(id)) m.itens.push({ u: u(), id, x, y }); };
+    poe('faz_moinho', 19.5, 26.0); poe('faz_galinheiro', 11.5, 27.5); poe('faz_galinheiro', 16.0, 29.5); poe('faz_curral', 27.0, 27.5); poe('faz_curral', 31.5, 29.5);
+    [['casa_varanda', 6.0, 19.8], ['casa_praia', 9.5, 19.8], ['sobrado', 33.0, 19.8], ['casa_varanda', 36.0, 19.8], ['palmeira', 4.5, 22.2], ['palmeira', 14.0, 22.4], ['palmeira', 26.0, 22.4], ['palmeira', 38.0, 22.2], ['coqueiro', 3.5, 14.0], ['coqueiro', 36.5, 12.0], ['arvore_rua', 24.0, 9.0], ['arvore_canteiro', 7.0, 8.0], ['cerca_viva', 12.0, 14.2], ['trator', 22.0, 15.6], ['picape', 28.0, 23.6], ['jardim', 24.5, 20.5]].forEach(([id, x, y]) => poe(id, x, y));
+    Object.keys(f.bld).forEach(k => delete f.bld[k]);
+    m.itens.forEach(o => { const d = BLD[o.id]; if (d && d.slots) f.bld[o.u] = { s: Array.from({ length: d.slots }, (_, j) => j === 0 ? 0 : j === 1 ? { fim: t - 1 } : { fim: t + 120000 }) }; });
+    f.arm = { trigo: 38, milho: 26, cenoura: 18, tomate: 14, abobora: 9, ovo: 22, leite: 12, racao: 10 };
+    f.banca = [{ it: 'tomate', preco: 26, fim: t + 90000 }, { it: 'milho', preco: 8, fim: t - 1 }, { it: 'ovo', preco: 10, fim: t + 60000 }, { it: 'abobora', preco: 48, fim: t + 150000 }, { it: 'leite', preco: 22, fim: t + 80000 }, 0]; f.ped = []; garantePed();
+    guardar();
+  }
+  const tutStatus = () => { const f = F(); return f && f.tut && f.tut !== 'fim'; };
   function ligar(h) { hook = h; }
-  window.RRFaz = { ROAD, PROD, BLD, CULTS, init, est, need, icone, arte, ligar, agir, toque, abrirBld, fechaBolha, tick, lojaHtml, hudHtml, alerta, prontos, entregaveis, comprarCampo, garantePed, colherTudo, fechaModal: fecha };
+  window.RRFaz = { ROAD, PROD, BLD, CULTS, init, est, need, icone, arte, ligar, agir, toque, abrirBld, fechaBolha, tick, lojaHtml, hudHtml, alerta, prontos, entregaveis, comprarCampo, garantePed, colherTudo, fechaModal: fecha, tutIniciar, tutParar: tutLimpa, vitrine, tutStatus };
 })();

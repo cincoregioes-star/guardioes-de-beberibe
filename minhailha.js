@@ -87,7 +87,7 @@
     return `<img class="miAc" src="${u}" style="${st}" alt="" draggable="false">`; }).join(''); }
   const temBandana = () => (((S.deco || {}).eq || {})[S.heroi || 'leo'] || {}).corpo === 'bandana';
   function itemEl(o) {
-    if (o.id.indexOf('faz_') === 0) { const b = RRFaz.BLD[o.id]; if (!b) return null; const d = document.createElement('div'), wp = b.w * ESC * SP * (o.s || 1); d.dataset.u = o.u; d.className = 'miIt miFaz'; d.innerHTML = RRFaz.icone(o.id.slice(4), b.e) + `<small>${b.n}</small>`;
+    if (o.id.indexOf('faz_') === 0) { const b = RRFaz.BLD[o.id]; if (!b) return null; const d = document.createElement('div'), wp = b.w * ESC * SP * (o.s || 1); d.dataset.u = o.u; d.dataset.id = o.id; d.className = 'miIt miFaz'; d.innerHTML = RRFaz.icone(o.id.slice(4), b.e) + `<small>${b.n}</small>`;
       d.style.cssText = `left:${PX(o.x, o.y)}px;top:${PY(o.x, o.y)}px;width:${wp}px;font-size:${wp * .62}px;z-index:${Math.round((o.x + o.y) * 10)}`; if (sel === o.u) d.classList.add('sel'); return d; }
     const d = document.createElement(o.id[0] === '@' ? 'div' : 'img'); d.dataset.u = o.u; d.className = 'miIt';
     let w;
@@ -175,7 +175,7 @@
     if (!manter) { clearTimeout(entra); entra = setTimeout(() => { if (!el) return; try { tocarMusica('faz-musica'); sonsFazenda(); } catch (e) { } }, 5000); }   /* a música do jogo toca 5 s e some, entra o áudio da fazenda */
     el.innerHTML = `<div class="miTopo"><button class="miX" data-a="sair">✕</button><b class="miTit">${mi().nome}</b><button class="miLapis" data-a="nome">✏️</button></div>
       <div class="miHud" id="miHud"></div><div class="miFerr" id="miFerr"></div>
-      <div class="miLado"><button data-f="abrir:arm">📦<small>Armazém</small></button><button data-f="abrir:ped" id="miBPed">🚚<small>Pedidos</small></button><button data-f="colhertudo" id="miBCol">🧺<small>Colher</small></button><button data-f="abrir:plantar">🌱<small>Plantar</small></button></div>
+      <div class="miLado"><button data-f="abrir:arm">📦<small>Armazém</small></button><button data-f="abrir:ped" id="miBPed">🚚<small>Pedidos</small></button><button data-f="colhertudo" id="miBCol">🧺<small>Colher</small></button><button data-f="abrir:plantar">🌱<small>Plantar</small></button><button data-f="tutreset">❓<small>Ajuda</small></button></div>
       <div class="miVista" id="miVista"><div class="miMundo" id="miMundo"><canvas id="miCv"></canvas><div class="miPecas" id="miPecas"></div><div class="miNuvens" id="miNuvens"></div><div class="miLotes" id="miLotes"></div><div class="miBolhas" id="miBolhas"></div><div class="miNoite" id="miNoite"></div></div></div>
       <div class="miChao ${pintar ? 'on' : ''}" id="miChao">${PALETA.map(k => `<button data-brush="${k}" class="${pintar === k ? 'sel' : ''}"><i style="background-image:url(${A('mi/' + CHAO[k][2])})"></i><span>${CHAO[k][0]}</span><small>${CHAO[k][1] ? '🪙' + CHAO[k][1] + '/cél.' : 'grátis'}</small></button>`).join('')}</div>
       <div class="miBarra"><button class="btn peq ${painel ? 'laranja' : ''}" data-a="loja">🛍️ Loja</button><button class="btn peq ${pintar ? 'laranja' : 'azul'}" data-a="chao">🛤️ Caminhos</button><button class="btn peq verde" data-a="terra">🌍 Terra</button><button class="btn peq ${noite ? 'laranja' : 'cinza'}" data-a="noite">${noite ? '☀️ Dia' : '🌙 Noite'}</button><button class="btn peq azul miMM" data-a="menos" ${sel ? '' : 'disabled'} aria-label="Diminuir peça">➖</button><button class="btn peq azul miMM" data-a="mais" ${sel ? '' : 'disabled'} aria-label="Aumentar peça">➕</button><button class="btn peq cinza" data-a="guardar" ${semGuardar(sel) ? 'disabled' : ''} aria-label="Guardar peça no inventário">🗑</button></div>
@@ -184,7 +184,8 @@
     cv.width = WW; cv.height = HH; cv.style.width = WW + 'px'; cv.style.height = HH + 'px'; ctx = cv.getContext('2d');
     mundo.style.width = WW + 'px'; mundo.style.height = HH + 'px';
     if (antes) { tx = antes.tx; ty = antes.ty; z = antes.z; } else { z = Math.min(1, (vista.clientWidth - 12) / (LOTE * TW) * 1.4); const cc = 2 * LOTE + LOTE / 2; tx = vista.clientWidth / 2 - PX(cc, cc) * z; ty = vista.clientHeight / 2 - PY(cc, cc) * z; }
-    aplica(); carregar(() => { desenha(); carregaRuas(); }); camada(); nuvens(); balaoLotes(); lojaPainel(); noiteFx(); hud(); ferrChip(); clearInterval(relogio); relogio = setInterval(ticar, 1000);
+    aplica(); carregar(() => { desenha(); carregaRuas(); }); camada(); nuvens(); balaoLotes(); lojaPainel(); noiteFx(); hud(); ferrChip(); RRFaz.tutIniciar(); clearInterval(relogio); relogio = setInterval(ticar, 1000);
+    const tit = el.querySelector('.miTit'); if (tit) { let n = 0, t0 = 0; tit.onclick = () => { const t = Date.now(); n = t - t0 < 700 ? n + 1 : 1; t0 = t; if (n >= 7) { n = 0; if (confirm('Montar a ilha VITRINE (tudo comprado, muitas plantações e bichos) para gravar vídeo? A fazenda atual fica salva como cópia.')) { RRFaz.vitrine(); montar(); toast('Ilha vitrine pronta!'); } } }; }
     el.onclick = ev => { const b = ev.target.closest('button'); if (!b) return; const a = b.dataset.a; if (b.dataset.f) { som('click'); RRFaz.agir(b.dataset.f); return; } if (b.dataset.brush) { pintar = pintar === b.dataset.brush ? null : b.dataset.brush; ferr = null; montar(true); return; }
       som('click');
       if (a === 'sair') fechar();
@@ -279,14 +280,14 @@
       if (sel) { sel = null; document.querySelectorAll('.miIt.sel').forEach(x => x.classList.remove('sel')); botoes(false); }
       modo = 'pan'; ref = [e.clientX - tx, e.clientY - ty]; ini = [e.clientX, e.clientY]; moveu = false; };
     vista.onpointermove = e => { if (!ptr.has(e.pointerId)) return; ptr.set(e.pointerId, [e.clientX, e.clientY]);
-      if (modo === 'pinch' && ptr.size >= 2) { const [a, b] = [...ptr.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), nz = Math.max(.3, Math.min(2.4, pinch.z * d / pinch.d)), r = vista.getBoundingClientRect(), px = pinch.cx - r.left, py = pinch.cy - r.top; tx = px - (px - tx) * nz / z; ty = py - (py - ty) * nz / z; z = nz; limita(); aplica(); return; }
+      if (modo === 'pinch' && ptr.size >= 2) { const [a, b] = [...ptr.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), nz = Math.max(.14, Math.min(2.4, pinch.z * d / pinch.d)), r = vista.getBoundingClientRect(), px = pinch.cx - r.left, py = pinch.cy - r.top; tx = px - (px - tx) * nz / z; ty = py - (py - ty) * nz / z; z = nz; limita(); aplica(); return; }
       if (modo === 'pan') { if (Math.hypot(e.clientX - ini[0], e.clientY - ini[1]) > 8) moveu = true; tx = e.clientX - ref[0]; ty = e.clientY - ref[1]; limita(); aplica(); }
             else if (modo === 'item' && item) { if (Math.hypot(e.clientX - ini[0], e.clientY - ini[1]) > 8) moveu = true; const [x, y] = mundoXY(e); item.x = Math.max(.5, Math.min(N - .5, x - ref[0])); item.y = Math.max(.5, Math.min(N - .5, y - ref[1])); const t = document.querySelector(`.miIt[data-u="${item.u}"]`); if (t) { t.style.left = PX(item.x, item.y) + 'px'; t.style.top = PY(item.x, item.y) + 'px'; t.style.zIndex = Math.round((item.x + item.y) * 10); } } };
     const fim = e => { ptr.delete(e.pointerId); if (modo === 'pinch') { if (ptr.size < 2) modo = null; return; }
       if (modo === 'item') { document.querySelectorAll('.miIt.pega').forEach(x => x.classList.remove('pega')); noiteFx(); guardar(); if (!moveu && item && item.id.indexOf('faz_') === 0) RRFaz.abrirBld(item); }
       if (modo === 'pan') { if (!moveu) { const [x, y] = mundoXY(e), c = Math.floor(x), r = Math.floor(y); RRFaz.fechaBolha(); if (ferr && ferr.t === 'campo') RRFaz.comprarCampo(c, r); else if (mi().faz && mi().faz.campos[c + ',' + r] !== undefined) RRFaz.toque(c, r); } } if (modo === 'pintar') { guardar(); renderTopo(); } modo = null; item = null; };
     vista.onpointerup = vista.onpointercancel = fim;
-    vista.onwheel = e => { e.preventDefault(); const nz = Math.max(.3, Math.min(2.4, z * (e.deltaY < 0 ? 1.12 : 1 / 1.12))), r = vista.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top; tx = px - (px - tx) * nz / z; ty = py - (py - ty) * nz / z; z = nz; limita(); aplica(); };
+    vista.onwheel = e => { e.preventDefault(); const nz = Math.max(.14, Math.min(2.4, z * (e.deltaY < 0 ? 1.12 : 1 / 1.12))), r = vista.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top; tx = px - (px - tx) * nz / z; ty = py - (py - ty) * nz / z; z = nz; limita(); aplica(); };
   }
 
   /* ---------- loja da ilha ---------- */
@@ -304,7 +305,7 @@
     S.moedas -= c[4] || 0; S.cristais -= c[5] || 0; mi().tem[id] = 1; guardar(); som('construir'); renderTopo(); toast('Comprado! Toque em Colocar.'); montar(true); }
   function colocar(id) { const u = (mi().prox = (mi().prox || 4) + 1), r = vista.getBoundingClientRect(), [x, y] = INV((r.width / 2 - tx) / z, (r.height / 2 - ty) / z);
     mi().itens.push({ u, id, x, y }); sel = u; painel = false; guardar(); som('coletar'); montar(true); toast('Arraste a peça para onde quiser!'); }
-  function fechar() { clearInterval(relogio); clearTimeout(entra); clearTimeout(esporadico); try { tocarMusica('exploracao'); } catch (e) { } RRFaz.fechaModal(); ferr = null; if (el) { el.remove(); el = null; vista = mundo = cv = ctx = null; } sel = null; pintar = null; painel = false; if (typeof renderReino === 'function') renderReino(); }
+  function fechar() { RRFaz.tutParar(); clearInterval(relogio); clearTimeout(entra); clearTimeout(esporadico); try { tocarMusica('exploracao'); } catch (e) { } RRFaz.fechaModal(); ferr = null; if (el) { el.remove(); el = null; vista = mundo = cv = ctx = null; } sel = null; pintar = null; painel = false; if (typeof renderReino === 'function') renderReino(); }
 
   window.RRMinhaIlha = { abrir, liberada, MIN, ms, premiar: id => { if (S.mi) { S.mi.tem[id] = 1; guardar(); } else { S.miPre = S.miPre || {}; S.miPre[id] = 1; guardar(); } } };
   const st = document.createElement('style'); st.textContent = `
@@ -329,6 +330,10 @@
 .miNovo{margin:auto;width:min(92vw,520px);padding:16px;border-radius:24px;background:linear-gradient(#fff6d8,#f0dca8);border:5px solid #c98a00;text-align:center;color:#4a2a00}.miNovo h2{margin:0 0 4px;font:400 26px "Lilita One","Nunito",sans-serif;color:#7a1626}
 #miNome{width:100%;box-sizing:border-box;padding:10px;border-radius:12px;border:3px solid #c98a00;font:900 20px "Nunito",sans-serif;text-align:center}.miSug{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0}.miSug button{padding:4px 10px;border-radius:12px;border:2px solid #c98a00;background:#fff;font-weight:800;font-size:13px}.miAviso{font-size:12px;font-weight:800;margin:4px}`;
   st.textContent += `
+#miTut{position:absolute;left:50%;transform:translateX(-50%);top:calc(max(10px,env(safe-area-inset-top)) + 128px);z-index:25;width:min(92vw,420px);box-sizing:border-box;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:16px;background:#fff6d8;border:4px solid #e2663f;color:#4a2a00;font:900 14px "Nunito",sans-serif;box-shadow:0 4px 0 #8a2a10}#miTut b{flex:1}
+#miMao{position:absolute;z-index:30;pointer-events:none;font-size:46px;line-height:1;transform:translate(-30%,-8%);animation:miToca .8s ease-in-out infinite;filter:drop-shadow(0 3px 2px rgba(0,0,0,.5))}@keyframes miToca{50%{transform:translate(-30%,-8%) translateY(-14px)}}
+.tutAlvo{outline:4px solid #ffe97a!important;outline-offset:3px;border-radius:12px;animation:miAlvo .8s ease-in-out infinite}@keyframes miAlvo{50%{box-shadow:0 0 22px 6px #ffe97a}}
+
 .miHud{position:absolute;top:calc(max(10px,env(safe-area-inset-top)) + 54px);left:50%;transform:translateX(-50%);z-index:5;display:flex;gap:6px;flex-wrap:wrap;justify-content:center;max-width:96vw;pointer-events:none}
 .miHud span{padding:3px 9px;border-radius:12px;background:rgba(10,30,70,.78);border:2px solid #ffcf3f;color:#fff;font:900 13px "Nunito",sans-serif;white-space:nowrap}
 .miNv{display:flex;align-items:center;gap:5px}.miNv i{display:block;width:44px;height:8px;border-radius:5px;background:#12306a;overflow:hidden}.miNv b{display:block;height:100%;background:#5fd33c}
