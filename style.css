@@ -1130,3 +1130,22 @@ html.u3-painel_modal .card .preInner p[style*="24365f"],html.u3-painel_modal .ca
   #ptsVivo .tab{position:static;transform:none;font-size:12px;padding:0 8px}
   #ptsVivo b{font-size:22px}
 }
+
+/* personagem guia fixo: fica no painel de informações, fora da ilha */
+.guiaFase{display:flex;align-items:center;gap:8px;margin-top:6px;background:linear-gradient(#e9f5ff,#cfe8ff);border:3px solid #3a86d6;border-radius:16px;padding:4px 10px 4px 6px;box-shadow:0 3px 0 #1f4f8f}
+.guiaFase img{width:46px;height:50px;object-fit:contain;flex:none;filter:drop-shadow(0 2px 1px rgba(0,30,80,.35))}
+.guiaFase div{display:flex;flex-direction:column;line-height:1.15;min-width:0}
+.guiaFase b{font-family:"Lilita One","Nunito",sans-serif;font-weight:400;font-size:15px;color:#12457f}
+.guiaFase span{font-size:12.5px;font-weight:800;color:#274a73}
+
+/* celular em pé: informações compactas para o tabuleiro ocupar a maior parte da tela */
+@media (max-width:520px) and (max-aspect-ratio:5/4){
+  #hud{grid-template-columns:48px minmax(0,1fr) 72px!important;gap:5px!important;padding-bottom:4px!important}
+  #hud #retrato{width:46px!important;height:46px!important}
+  #hud .meta{width:34px}#hud .meta img{width:28px;height:28px}
+  #hud #jog b{font-size:30px!important}
+  #ptsVivo{min-height:26px!important;border-width:8px!important;border-image-width:8px!important}
+  #ptsVivo b{font-size:18px}
+  #estBar{margin-top:-4px;transform:scaleY(.8)}
+  #faseTag{transform:scale(.85)}
+}

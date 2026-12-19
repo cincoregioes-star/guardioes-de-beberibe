@@ -208,8 +208,30 @@ function ganharXp(n, depois) {
 /* ilha para mostrar no reino: a da próxima fase, ou a anterior se a ponte ainda não foi construída */
 /* quantos personagens do álbum aparecem na ilha: crescem conforme as fases da ilha são vencidas */
 function genteIlha(i) {
+  return 0; // os personagens não andam mais pela ilha: ficam fixos na faixa "guiaFase"
   const max = RRArte.maxGente ? RRArte.maxGente(ARTE(i)) : 0, feitas = Math.max(0, Math.min(QTD[i], S.prog - INICIO[i]));
   return Math.ceil(max * feitas / QTD[i]);
+}
+
+/* personagem fixo na tela (fora da ilha) com uma frase curta sobre o que ele faz na próxima fase */
+const GUIAS = ['dandara', 'nina', 'tico', 'henrique', 'duda', 'joaquim'];
+const NOME_GUIA = { dandara: 'Dandara', nina: 'Nina', tico: 'Tico', henrique: 'Henrique', duda: 'Duda', joaquim: 'Joaquim', sheldon: 'Sheldon' };
+const FRASE_GUIA = {
+  dandara: n => `Vou conversar com os moradores sobre ${n}.`,
+  nina: n => `Vou anotar as histórias que escutarmos sobre ${n}.`,
+  tico: n => `Eu cuido da água e da natureza ao redor de ${n}.`,
+  henrique: n => `Vou fotografar ${n} para o nosso Álbum.`,
+  duda: n => `Eu conheço o caminho! Levo a turma até ${n}.`,
+  joaquim: n => `Eu carrego as ferramentas para erguer ${n}.`,
+  sheldon: n => `Au! Vou farejar o caminho até ${n}.`
+};
+function guiaFase(i, prox, cp) {
+  if (S.prog >= NF) return '';
+  const L = S.prog, f = FASES[L]; if (!f) return '';
+  const ehChefe = L === INICIO[ilhaDe(L)] + QTD[ilhaDe(L)] - 1, q = L % 8 === 5 ? 'sheldon' : GUIAS[L % 6];
+  const nome = (cp && cp[3] !== 'ponte' ? cp[0] : f.nome) || f.nome;
+  const msg = ehChefe ? `Hoje é o chefe: ${f.nome}! Vamos todos juntos e com boosters.` : FRASE_GUIA[q](nome);
+  return `<div class="guiaFase"><img src="${persSrc(q)}" alt="${NOME_GUIA[q]}"><div><b>${NOME_GUIA[q]}</b><span>${msg}</span></div></div>`;
 }
 function ilhaAtual() { const i = ilhaDe(Math.min(S.prog, NF - 1)); return ilhaLiberada(i) ? i : i - 1; }
 function barraTitulo() {
@@ -299,7 +321,7 @@ function renderReino() {
   const prox = S.cons[i].indexOf(0), cp = prox >= 0 ? I.cons[prox] : null;
   const pontos = I.cons.map((c, k) => `<i class="${S.cons[i][k] ? 'on' : ''} ${c[3] === 'ponte' ? 'pt' : ''}"></i>`).join('');
   let h = barraTitulo();
-  h += `<div class="proxCons"><img class="miniCons" src="${cp ? RRConst.url(cp, IMG) : IMG('decor/ponte')}" alt=""><div class="nm"><small>${cp ? (cp[3] === 'ponte' ? 'Última fase: a ponte do distrito' : 'Próxima construção') : 'Distrito completo!'}</small><b>${cp ? cp[0] : 'Todas as construções erguidas'}</b><span class="venca">${cp ? `Vença a <u>Fase ${INICIO[i] + prox + 1}</u> para erguer` : `${feitasC} de ${nC} construções douradas`}</span></div></div><div class="pontosCons" aria-label="${feitasC} de ${nC} construções">${pontos}</div>`;
+  h += `<div class="proxCons"><img class="miniCons" src="${cp ? RRConst.url(cp, IMG) : IMG('decor/ponte')}" alt=""><div class="nm"><small>${cp ? (cp[3] === 'ponte' ? 'Última fase: a ponte do distrito' : 'Próxima construção') : 'Distrito completo!'}</small><b>${cp ? cp[0] : 'Todas as construções erguidas'}</b><span class="venca">${cp ? `Vença a <u>Fase ${INICIO[i] + prox + 1}</u> para erguer` : `${feitasC} de ${nC} construções douradas`}</span></div></div><div class="pontosCons" aria-label="${feitasC} de ${nC} construções">${pontos}</div>${guiaFase(i, prox, cp)}`;
   $('tarefas').innerHTML = h;
   $('btFase').textContent = S.prog >= NF ? 'Jogo concluído!' : `Fase ${S.prog + 1}`;
 }
@@ -886,7 +908,7 @@ function medir() {
   const ocup = pc ? 0 : $('hud').offsetHeight + $('barra').offsetHeight;
   let livreV = sj.clientHeight - ocup - (pc ? (innerHeight <= 560 ? 14 : 30) : 96);
   if (comT) livreV = (sj.clientHeight - ocup - 24) / (1 + 3.9 / 8.5);
-  const lado = Math.max(220, Math.min(pc ? sj.clientWidth - (innerHeight <= 560 ? 340 : 600) : sj.clientWidth - 10, livreV, pc ? 900 : 600));
+  const lado = Math.max(220, Math.min(pc ? sj.clientWidth - (innerHeight <= 560 ? 340 : 600) : sj.clientWidth - 2, livreV, pc ? 900 : 600));
   cel = Math.floor(lado / 8.5); PAD = Math.round(cel * .25); W = cel * 8; Hh = cel * 8;
   sj.style.setProperty('--hudH', (pc ? 0 : $('hud').offsetHeight) + 'px'); sj.style.setProperty('--meia', Math.round(W / 2 + PAD) + 'px');
   const tw = W + PAD * 2, th = Hh + PAD * 2;
