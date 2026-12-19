@@ -82,10 +82,20 @@
   }
 
   /* ---------- ligações com o jogo ---------- */
+  /* prêmio do pódio da semana passada (1º, 2º, 3º; os demais ganham um mimo) */
+  async function premio() {
+    if (!am() || !navigator.onLine || window.__amPremio) return; window.__amPremio = 1;
+    try { const r = await rpc('rr_premio', { p_token: am().token }); if (!r || !r.ok) return;
+      const T = { 1: [30, 300, '🥇 1º lugar'], 2: [20, 200, '🥈 2º lugar'], 3: [10, 100, '🥉 3º lugar'] }[r.pos] || [3, 30, `${r.pos}º lugar`];
+      S.cristais += T[0]; S.moedas += T[1]; S.deco = S.deco || { tem: {}, pos: {}, ac: {}, eq: {} };
+      let extra = ''; if (r.pos <= 3) { RRMinhaIlha.premiar('trofeu'); extra = ' e a <b>Fonte do Campeão</b> para a Minha Ilha'; if (r.pos === 1) { S.deco.ac.campeao = 1; extra += ' e a <b>Coroa da Campeã</b>'; } }
+      guardar(); renderTopo(); som('estrela');
+      janela(`<div style="text-align:center"><div style="font-size:64px">${r.pos <= 3 ? ['🥇', '🥈', '🥉'][r.pos - 1] : '🎖️'}</div><h3>Campeonato da semana: ${T[2]}!</h3><p>Você fez <b>${r.pontos.toLocaleString('pt-BR')}</b> pontos entre ${r.participantes} jogadores.</p><p>Prêmio: 💎 ${T[0]} e 🪙 ${T[1]}${extra}.</p></div><div class="botoes"><button class="btn" data-a="ok">Oba!</button></div>`, { rib: 'Prêmio do campeonato', ribCor: 'verde', acao: () => fecharJanela() });
+    } catch (e) { window.__amPremio = 0; } }
   function pontuar(fase, pts) { if (!am()) return; rpc('rr_pontuar', { p_token: am().token, p_fase: fase, p_pts: Math.round(pts) }).catch(() => {}); }
   async function atualizaAviso() { if (!am() || !navigator.onLine) return; try { const l = await rpc('rr_caixa', { p_token: am().token }); caixaN = l.length; const b = document.querySelector('.evBt[data-ev=amigos] .evAv'); if (b) { b.textContent = caixaN || ''; b.style.display = caixaN ? '' : 'none'; } window.__amAviso = caixaN; } catch (e) {} }
   window.RRAmigos = { abrir, pontuar, aviso: () => caixaN };
-  setInterval(() => { if (typeof telaAtual !== 'undefined' && telaAtual === 'sReino') atualizaAviso(); }, 60000); setTimeout(atualizaAviso, 4000);
+  setInterval(() => { if (typeof telaAtual !== 'undefined' && telaAtual === 'sReino') atualizaAviso(); }, 60000); setTimeout(atualizaAviso, 4000); setTimeout(premio, 6000);
 
   const st = document.createElement('style'); st.textContent = `
 .amTopo{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}.amTopo .btn{flex:1;font-size:14px;padding:6px 8px}

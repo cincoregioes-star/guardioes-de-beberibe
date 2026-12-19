@@ -1230,3 +1230,4 @@ html.u3-painel_modal .card .preInner p[style*="24365f"],html.u3-painel_modal .ca
 .medalha::before{inset:13%!important;border:calc(var(--m)*.035) solid rgba(0,0,0,.22)!important;box-shadow:inset 0 calc(var(--m)*.03) calc(var(--m)*.04) rgba(0,0,0,.25),0 calc(var(--m)*.02) 0 rgba(255,255,255,.55)}
 .medalha b{font-size:calc(var(--m)*.3)!important;text-shadow:0 1px 0 rgba(255,255,255,.7),0 -1px 0 rgba(0,0,0,.25)}
 .evBt.azul .evAn{background:radial-gradient(circle at 35% 28%,#a8dcff,#2f8fe8 55%,#144fa0)}
+.evBt.cinza .evAn{background:radial-gradient(circle at 35% 28%,#e0e0e0,#8a8a8a 55%,#555);filter:saturate(.7)}

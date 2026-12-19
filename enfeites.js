@@ -40,6 +40,7 @@
   function cartaAcess(a) {
     const d = D(), tem = d.ac[a.id], eq = (d.eq[S.heroi || 'leo'] || {})[a.slot] === a.id;
     const bt = tem ? `<button class="btn peq ${eq ? 'laranja' : ''}" data-a="${eq ? 'tirarAc' : 'vestir'}" data-id="${a.id}">${eq ? 'Tirar' : 'Vestir'}</button>`
+      : a.premio ? '<small>🏆 Prêmio do campeonato</small>'
       : `<button class="btn peq ${(a.moedas ? S.moedas >= a.moedas : S.cristais >= a.joias) ? 'azul' : 'cinza'}" data-a="comprarAc" data-id="${a.id}">${preco(a.moedas, a.joias)}</button>`;
     return `<div class="enCard"><div class="enImg"><img src="${img('acessorios/' + a.img)}" alt="${a.nome}"></div><b>${a.nome}</b><small>${SLOTS[a.slot]}</small>${bt}</div>`;
   }

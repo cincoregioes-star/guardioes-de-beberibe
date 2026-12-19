@@ -763,12 +763,13 @@ function renderColEv() {
   const bt = (id, cor, ic, rot, aviso, brilha) => `<button class="evBt ${cor}${brilha ? ' brilha' : ''}" data-ev="${id}"><span class="evAn"><span class="evIc">${ic}</span>${aviso ? `<i class="evAv">${aviso}</i>` : ''}</span><span class="evRot">${rot}</span></button>`;
   const h = bt('missoes', 'verde', '📜', falta ? tempoAteMeiaNoite() : 'Prontas!', falta || '', falta > 0)
     + bt('passe', 'roxo', CHAVE(34), pr ? 'Pegar!' : S.passe >= PASSE_PASSOS ? 'Completo' : `${S.chaves || 0}/${Math.min(PASSE_PASSOS, (S.passe || 0) + 1) * CHAVES_POR_PASSO}`, pr || '', pr > 0)
+    + (RRMinhaIlha.liberada() ? bt('minha', 'verde', '🏝️', 'Minha Ilha', '', false) : bt('minha', 'cinza', '🔒', `${RRMinhaIlha.ms()}/${RRMinhaIlha.MIN} missões`, '', false))
     + bt('amigos', 'azul', '👥', 'Amigos', (window.RRAmigos && RRAmigos.aviso()) || '', (window.RRAmigos && RRAmigos.aviso()) > 0)
     + bt('rel', 'laranja', RAIO(34), relAtivo() ? `${S.rel.vit}/${relMeta()} · ${relTempo()}` : 'Relâmpago', '', relAtivo());
   if (el.dataset.h !== h) { el.dataset.h = h; el.innerHTML = h; }
 }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.evBt'); if (!b) return; som('click'); const k = b.dataset.ev;
-  if (k === 'missoes') { RRMeta.abrirAba('missoes'); mostrar('sPremios'); } else if (k === 'passe') abrirPasse(); else if (k === 'amigos') RRAmigos.abrir(); else abrirRel(); });
+  if (k === 'missoes') { RRMeta.abrirAba('missoes'); mostrar('sPremios'); } else if (k === 'passe') abrirPasse(); else if (k === 'amigos') RRAmigos.abrir(); else if (k === 'minha') RRMinhaIlha.abrir(); else abrirRel(); });
 setInterval(() => { if (telaAtual === 'sReino') renderColEv(); }, 1000);
 function abrirRel() {
   S.rel = S.rel || { ate: 0, vit: 0, nivel: 0 };
