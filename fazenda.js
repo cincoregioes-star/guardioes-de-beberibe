@@ -36,6 +36,17 @@
   BLD.faz_chiqueiro = { n: 'Chiqueiro', e: '🐖', w: 3.4, lv: 6, preco: 600, max: 2, slots: 3, prod: 'bacon', racao: 1, min: 12, bicho: '🐖', desc: 'Porcos dão bacon' };
   BLD.faz_ovil = { n: 'Ovil', e: '🐑', w: 3.4, lv: 8, preco: 800, max: 2, slots: 3, prod: 'la', racao: 2, min: 16, bicho: '🐑', desc: 'Ovelhas dão lã' };
   BLD.faz_estabulo = { n: 'Estábulo', e: '🐴', w: 3.8, lv: 10, preco: 1200, max: 2, slots: 2, prod: 'crina', racao: 3, min: 25, bicho: '🐴', desc: 'Cavalos dão crina' };
+  const ZB = { campo_futebol: ['Campo de futebol', '⚽', 5.2], quadra: ['Quadra esportiva', '🏀', 3.4], escola: ['Escola', '🏫', 4.6], posto_saude: ['Posto de saúde', '🏥', 3.4], bombeiros: ['Corpo de bombeiros', '🚒', 3.6], policia: ['Delegacia', '🚓', 3.4], roda_gigante: ['Roda-gigante', '🎡', 3.6], carrossel: ['Carrossel', '🎠', 3], montanha_russa: ['Montanha-russa', '🎢', 4.8], ponte: ['Ponte', '🌉', 4.4] };
+  Object.keys(ZB).forEach(k => { BLD['faz_' + k] = { n: ZB[k][0], e: ZB[k][1], w: ZB[k][2], lv: 1, preco: 0, max: 9, zona: 1 }; });
+  /* expansões da ilha: terra nova ao leste/sul, destravada por nível + moedas + joias + missões */
+  const EXP = [
+    { id: 'esporte', n: 'Zona Esportiva', e: '⚽', lv: 50, moedas: 150000, joias: 30, missoes: 20, lotes: [[5, 1], [5, 2], [5, 3], [6, 1], [6, 2], [6, 3]], itens: [['faz_campo_futebol', 7, 10], ['faz_quadra', 12, 9]], desc: 'Campo de futebol e quadra esportiva, ao leste da estrada.' },
+    { id: 'escola', n: 'Escola e Praça', e: '🏫', lv: 100, moedas: 400000, joias: 80, missoes: 40, lotes: [[2, 5], [3, 5], [4, 5], [2, 6], [3, 6], [4, 6]], itens: [['faz_escola', 12, 10]], desc: 'A escola do bairro e uma praça com jardins, ao sul da ilha.' },
+    { id: 'servicos', n: 'Serviços Públicos', e: '🏥', lv: 150, moedas: 900000, joias: 150, missoes: 70, lotes: [[7, 1], [7, 2], [7, 3], [8, 1], [8, 2], [8, 3]], itens: [['faz_posto_saude', 4, 10], ['faz_bombeiros', 11, 10], ['faz_policia', 7, 23]], desc: 'Posto de saúde, bombeiros e delegacia, no fim da estrada.' },
+    { id: 'diversao', n: 'Parque de Diversões', e: '🎡', lv: 180, moedas: 2000000, joias: 300, missoes: 100, lotes: [[5, 5], [6, 5], [7, 5], [5, 6], [6, 6], [7, 6]], itens: [['faz_roda_gigante', 10, 10], ['faz_carrossel', 4, 14], ['faz_montanha_russa', 17, 15]], desc: 'Roda-gigante, carrossel e montanha-russa.' }
+  ];
+  const ms = () => (S.cont && S.cont.missoes) || 0, exps = () => F().exps || [];
+  const reqExp = e => [['Nível ' + e.lv, F().lv >= e.lv, F().lv + '/' + e.lv], ['🪙 ' + e.moedas.toLocaleString('pt-BR'), S.moedas >= e.moedas, ''], ['💎 ' + e.joias, joias() >= e.joias, ''], ['📅 ' + e.missoes + ' missões', ms() >= e.missoes, ms() + '/' + e.missoes]];
   const LOJA = ['faz_galinheiro', 'faz_moinho', 'faz_curral', 'faz_chiqueiro', 'faz_ovil', 'faz_estabulo'].concat(Object.keys(ARV).map(k => 'faz_arv_' + k));
   const F = () => S.mi && S.mi.faz;
   const need = lv => 12 + 8 * lv;
@@ -176,6 +187,10 @@
         return `<div class="fRow"><b>${ic} ${nome} ${tot(tp)}/${cap(tp)}</b>${cap(tp) >= 300 ? '' : btn('up:' + tp, '⬆ +20 · 🪙' + custoUp(tp), S.moedas >= custoUp(tp))}</div><div class="fChips">${lista}</div>`; };
       return `<h3>Armazém</h3>${bloco('c', '🗼', 'Silo')}${bloco('a', '🛖', 'Celeiro')}${f.auto ? `<div class="fCard"><b>🤖 Colheita automática ativa</b><br>Colhe todas as plantações prontas 1 vez por dia. ${now() - f.auto.ult >= DIA ? 'Pronta para colher.' : 'Próxima em <span class="tm" data-fim="' + (f.auto.ult + DIA) + '">' + fmt(f.auto.ult + DIA - now()) + '</span>'}</div>` : `<div class="fCard"><b>🤖 Colheita automática</b><br>Colhe todas as plantações prontas 1 vez por dia, sozinha.<div class="fRow"><span>🪙 ${PRECO_AUTO.toLocaleString('pt-BR')}</span>${btn('auto', 'Comprar', S.moedas >= PRECO_AUTO, 'verde')}</div></div>`}<p class="fDica">Venda na banca da estrada ou entregue pedidos no caminhão.</p>`;
     }
+    if (M.t === 'exp') {
+      return `<h3>🗺 Expansões da ilha</h3>` + EXP.map((e, i) => { const ja = exps().includes(e.id), rq = reqExp(e), ok = rq.every(r => r[1]);
+        return `<div class="fCard"><b>${e.e} ${e.n}</b> ${ja ? '✅' : '🔒'}<br><small>${e.desc}</small>` + (ja ? '' : `<div class="fChips">${rq.map(r => `<span class="fChip ${r[1] ? 'ok' : ''}">${r[1] ? '✔' : '✖'} ${r[0]}${r[2] ? ' (' + r[2] + ')' : ''}</span>`).join('')}</div><div class="fRow"><span></span>${btn('exp:' + i, 'Desbloquear', ok, 'verde')}</div>`) + '</div>'; }).join('');
+    }
     if (M.t === 'ped') {
       return `<h3>🚚 Pedidos</h3>` + f.ped.map((p, i) => `<div class="fCard"><div class="fChips">${Object.keys(p.req).map(k => `<span class="fChip ${qtd(k) >= p.req[k] ? 'ok' : ''}">${PROD[k].e} ${Math.min(qtd(k), p.req[k])}/${p.req[k]}</span>`).join('')}</div>
         <div class="fRow"><span>🪙 ${p.moedas} · ⭐ ${p.xp}${p.j ? ' · 💎 1' : ''}</span><span>${btn('ped:' + i, 'Entregar', pedOk(p), 'verde')} ${btn('pedx:' + i, '🗑', true, 'cinza')}</span></div></div>`).join('');
@@ -214,12 +229,13 @@
   function abrirBld(it) {
     const id = it.id; if (id === 'faz_silo' || id === 'faz_celeiro') abrir('arm'); else if (id === 'faz_caminhao') { if (fora()) toast('O caminhão está entregando… volta em ' + fmt(F().cam - now())); else abrir('ped'); } else if (id === 'faz_banca') abrir('bnc');
     else if (BLD[id] && BLD[id].arvore) { const s0 = bd(it.u, id).s[0]; if (now() >= s0.fim) coletar(it.u, id, 0); else toast(`${BLD[id].e} ${BLD[id].n}: pronta em ${fmt(s0.fim - now())}`); }
-    else if (id === 'faz_moinho') abrir('moi', { u: it.u }); else if (BLD[id] && BLD[id].slots) abrir('anim', { u: it.u, id });
+    else if (BLD[id] && BLD[id].zona) toast(`${BLD[id].e} ${BLD[id].n}`); else if (id === 'faz_moinho') abrir('moi', { u: it.u }); else if (BLD[id] && BLD[id].slots) abrir('anim', { u: it.u, id });
   }
   const TCAM = 90000, fora = () => !!(F().cam && F().cam > now());
   function partida() { const f = F(); if (!f.camPend) return; f.camPend = 0; f.cam = now() + TCAM; guardar(); som('faz-motor'); if (hook.motorista) hook.motorista('Vou entregar seus pedidos! Volto já! 🚚💨'); hook.refresh(); }
   function fecha() { M = null; pintaM(); partida(); }
   function tick() {
+    migra();
     autoColher();
     { const f = F(); if (f.cam && f.cam <= now()) { delete f.cam; guardar(); som('faz-motor'); if (hook.motorista) hook.motorista('Voltei! Já posso carregar novos pedidos 📦'); hook.refresh(); } }
     if (M) { const h = corpo(); if (sig(h) !== ult) pintaM(); else document.querySelectorAll('#miModal .tm').forEach(s => { s.textContent = fmt(+s.dataset.fim - now()); }); }
@@ -250,7 +266,7 @@
     else if (a === 'colhertudo') colherTudo();
     else if (a === 'ali') alimentar(+x, y, +z); else if (a === 'alt') alimentarTodos(+x, y); else if (a === 'col') coletar(+x, y, +z);
     else if (a === 'moer') moer(+x); else if (a === 'moic') moerColeta(+x);
-    else if (a === 'auto') comprarAuto(); else if (a === 'ped') entregar(+x); else if (a === 'pedx') { F().ped[+x] = novoPed(); fim(); }
+    else if (a === 'auto') comprarAuto(); else if (a === 'exp') comprarExp(+x); else if (a === 'ped') entregar(+x); else if (a === 'pedx') { F().ped[+x] = novoPed(); fim(); }
     else if (a === 'bnc') bancaPor(x); else if (a === 'bp') bancaPreco(+x, +y); else if (a === 'bc') bancaPega(+x); else if (a === 'br') bancaTira(+x);
     else if (a === 'tutpular') { F().tut = 'fim'; guardar(); tutLimpa(); }
     else if (a === 'tutfim') { F().tut = 'fim'; S.cristais = joias() + 2; S.moedas += 50; guardar(); tutLimpa(); toast('Você já sabe o básico! +2 💎 +50 🪙'); som('coletar'); hook.refresh(); }
@@ -345,9 +361,9 @@
     m.itens.forEach(o => { const d = BLD[o.id]; if (d && d.arvore) f.bld[o.u] = { s: [{ fim: rnd() < .4 ? t - 1 : t + rnd() * d.min * 60000 }] }; else if (d && d.slots) f.bld[o.u] = { s: Array.from({ length: d.slots }, (_, j) => j === 0 ? 0 : j === 1 ? { fim: t - 1 } : { fim: t + 120000 }) }; });
     f.arm = { trigo: 60, milho: 40, cenoura: 30, tomate: 25, abobora: 15, girassol: 12, tulipa: 10, lavanda: 8, ovo: 30, leite: 20, laranja: 14, maca: 12, manga: 10, bacon: 8, la: 6, racao: 20 };
     f.banca = [{ it: 'tomate', preco: 26, fim: t + 90000 }, { it: 'girassol', preco: 30, fim: t - 1 }, { it: 'maca', preco: 18, fim: t + 60000 }, { it: 'la', preco: 60, fim: t + 150000 }, { it: 'leite', preco: 22, fim: t + 80000 }, { it: 'manga', preco: 26, fim: t + 30000 }, { it: 'ovo', preco: 10, fim: t - 1 }, 0]; f.ped = []; garantePed();
-    guardar();
+    f.exps = []; f.v2 = 1; EXP.forEach(e => abreExp(e)); guardar();
   }
-  function encher() {      /* preenche os espaços vazios sem apagar nada */
+  function encher(reg, cap, zona) {      /* preenche os espaços vazios sem apagar nada */
     const m = S.mi, f = m.faz, t = now(); let sd = 77; const rnd = () => (sd = sd * 16807 % 2147483647) / 2147483647;
     const cat = hook.cat(), W = {}; cat.forEach(c => { W[c[0]] = c[2] || 1; }); Object.keys(BLD).forEach(k => { W[k] = BLD[k].w || 1.5; });
     const rad = id => Math.max(.55, (W[id] || 1) * .3);
@@ -355,21 +371,44 @@
     const u = () => (m.prox = (m.prox || 4) + 1);
     const frutas = Object.keys(ARV).map(k => 'faz_arv_' + k), animais = ['faz_galinheiro', 'faz_curral', 'faz_chiqueiro', 'faz_ovil', 'faz_estabulo'].filter(k => BLD[k]);
     const dec = cat.filter(c => c[0].indexOf('faz_') !== 0 && c[0] !== 'trofeu' && ['cenario', 'moveis'].includes(c[1])), casas = cat.filter(c => c[1] === 'casas' && c[0] !== 'casa_familia'), grandes = dec.filter(c => c[2] >= 2.2), peq = dec.filter(c => c[2] < 2.2), esc = a => a[Math.floor(rnd() * a.length)][0];
-    const cand = []; for (let y = 1; y < 39.5; y += .8) for (let x = 1; x < 39.5; x += .8) cand.push([x + rnd() * .3, y + rnd() * .3]);
+    const R = reg || { x0: 1, x1: 71.5, y0: 1, y1: 71.5 }, cand = []; for (let y = R.y0; y < R.y1; y += .8) for (let x = R.x0; x < R.x1; x += .8) cand.push([x + rnd() * .3, y + rnd() * .3]);
     for (let i = cand.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [cand[i], cand[j]] = [cand[j], cand[i]]; }
     let n = 0, na = 0, nf = 0, nc = 0;
     cand.forEach(([x, y]) => {
-      if (n >= 300) return;
+      if (n >= (cap || 300)) return;
       if (hook.tipo(Math.floor(x), Math.floor(y)) !== 'g' || hook.tipo(Math.floor(x), Math.floor(y - .7)) === 'k' || hook.tipo(Math.floor(x), Math.floor(y + .7)) === 'k') return;
       const k = n % 10; let id;
-      if (k < 2 && nf < 60) { id = frutas[Math.floor(rnd() * frutas.length)]; nf++; } else if (k === 2 && na < 14 && animais.length) { id = animais[na % animais.length]; na++; } else if (nc < 14 && casas.length && rnd() < .06) { id = esc(casas); nc++; } else id = rnd() < .3 && grandes.length ? esc(grandes) : esc(peq);
+      if (k < 2 && nf < (zona ? 6 : 60)) { id = frutas[Math.floor(rnd() * frutas.length)]; nf++; } else if (!zona && k === 2 && na < 14 && animais.length) { id = animais[na % animais.length]; na++; } else if (!zona && nc < 14 && casas.length && rnd() < .06) { id = esc(casas); nc++; } else id = rnd() < .3 && grandes.length ? esc(grandes) : esc(peq);
       const r = rad(id); if (colocados.some(o => Math.hypot(o.x - x, (o.y - y) * 1.3) < o.r + r)) return;
       colocados.push({ x, y, r }); const it = { u: u(), id, x: +x.toFixed(2), y: +y.toFixed(2) }; m.itens.push(it); n++;
       const d = BLD[id]; if (d && d.arvore) f.bld[it.u] = { s: [{ fim: rnd() < .4 ? t - 1 : t + rnd() * d.min * 60000 }] }; else if (d && d.slots) f.bld[it.u] = { s: Array.from({ length: d.slots }, (_, j) => j === 0 ? 0 : j === 1 ? { fim: t - 1 } : { fim: t + 120000 }) };
     });
-    f.enc = 1; guardar(); return n;
+    if (!reg) f.enc = 1; guardar(); return n;
+  }
+  function abreExp(e) {
+    const m = S.mi, f = F(); e.lotes.forEach(([a, b]) => { const k = a + ',' + b; if (!m.lotes.includes(k)) m.lotes.push(k); });
+    const x0 = Math.min(...e.lotes.map(l => l[0])) * 8, y0 = Math.min(...e.lotes.map(l => l[1])) * 8, x1 = (Math.max(...e.lotes.map(l => l[0])) + 1) * 8, y1 = (Math.max(...e.lotes.map(l => l[1])) + 1) * 8;
+    e.itens.forEach(([id, dx, dy]) => { if (!m.itens.some(o => o.id === id && Math.abs(o.x - x0 - dx) < .1)) m.itens.push({ u: (m.prox = (m.prox || 4) + 1), id, x: x0 + dx, y: y0 + dy }); });
+    f.exps = f.exps || []; if (!f.exps.includes(e.id)) f.exps.push(e.id);
+    encher({ x0: x0 + 1, x1: x1 - 1, y0: y0 + 1, y1: y1 - 1 }, 70, true);
+  }
+  function comprarExp(i) {
+    const e = EXP[i], f = F(); if (!e || exps().includes(e.id)) return false;
+    if (!reqExp(e).every(r => r[1])) return erro('Ainda faltam requisitos para esta expansão.');
+    S.moedas -= e.moedas; S.cristais = joias() - e.joias; abreExp(e); som('martelada'); toast(`${e.e} ${e.n} desbloqueada!`); guardar(); if (hook.remonta) hook.remonta(); fim(); return true;
+  }
+  function liberarTudo() { EXP.forEach(e => { if (!exps().includes(e.id)) abreExp(e); }); F().ex2 = 1; guardar(); }
+  function pontes() {                       // ponte no começo e no fim da estrada
+    const m = S.mi, f = F(); let a = -1, b = -1; for (let c = 0; c < 72; c++) if (hook.tipo(c, ROAD) !== 'agua') { if (a < 0) a = c; b = c; }
+    if (a < 0) return; const ps = m.itens.filter(o => o.id === 'faz_ponte'), y = ROAD + 1, xa = a - 1.5, xb = b + 2.5;
+    if (ps.length === 2 && ps.some(o => Math.abs(o.x - xa) < .05) && ps.some(o => Math.abs(o.x - xb) < .05)) return;
+    m.itens = m.itens.filter(o => o.id !== 'faz_ponte'); [xa, xb].forEach(x => m.itens.push({ u: (m.prox = (m.prox || 4) + 1), id: 'faz_ponte', x, y })); guardar(); if (hook.remonta) hook.remonta();
+  }
+  function migra() {
+    const m = S.mi, f = F(); if (!f.v2) { f.v2 = 1; m.itens.forEach(o => { if (o.id[0] !== '@' && Math.floor(o.y) === ROAD + 1) o.y += 1; }); guardar(); if (hook.remonta) hook.remonta(); }
+    pontes();
   }
   const tutStatus = () => { const f = F(); return f && f.tut && f.tut !== 'fim'; };
   function ligar(h) { hook = h; }
-  window.RRFaz = { ROAD, PROD, BLD, CULTS, init, est, need, icone, arte, ligar, agir, toque, abrirBld, fechaBolha, tick, lojaHtml, hudHtml, alerta, prontos, entregaveis, comprarCampo, garantePed, colherTudo, fechaModal: fecha, tutIniciar, tutParar: tutLimpa, vitrine, tutStatus, encher };
+  window.RRFaz = { ROAD, PROD, BLD, CULTS, init, est, need, icone, arte, ligar, agir, toque, abrirBld, fechaBolha, tick, lojaHtml, hudHtml, alerta, prontos, entregaveis, comprarCampo, garantePed, colherTudo, fechaModal: fecha, tutIniciar, tutParar: tutLimpa, vitrine, tutStatus, encher, EXP, liberarTudo, pontes };
 })();

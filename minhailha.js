@@ -7,7 +7,7 @@
 (function () {
   const MIN = 3, ms = () => (S.cont && S.cont.missoes) || 0;
   const A = p => 'assets/img/' + p + '.webp?v=2';
-  const CS = 56, ESC = .65, LOTE = 8, GL = 5, N = LOTE * GL;
+  const CS = 56, ESC = .65, LOTE = 8, GL = 9, GB = 5, N = LOTE * GL;
   /* visão isométrica (estilo Hay Day): célula = losango TW×TH; PX/PY convertem célula → pixel do mundo, INV faz o caminho de volta */
   const TW = 80, TH = 40, SP = 64, OX = N * TW / 2, OY = 190, WW = N * TW, HH = N * TH + OY + 90;
   const PX = (c, r) => (c - r) * TW / 2 + OX, PY = (c, r) => (c + r) * TH / 2 + OY, INV = (X, Y) => { const a = (X - OX) / (TW / 2), b = (Y - OY) / (TH / 2); return [(a + b) / 2, (b - a) / 2]; };                  // célula em px, células por terreno, terrenos por lado, células por lado
@@ -45,7 +45,7 @@
   const liberada = () => ms() >= MIN;
   const lotes = () => mi().lotes;
   const dono = (c, r) => c >= 0 && r >= 0 && c < N && r < N && lotes().includes(Math.floor(c / LOTE) + ',' + Math.floor(r / LOTE));
-  const precoLote = () => 400 * lotes().length;
+  const baseL = k => { const [a, b] = k.split(',').map(Number); return a < GB && b < GB; }, precoLote = () => 400 * lotes().filter(baseL).length;
   const heroiKey = () => { const k = ((RRMeta.HEROIS[S.heroi || 'leo'] || {}).arq || 'dandara').replace('-retrato', ''); return PERS[k] ? k : 'dandara'; };
 
   function premiosAuto() { if (!S.mi) return; Object.keys(S.miPre || {}).forEach(id => { S.mi.tem[id] = 1; }); S.miPre = {};
@@ -104,7 +104,7 @@
   const ehRua = (c, r) => { const t = tipo(c, r); return t === 'a' || t === 't' || t === 'f'; };
   /* devolve [forma, giros de 90° no sentido horário] a partir de quais lados têm rua (N=0, L=1, S=2, O=3) */
   function formaRua(c, r) {
-    const d = [ehRua(c, r - 1), ehRua(c + 1, r), ehRua(c, r + 1), ehRua(c - 1, r)], n = d.filter(Boolean).length;
+    const v2 = mi().faz && mi().faz.v2, d = [ehRua(c, r - 1) && !(v2 && r === RRFaz.ROAD + 1 && tipo(c, r - 1) === 'a'), ehRua(c + 1, r), ehRua(c, r + 1) && !(v2 && r === RRFaz.ROAD && tipo(c, r + 1) === 'a'), ehRua(c - 1, r)], n = d.filter(Boolean).length;
     if (n === 0) return ['fim', 0];
     if (n === 1) return ['fim', (d.indexOf(true) - 2 + 4) % 4];
     if (n === 4) return ['cruz', 0];
@@ -148,7 +148,7 @@
   }
   function tipo(c, r) {
     if (!dono(c, r)) return 'agua';
-    if (r === RRFaz.ROAD) return 'a';                                   // estrada fixa da fazenda
+    if (r === RRFaz.ROAD || (r === RRFaz.ROAD + 1 && mi().faz && mi().faz.v2)) return 'a';                                   // estrada fixa da fazenda
     if (mi().faz && mi().faz.campos[c + ',' + r] !== undefined) return 'k';   // campo de plantio
     const t = (mi().chao || {})[c + ',' + r]; if (t) return t;
     // borda da ilha vira areia
@@ -175,7 +175,7 @@
     if (!manter) { clearTimeout(entra); entra = setTimeout(() => { if (!el) return; try { tocarMusica('faz-musica'); sonsFazenda(); } catch (e) { } }, 5000); }   /* a música do jogo toca 5 s e some, entra o áudio da fazenda */
     el.innerHTML = `<div class="miTopo"><button class="miX" data-a="sair">✕</button><b class="miTit">${mi().nome}</b><button class="miLapis" data-a="nome">✏️</button></div>
       <div class="miHud" id="miHud"></div><div class="miFerr" id="miFerr"></div>
-      <div class="miLado"><button data-f="abrir:arm">📦<small>Armazém</small></button><button data-f="abrir:ped" id="miBPed">🚚<small>Pedidos</small></button><button data-f="colhertudo" id="miBCol">🧺<small>Colher</small></button><button data-f="abrir:plantar">🌱<small>Plantar</small></button><button data-f="tutreset">❓<small>Ajuda</small></button></div>
+      <div class="miLado"><button data-f="abrir:arm">📦<small>Armazém</small></button><button data-f="abrir:ped" id="miBPed">🚚<small>Pedidos</small></button><button data-f="colhertudo" id="miBCol">🧺<small>Colher</small></button><button data-f="abrir:plantar">🌱<small>Plantar</small></button><button data-f="abrir:exp">🗺<small>Expandir</small></button><button data-f="tutreset">❓<small>Ajuda</small></button></div>
       <div class="miVista" id="miVista"><div class="miMundo" id="miMundo"><canvas id="miCv"></canvas><div class="miPecas" id="miPecas"></div><div class="miNuvens" id="miNuvens"></div><div class="miLotes" id="miLotes"></div><div class="miBolhas" id="miBolhas"></div><div class="miNoite" id="miNoite"></div></div></div>
       <div class="miChao ${pintar ? 'on' : ''}" id="miChao">${PALETA.map(k => `<button data-brush="${k}" class="${pintar === k ? 'sel' : ''}"><i style="background-image:url(${A('mi/' + CHAO[k][2])})"></i><span>${CHAO[k][0]}</span><small>${CHAO[k][1] ? '🪙' + CHAO[k][1] + '/cél.' : 'grátis'}</small></button>`).join('')}</div>
       <div class="miBarra"><button class="btn peq ${painel ? 'laranja' : ''}" data-a="loja">🛍️ Loja</button><button class="btn peq ${pintar ? 'laranja' : 'azul'}" data-a="chao">🛤️ Caminhos</button><button class="btn peq verde" data-a="terra">🌍 Terra</button><button class="btn peq ${noite ? 'laranja' : 'cinza'}" data-a="noite">${noite ? '☀️ Dia' : '🌙 Noite'}</button><button class="btn peq azul miMM" data-a="menos" ${sel ? '' : 'disabled'} aria-label="Diminuir peça">➖</button><button class="btn peq azul miMM" data-a="mais" ${sel ? '' : 'disabled'} aria-label="Aumentar peça">➕</button><button class="btn peq cinza" data-a="guardar" ${semGuardar(sel) ? 'disabled' : ''} aria-label="Guardar peça no inventário">🗑</button></div>
@@ -218,8 +218,8 @@
         d.style.cssText = `left:${PX(c + .5, r + .5)}px;top:${PY(c + .5, r + .5) + 6}px;z-index:${Math.round((c + r + 1) * 10) - 1}`; P.appendChild(d); }); }
     P.querySelectorAll('.miCampo:not(.pronto)').forEach(d => { const e = RRFaz.est(d.dataset.k), b = d.querySelector('i b'); if (b && e.st === 'cresce') b.style.width = Math.round(e.pct * 100) + '%'; });
   }
-  function ticar() { if (!el) return; { const m = mi(), f = m && m.faz; if (m && m.nome === 'ADMIN' && f && f.tut === 'fim' && !f.enc) { RRFaz.encher(); montar(); return; } } camposDom(false); hud(); RRFaz.tick(); document.querySelectorAll('.miFaz').forEach(d => { if (d.dataset.id === 'faz_caminhao') d.classList.toggle('fora', !!(mi().faz.cam && mi().faz.cam > Date.now())); const o = mi().itens.find(x => x.u === +d.dataset.u); d.classList.toggle('alerta', !!(o && RRFaz.alerta(o))); }); }
-  RRFaz.ligar({ motorista: txt => { document.querySelectorAll('.miMot').forEach(x => x.remove()); const d = document.createElement('div'); d.className = 'miMot'; d.innerHTML = '<div class="mImg">' + RRFaz.icone('motorista', '👷') + '</div><b>' + txt + '</b>'; el.appendChild(d); setTimeout(() => d.remove(), 4200); }, cat: () => Object.keys(CAT).map(i => [i, CAT[i][1], CAT[i][3]]), raiz: () => el, refresh: () => { hud(); camposDom(false); ticar(); renderTopo(); }, redesenha: () => { desenha(); camposDom(true); },
+  function ticar() { if (!el) return; { const m = mi(), f = m && m.faz; if (m && m.nome === 'ADMIN' && f && f.tut === 'fim' && !f.enc) { RRFaz.encher(); montar(); return; } if (m && m.nome === 'ADMIN' && f && f.tut === 'fim' && !f.ex2) { RRFaz.liberarTudo(); montar(); return; } } camposDom(false); hud(); RRFaz.tick(); document.querySelectorAll('.miFaz').forEach(d => { if (d.dataset.id === 'faz_caminhao') d.classList.toggle('fora', !!(mi().faz.cam && mi().faz.cam > Date.now())); const o = mi().itens.find(x => x.u === +d.dataset.u); d.classList.toggle('alerta', !!(o && RRFaz.alerta(o))); }); }
+  RRFaz.ligar({ remonta: () => { if (el) montar(true); }, motorista: txt => { document.querySelectorAll('.miMot').forEach(x => x.remove()); const d = document.createElement('div'); d.className = 'miMot'; d.innerHTML = '<div class="mImg">' + RRFaz.icone('motorista', '👷') + '</div><b>' + txt + '</b>'; el.appendChild(d); setTimeout(() => d.remove(), 4200); }, cat: () => Object.keys(CAT).map(i => [i, CAT[i][1], CAT[i][3]]), raiz: () => el, refresh: () => { hud(); camposDom(false); ticar(); renderTopo(); }, redesenha: () => { desenha(); camposDom(true); },
     zoom: () => z, pos: (c, r) => [PX(c, r), PY(c, r)], bolhas: () => document.getElementById('miBolhas'), ferr: () => ferr, setFerr: f => { ferr = f; pintar = null; painel = false; montar(true); },
     tipo: (c, r) => tipo(c, r), gramaLivre: (c, r) => tipo(c, r) === 'g' && !mi().itens.some(o => o.id[0] !== '@' && Math.abs(o.x - c - .5) < .6 && Math.abs(o.y - r - .5) < .6),
     centro: () => { const r = vista.getBoundingClientRect(); return INV((r.width / 2 - tx) / z, (r.height / 2 - ty) / z); }, fechaLoja: () => { painel = false; montar(true); },
@@ -253,7 +253,7 @@
   function balaoLotes() {
     const L = document.getElementById('miLotes'); if (!L) return; L.innerHTML = '';
     if (lotes().length >= GL * GL) return;
-    for (let ly = 0; ly < GL; ly++) for (let lx = 0; lx < GL; lx++) { const k = lx + ',' + ly; if (lotes().includes(k)) continue;
+    for (let ly = 0; ly < GL; ly++) for (let lx = 0; lx < GL; lx++) { const k = lx + ',' + ly; if (lotes().includes(k) || !baseL(k)) continue;
       const viz = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => lotes().includes((lx + a) + ',' + (ly + b))); if (!viz) continue;
       const b = document.createElement('button'); b.dataset.lote = k; b.className = 'miLote'; b.style.cssText = `left:${PX((lx + .5) * LOTE, (ly + .5) * LOTE)}px;top:${PY((lx + .5) * LOTE, (ly + .5) * LOTE)}px`;
       b.innerHTML = `<small>Comprar terra</small><span>🪙 ${precoLote()}</span>`; L.appendChild(b); }
