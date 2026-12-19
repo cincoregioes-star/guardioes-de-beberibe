@@ -115,11 +115,12 @@
     let n = 0, cheio = false; Object.keys(F().campos).forEach(k => { if (est(k).st === 'pronto') { if (colher(k, true)) n++; else cheio = true; } });
     if (!n) return erro(cheio ? 'Silo cheio! Venda produtos ou melhore o silo.' : 'Nada pronto para colher ainda.'); fim(); if (cheio) toast('Silo cheio! Algumas colheitas ficaram no campo.'); return true;
   }
-  const PRECO_AUTO = 500000, DIA = 86400000;
+  const PRECO_REP = 800000, PRECO_AUTO = 500000, DIA = 86400000;
   function comprarAuto() { const f = F(); if (f.auto) return false; if (S.moedas < PRECO_AUTO) return erro(`Faltam ${PRECO_AUTO - S.moedas} moedas.`); S.moedas -= PRECO_AUTO; f.auto = { ult: 0 }; som('faz-motor'); toast('🤖 Colheita automática ativada!'); fim(); return true; }
+  function comprarRep() { const f = F(); if (f.rep) return false; if (!f.auto) return erro('Compre antes a colheita automática.'); if (S.moedas < PRECO_REP) return erro(`Faltam ${PRECO_REP - S.moedas} moedas.`); S.moedas -= PRECO_REP; f.rep = 1; som('faz-motor'); toast('🔁 Replantio automático ativado!'); fim(); return true; }
   function autoColher() {
     const f = F(); if (!f.auto || now() - f.auto.ult < DIA) return; let n = 0;
-    Object.keys(f.campos).forEach(k => { if (est(k).st === 'pronto' && colher(k, true)) n++; });
+    Object.keys(f.campos).forEach(k => { if (est(k).st === 'pronto') { const cu = f.campos[k].c; if (colher(k, true)) { n++; if (f.rep) plantar(k, cu); } } });
     if (!n) return; f.auto.ult = now(); guardar(); toast(`🤖 Colheita automática: ${n} campos colhidos!`); hook.refresh();
   }
   function regar(k) { const c = F().campos[k]; if (!c || c.reg) return false; c.reg = 1; c.fim -= (c.fim - now()) * .2; som('click'); fim(); return true; }
@@ -189,7 +190,7 @@
     if (M.t === 'arm') {
       const bloco = (tp, ic, nome) => { const lista = Object.keys(PROD).filter(k => (tp === 'a' ? PROD[k].tp === 'a' : PROD[k].tp !== 'a') && qtd(k) > 0).map(k => chip(k, qtd(k))).join('') || '<i>vazio</i>';
         return `<div class="fRow"><b>${ic} ${nome} ${tot(tp)}/${cap(tp)}</b>${cap(tp) >= 300 ? '' : btn('up:' + tp, '⬆ +20 · 🪙' + custoUp(tp), S.moedas >= custoUp(tp))}</div><div class="fChips">${lista}</div>`; };
-      return `<h3>Armazém</h3>${bloco('c', '🗼', 'Silo')}${bloco('a', '🛖', 'Celeiro')}${f.auto ? `<div class="fCard"><b>🤖 Colheita automática ativa</b><br>Colhe todas as plantações prontas 1 vez por dia. ${now() - f.auto.ult >= DIA ? 'Pronta para colher.' : 'Próxima em <span class="tm" data-fim="' + (f.auto.ult + DIA) + '">' + fmt(f.auto.ult + DIA - now()) + '</span>'}</div>` : `<div class="fCard"><b>🤖 Colheita automática</b><br>Colhe todas as plantações prontas 1 vez por dia, sozinha.<div class="fRow"><span>🪙 ${PRECO_AUTO.toLocaleString('pt-BR')}</span>${btn('auto', 'Comprar', S.moedas >= PRECO_AUTO, 'verde')}</div></div>`}<p class="fDica">Venda na banca da estrada ou entregue pedidos no caminhão.</p>`;
+      return `<h3>Armazém</h3>${bloco('c', '🗼', 'Silo')}${bloco('a', '🛖', 'Celeiro')}${f.auto ? `<div class="fCard"><b>🤖 Colheita automática ativa</b><br>Colhe todas as plantações prontas 1 vez por dia. ${now() - f.auto.ult >= DIA ? 'Pronta para colher.' : 'Próxima em <span class="tm" data-fim="' + (f.auto.ult + DIA) + '">' + fmt(f.auto.ult + DIA - now()) + '</span>'}</div>` : `<div class="fCard"><b>🤖 Colheita automática</b><br>Colhe todas as plantações prontas 1 vez por dia, sozinha.<div class="fRow"><span>🪙 ${PRECO_AUTO.toLocaleString('pt-BR')}</span>${btn('auto', 'Comprar', S.moedas >= PRECO_AUTO, 'verde')}</div></div>`}${f.auto ? (f.rep ? '<div class="fCard"><b>🔁 Replantio automático ativo</b><br>Replanta sozinho o que a colheita automática colheu (paga a semente).</div>' : `<div class="fCard"><b>🔁 Replantio automático</b><br>Depois da colheita automática, replanta o mesmo cultivo.<div class="fRow"><span>🪙 ${PRECO_REP.toLocaleString('pt-BR')}</span>${btn('rep', 'Comprar', S.moedas >= PRECO_REP, 'verde')}</div></div>`) : ''}<p class="fDica">Venda na banca da estrada ou entregue pedidos no caminhão.</p>`;
     }
     if (M.t === 'exp') {
       return `<h3>🗺 Expansões da ilha</h3>` + EXP.map((e, i) => { const ja = exps().includes(e.id), rq = reqExp(e), ok = rq.every(r => r[1]);
@@ -270,7 +271,7 @@
     else if (a === 'colhertudo') colherTudo();
     else if (a === 'ali') alimentar(+x, y, +z); else if (a === 'alt') alimentarTodos(+x, y); else if (a === 'col') coletar(+x, y, +z);
     else if (a === 'moer') moer(+x); else if (a === 'moic') moerColeta(+x);
-    else if (a === 'auto') comprarAuto(); else if (a === 'exp') comprarExp(+x); else if (a === 'ped') entregar(+x); else if (a === 'pedx') { F().ped[+x] = novoPed(); fim(); }
+    else if (a === 'auto') comprarAuto(); else if (a === 'rep') comprarRep(); else if (a === 'exp') comprarExp(+x); else if (a === 'ped') entregar(+x); else if (a === 'pedx') { F().ped[+x] = novoPed(); fim(); }
     else if (a === 'bnc') bancaPor(x); else if (a === 'bp') bancaPreco(+x, +y); else if (a === 'bc') bancaPega(+x); else if (a === 'br') bancaTira(+x);
     else if (a === 'tutpular') { F().tut = 'fim'; guardar(); tutLimpa(); }
     else if (a === 'tutfim') { F().tut = 'fim'; S.cristais = joias() + 2; S.moedas += 50; guardar(); tutLimpa(); toast('Você já sabe o básico! +2 💎 +50 🪙'); som('coletar'); hook.refresh(); }
@@ -401,7 +402,7 @@
     if (!reqExp(e).every(r => r[1])) return erro('Ainda faltam requisitos para esta expansão.');
     S.moedas -= e.moedas; S.cristais = joias() - e.joias; abreExp(e); som('martelada'); toast(`${e.e} ${e.n} desbloqueada!`); guardar(); if (hook.remonta) hook.remonta(); fim(); return true;
   }
-  function presente() { const f = F(); S.moedas = Math.max(S.moedas, 1000000); S.cristais = Math.max(S.cristais || 0, 1000000); f.lv = Math.max(f.lv, 200); if (!f.auto) f.auto = { ult: 0 }; f.ex3 = 1; guardar(); }
+  function presente() { const f = F(); S.moedas = Math.max(S.moedas, 1000000); S.cristais = Math.max(S.cristais || 0, 1000000); f.lv = Math.max(f.lv, 200); if (!f.auto) f.auto = { ult: 0 }; f.rep = 1; f.ex4 = 1; guardar(); }
   function liberarTudo() { EXP.forEach(e => { if (!exps().includes(e.id)) abreExp(e); }); F().ex2 = 1; guardar(); }
   function pontes() {                       // ponte no começo e no fim da estrada
     const m = S.mi, f = F(); let a = -1, b = -1; for (let c = 0; c < 72; c++) if (hook.tipo(c, ROAD) !== 'agua') { if (a < 0) a = c; b = c; }
