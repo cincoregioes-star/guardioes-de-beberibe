@@ -6,7 +6,10 @@
 (function () {
   const MIN = 3, ms = () => (S.cont && S.cont.missoes) || 0;
   const A = p => 'assets/img/' + p + '.webp?v=2';
-  const CS = 56, ESC = .65, LOTE = 8, GL = 5, N = LOTE * GL;                  // célula em px, células por terreno, terrenos por lado, células por lado
+  const CS = 56, ESC = .65, LOTE = 8, GL = 5, N = LOTE * GL;
+  /* visão isométrica (estilo Hay Day): célula = losango TW×TH; PX/PY convertem célula → pixel do mundo, INV faz o caminho de volta */
+  const TW = 80, TH = 40, SP = 64, OX = N * TW / 2, OY = 190, WW = N * TW, HH = N * TH + OY + 90;
+  const PX = (c, r) => (c - r) * TW / 2 + OX, PY = (c, r) => (c + r) * TH / 2 + OY, INV = (X, Y) => { const a = (X - OX) / (TW / 2), b = (Y - OY) / (TH / 2); return [(a + b) / 2, (b - a) / 2]; };                  // célula em px, células por terreno, terrenos por lado, células por lado
   /* id: [nome, categoria, imagem, largura em células, moedas, joias, missões exigidas (prêmio), luz] */
   const CAT = {
     casa_praia: ['Casa de praia', 'casas', 'mi/casa-praia', 3.4, 0, 0, 5, 1],
@@ -93,10 +96,10 @@
   function itemEl(o) {
     const d = document.createElement(o.id[0] === '@' ? 'div' : 'img'); d.dataset.u = o.u; d.className = 'miIt';
     let w;
-    if (o.id === '@eu') { const h = heroiKey(); w = PERS[h] * ESC / .65 * .8; d.classList.add('miEu'); d.innerHTML = htmlEu(h); }
-    else if (o.id === '@sheldon') { w = .62; d.classList.add('miEu'); d.innerHTML = '<img class="miCorpo" src="assets/img/personagens/sheldon-corpo.webp" alt="" draggable="false">' + (temBandana() ? '<img class="miAc" src="assets/img/acessorios/bandana.webp" style="left:46%;top:38%;width:46%;transform:translate(-50%,-50%)" alt="" draggable="false">' : ''); }
-    else { const c = CAT[o.id]; if (!c) return null; d.src = A(c[2]); d.draggable = false; w = c[3] * ESC; if (c[7]) d.dataset.luz = 1; }
-    d.style.cssText = `left:${o.x * CS}px;top:${o.y * CS}px;width:${w * CS}px;z-index:${Math.round(o.y * 10)}`; if (sel === o.u) d.classList.add('sel'); return d;
+    if (o.id === '@eu') { const h = heroiKey(); w = PERS[h] * ESC / .65 * .8 * SP / CS; d.classList.add('miEu'); d.innerHTML = htmlEu(h); }
+    else if (o.id === '@sheldon') { w = .62 * SP / CS; d.classList.add('miEu'); d.innerHTML = '<img class="miCorpo" src="assets/img/personagens/sheldon-corpo.webp" alt="" draggable="false">' + (temBandana() ? '<img class="miAc" src="assets/img/acessorios/bandana.webp" style="left:46%;top:38%;width:46%;transform:translate(-50%,-50%)" alt="" draggable="false">' : ''); }
+    else { const c = CAT[o.id]; if (!c) return null; d.src = A(c[2]); d.draggable = false; w = c[3] * ESC * SP / CS; if (c[7]) d.dataset.luz = 1; }
+    d.style.cssText = `left:${PX(o.x, o.y)}px;top:${PY(o.x, o.y)}px;width:${w * CS}px;z-index:${Math.round((o.x + o.y) * 10)}`; if (sel === o.u) d.classList.add('sel'); return d;
   }
 
   /* ---------- chão (canvas) ---------- */
@@ -136,14 +139,14 @@
   }
   function mascaras() { const k = lotes().slice().sort().join('|'); if (masc && mascK === k) return masc; mascK = k; masc = { fora: fazMascara(0), dentro: fazMascara(3.6), meio: fazMascara(2.2) }; return masc; }
   function desenha() {
-    if (!ctx || !imgs.grama || !imgs.areia) return; const D = cv.width / (N * CS), W = cv.width, H = cv.height, M = mascaras();
+    if (!ctx || !imgs.grama || !imgs.areia) return; const D = 1, W = cv.width, H = cv.height, M = mascaras(), ISO = [TW / 2, TH / 2, -TW / 2, TH / 2, OX, OY];
     if (!temp) temp = document.createElement('canvas'); if (temp.width !== W) { temp.width = W; temp.height = H; }
     const tc = temp.getContext('2d'); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H);
-    const camada = (fn, mk, dy, alfa) => { tc.setTransform(1, 0, 0, 1, 0, 0); tc.globalCompositeOperation = 'source-over'; tc.clearRect(0, 0, W, H); tc.setTransform(D, 0, 0, D, 0, 0); const old = ctx; ctx = tc; fn(); ctx = old;
-      tc.setTransform(1, 0, 0, 1, 0, 0); tc.globalCompositeOperation = 'destination-in'; tc.drawImage(mk, 0, (dy || 0) * D, W, H); tc.globalCompositeOperation = 'source-over'; ctx.globalAlpha = alfa || 1; ctx.drawImage(temp, 0, 0); ctx.globalAlpha = 1; };
+    const camada = (fn, mk, dy, alfa) => { tc.setTransform(1, 0, 0, 1, 0, 0); tc.globalCompositeOperation = 'source-over'; tc.clearRect(0, 0, W, H); tc.setTransform(...ISO); const old = ctx; ctx = tc; fn(); ctx = old;
+      tc.setTransform(TW / 2, TH / 2, -TW / 2, TH / 2, OX, OY + (dy || 0)); tc.globalCompositeOperation = 'destination-in'; tc.drawImage(mk, 0, 0, N, N); tc.setTransform(1, 0, 0, 1, 0, 0); tc.globalCompositeOperation = 'source-over'; ctx.globalAlpha = alfa || 1; ctx.drawImage(temp, 0, 0); ctx.globalAlpha = 1; };
     const todas = (f, ext) => { for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) { if (dono(c, r) || (ext && (dono(c - 1, r) || dono(c + 1, r) || dono(c, r - 1) || dono(c, r + 1) || dono(c - 1, r - 1) || dono(c + 1, r - 1) || dono(c - 1, r + 1) || dono(c + 1, r + 1)))) f(c, r); } };
-    const tile = (im, c, r) => ctx.drawImage(im, c * CS, r * CS, CS + .6, CS + .6);
-    camada(() => { todas((c, r) => { const i = imgs.terra || imgs.grama; tile(i, c, r); }, true); ctx.fillStyle = 'rgba(40,20,0,.42)'; ctx.fillRect(0, 0, N * CS, N * CS); }, M.fora, 30);           // barranco (frente da ilha)
+    const tile = (im, c, r) => ctx.drawImage(im, c, r, 1.012, 1.012);
+    camada(() => { todas((c, r) => { const i = imgs.terra || imgs.grama; tile(i, c, r); }, true); ctx.fillStyle = 'rgba(40,20,0,.42)'; ctx.fillRect(0, 0, N, N); }, M.fora, 34);           // barranco (frente da ilha)
     camada(() => todas((c, r) => tile(imgs.areia, c, r), true), M.fora, 0);                                                                                             // praia
     camada(() => todas((c, r) => pinta(c, r, 'g')), M.dentro, 0);                                                                                                       // grama
     camada(() => todas((c, r) => pinta(c, r, 'p')), M.meio, 0);                                                                                                         // ruas e calçadas
@@ -159,12 +162,12 @@
   function pinta(c, r, modo) {
     const k = tipo(c, r), pint = k === 'a' || k === 't' || k === 'f' || k === 'c';
     if (k === 'agua' || (modo === 'p') !== pint) { if (!(modo === 'g' && !pint && k !== 'agua')) return; }
-    const im = imgs[pint ? IMG_DE[k] : 'grama']; if (!im) return; const x = c * CS, y = r * CS;
+    const im = imgs[pint ? IMG_DE[k] : 'grama']; if (!im) return; const x = c, y = r, E = 1.012;
     if (k === 'a' || k === 't' || k === 'f') { const [f0, g] = formaRua(c, r), f = k === 'f' && f0 === 'reta' ? 'faixa' : f0, bl = imgs['rua-' + (k === 't' ? 'terra' : 'asfalto') + '-' + f];
-      if (bl) { ctx.save(); ctx.translate(x + CS / 2, y + CS / 2); ctx.rotate(g * Math.PI / 2); ctx.drawImage(bl, -CS / 2 - .3, -CS / 2 - .3, CS + .6, CS + .6); ctx.restore(); return; } }
-    ctx.drawImage(im, x, y, CS + .6, CS + .6);
-    if (k === 'a' || k === 't' || k === 'f') { const lado = (dc, dr) => { const t2 = tipo(c + dc, r + dr); return t2 !== k && t2 !== 'agua'; };
-      ctx.fillStyle = k !== 't' ? 'rgba(0,0,0,.28)' : 'rgba(60,30,0,.22)'; if (lado(0, -1)) ctx.fillRect(x, y, CS, 2); if (lado(0, 1)) ctx.fillRect(x, y + CS - 2, CS, 2); if (lado(-1, 0)) ctx.fillRect(x, y, 2, CS); if (lado(1, 0)) ctx.fillRect(x + CS - 2, y, 2, CS); }
+      if (bl) { ctx.save(); ctx.translate(x + .5, y + .5); ctx.rotate(g * Math.PI / 2); ctx.drawImage(bl, -.506, -.506, E, E); ctx.restore(); return; } }
+    ctx.drawImage(im, x, y, E, E);
+    if (k === 'a' || k === 't' || k === 'f') { const lado = (dc, dr) => { const t2 = tipo(c + dc, r + dr); return t2 !== k && t2 !== 'agua'; }, w = .04;
+      ctx.fillStyle = k !== 't' ? 'rgba(0,0,0,.28)' : 'rgba(60,30,0,.22)'; if (lado(0, -1)) ctx.fillRect(x, y, 1, w); if (lado(0, 1)) ctx.fillRect(x, y + 1 - w, 1, w); if (lado(-1, 0)) ctx.fillRect(x, y, w, 1); if (lado(1, 0)) ctx.fillRect(x + 1 - w, y, w, 1); }
   }
 
   /* ---------- montagem ---------- */
@@ -177,9 +180,9 @@
       <div class="miBarra"><button class="btn peq ${painel ? 'laranja' : ''}" data-a="loja">🛍️ Loja</button><button class="btn peq ${pintar ? 'laranja' : 'azul'}" data-a="chao">🛣️ Ruas</button><button class="btn peq verde" data-a="terra">🌍 Terra</button><button class="btn peq ${noite ? 'laranja' : 'cinza'}" data-a="noite">${noite ? '☀️ Dia' : '🌙 Noite'}</button><button class="btn peq cinza" data-a="guardar" ${sel ? '' : 'disabled'} aria-label="Guardar peça">🗑</button></div>
       <div class="miPainel ${painel ? 'on' : ''}" id="miPainel"></div>`;
     vista = document.getElementById('miVista'); vista.style.filter = noite ? 'brightness(.5) saturate(.9) hue-rotate(8deg)' : ''; mundo = document.getElementById('miMundo'); cv = document.getElementById('miCv');
-    const D = Math.min(1, window.devicePixelRatio || 1); cv.width = N * CS * D; cv.height = N * CS * D; cv.style.width = N * CS + 'px'; cv.style.height = N * CS + 'px'; ctx = cv.getContext('2d');
-    mundo.style.width = mundo.style.height = N * CS + 'px';
-    if (antes) { tx = antes.tx; ty = antes.ty; z = antes.z; } else { z = Math.min(.8, (vista.clientWidth - 16) / (LOTE * CS * 1.5)); const c = (2 * LOTE + LOTE / 2) * CS; tx = vista.clientWidth / 2 - c * z; ty = vista.clientHeight / 2 - c * z; }
+    cv.width = WW; cv.height = HH; cv.style.width = WW + 'px'; cv.style.height = HH + 'px'; ctx = cv.getContext('2d');
+    mundo.style.width = WW + 'px'; mundo.style.height = HH + 'px';
+    if (antes) { tx = antes.tx; ty = antes.ty; z = antes.z; } else { z = Math.min(1, (vista.clientWidth - 12) / (LOTE * TW)); const cc = 2 * LOTE + LOTE / 2; tx = vista.clientWidth / 2 - PX(cc, cc) * z; ty = vista.clientHeight / 2 - PY(cc, cc) * z; }
     aplica(); carregar(() => { desenha(); carregaRuas(); }); camada(); nuvens(); balaoLotes(); lojaPainel(); noiteFx();
     el.onclick = ev => { const b = ev.target.closest('button'); if (!b) return; const a = b.dataset.a; if (b.dataset.brush) { pintar = pintar === b.dataset.brush ? null : b.dataset.brush; montar(true); return; }
       som('click');
@@ -196,7 +199,7 @@
   }
   let cat = 'casas';
   const aplica = () => { if (mundo) mundo.style.transform = `translate(${tx}px,${ty}px) scale(${z})`; };
-  function limita() { const vw = vista.clientWidth, vh = vista.clientHeight, W = N * CS * z; tx = Math.min(vw * .6, Math.max(vw * .4 - W, tx)); ty = Math.min(vh * .6, Math.max(vh * .4 - W, ty)); }
+  function limita() { const vw = vista.clientWidth, vh = vista.clientHeight, W = WW * z, H2 = HH * z; tx = Math.min(vw * .6, Math.max(vw * .4 - W, tx)); ty = Math.min(vh * .6, Math.max(vh * .4 - H2, ty)); }
   function camada() {
     const P = document.getElementById('miPecas'); if (!P) return; P.innerHTML = '';
     mi().itens.slice().sort((a, b) => a.y - b.y).forEach(o => { const e = itemEl(o); if (e) P.appendChild(e); });
@@ -205,7 +208,7 @@
   function noiteFx() {
     const Nz = document.getElementById('miNoite'); if (!Nz) return; Nz.className = 'miNoite' + (noite ? ' on' : ''); Nz.innerHTML = '';
     if (!noite) return;
-    mi().itens.forEach(o => { const c = CAT[o.id]; if (!c || !c[7]) return; const g = document.createElement('i'); const w = c[3] * ESC * CS; g.style.cssText = `left:${o.x * CS}px;top:${(o.y - (c[8] ? c[8] * ESC : c[3] * ESC * .45)) * CS}px;width:${w * 2.2}px;height:${w * 2.2}px;margin:${-w * 1.1}px 0 0 ${-w * 1.1}px`; Nz.appendChild(g); });
+    mi().itens.forEach(o => { const c = CAT[o.id]; if (!c || !c[7]) return; const g = document.createElement('i'); const w = c[3] * ESC * SP; g.style.cssText = `left:${PX(o.x, o.y)}px;top:${PY(o.x, o.y) - (c[8] ? c[8] * ESC * SP : c[3] * ESC * SP * .45)}px;width:${w * 2.2}px;height:${w * 2.2}px;margin:${-w * 1.1}px 0 0 ${-w * 1.1}px`; Nz.appendChild(g); });
   }
 
   /* nuvens sobre as terras bloqueadas: somem quando a terra é comprada. Arte 3D em assets/img/mi/nuvem1..3.webp (se faltar, usa uma névoa simples) */
@@ -216,9 +219,9 @@
     sondaNuvens(() => { if (!document.getElementById('miNuvens')) return;
       for (let ly = 0; ly < GL; ly++) for (let lx = 0; lx < GL; lx++) { const k = lx + ',' + ly, ex = Nv.querySelector(`[data-nl="${k}"]`);
         if (lotes().includes(k)) { if (ex && !ex.classList.contains('some')) { ex.classList.add('some'); setTimeout(() => ex.remove(), 1100); } continue; }
-        if (ex) continue; const d = document.createElement('div'); d.className = 'miNuvem'; d.dataset.nl = k; const S0 = LOTE * CS; d.style.cssText = `left:${lx * S0}px;top:${ly * S0}px;width:${S0}px;height:${S0}px`;
+        if (ex) continue; if (!lotes().some(q => { const [a, b] = q.split(',').map(Number); return Math.max(Math.abs(a - lx), Math.abs(b - ly)) <= 1; })) continue; const d = document.createElement('div'); d.className = 'miNuvem'; d.dataset.nl = k; const cx0 = PX(lx * LOTE + LOTE / 2, ly * LOTE + LOTE / 2), cy0 = PY(lx * LOTE + LOTE / 2, ly * LOTE + LOTE / 2), BW = LOTE * TW, BH = LOTE * TH; d.style.cssText = `left:${cx0 - BW / 2}px;top:${cy0 - BH / 2}px;width:${BW}px;height:${BH}px`;
         if (!nuvImgs.length) d.classList.add('nevoa');
-        else { const pos = [[.02, .02, .62], [.4, .08, .6], [.12, .42, .66], [.5, .46, .56], [.28, .24, .6]]; d.innerHTML = pos.map(([x, y, w], i) => `<img src="${A(nuvImgs[(lx * 3 + ly * 5 + i) % nuvImgs.length])}" alt="" draggable="false" style="left:${x * 100}%;top:${y * 100}%;width:${w * 100}%;animation-delay:${-i * 1.7}s">`).join(''); }
+        else { const pos = [[.3, -.02, .4], [.02, .22, .4], [.58, .22, .4], [.3, .3, .4], [.3, .55, .4]]; d.innerHTML = pos.map(([x, y, w], i) => `<img src="${A(nuvImgs[(lx * 3 + ly * 5 + i) % nuvImgs.length])}" alt="" draggable="false" style="left:${x * 100}%;top:${y * 100}%;width:${w * 100}%;animation-delay:${-i * 1.7}s">`).join(''); }
         Nv.appendChild(d); } });
   }
   function balaoLotes() {
@@ -226,7 +229,7 @@
     if (lotes().length >= GL * GL) return;
     for (let ly = 0; ly < GL; ly++) for (let lx = 0; lx < GL; lx++) { const k = lx + ',' + ly; if (lotes().includes(k)) continue;
       const viz = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => lotes().includes((lx + a) + ',' + (ly + b))); if (!viz) continue;
-      const b = document.createElement('button'); b.dataset.lote = k; b.className = 'miLote'; b.style.cssText = `left:${(lx + .5) * LOTE * CS}px;top:${(ly + .5) * LOTE * CS}px`;
+      const b = document.createElement('button'); b.dataset.lote = k; b.className = 'miLote'; b.style.cssText = `left:${PX((lx + .5) * LOTE, (ly + .5) * LOTE)}px;top:${PY((lx + .5) * LOTE, (ly + .5) * LOTE)}px`;
       b.innerHTML = `<small>Comprar terra</small><span>🪙 ${precoLote()}</span>`; L.appendChild(b); }
   }
   function comprarLote(k) {
@@ -237,7 +240,7 @@
   /* ---------- gestos: arrastar a tela, zoom, mover peças e pintar o chão ---------- */
   function gestos() {
     const ptr = new Map(); let modo = null, ref = null, item = null, pinch = null, custo = 0, avisou = false;
-    const mundoXY = (e) => { const r = vista.getBoundingClientRect(); return [(e.clientX - r.left - tx) / z / CS, (e.clientY - r.top - ty) / z / CS]; };
+    const mundoXY = (e) => { const r = vista.getBoundingClientRect(); return INV((e.clientX - r.left - tx) / z, (e.clientY - r.top - ty) / z); };
     const pinta1 = (e) => { const [x, y] = mundoXY(e), c = Math.floor(x), r = Math.floor(y); if (!dono(c, r)) return; const k = c + ',' + r, atual = tipo(c, r), b = pintar;
       if (atual === b || (b === 'g' && !(mi().chao || {})[k])) return; const pr = CHAO[b][1]; if (pr && S.moedas < pr) { if (!avisou) { avisou = true; som('erro'); toast('Moedas insuficientes para pintar mais ruas.'); } return; }
       S.moedas -= pr; custo += pr; mi().chao = mi().chao || {}; if (b === 'g') delete mi().chao[k]; else mi().chao[k] = b; if (!redes) redes = requestAnimationFrame(() => { redes = 0; desenha(); }); };
@@ -250,14 +253,14 @@
       if (sel) { sel = null; document.querySelectorAll('.miIt.sel').forEach(x => x.classList.remove('sel')); const g = el.querySelector('[data-a=guardar]'); if (g) g.disabled = true; }
       modo = 'pan'; ref = [e.clientX - tx, e.clientY - ty]; };
     vista.onpointermove = e => { if (!ptr.has(e.pointerId)) return; ptr.set(e.pointerId, [e.clientX, e.clientY]);
-      if (modo === 'pinch' && ptr.size >= 2) { const [a, b] = [...ptr.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), nz = Math.max(.45, Math.min(2.4, pinch.z * d / pinch.d)), r = vista.getBoundingClientRect(), px = pinch.cx - r.left, py = pinch.cy - r.top; tx = px - (px - tx) * nz / z; ty = py - (py - ty) * nz / z; z = nz; limita(); aplica(); return; }
+      if (modo === 'pinch' && ptr.size >= 2) { const [a, b] = [...ptr.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), nz = Math.max(.3, Math.min(2.4, pinch.z * d / pinch.d)), r = vista.getBoundingClientRect(), px = pinch.cx - r.left, py = pinch.cy - r.top; tx = px - (px - tx) * nz / z; ty = py - (py - ty) * nz / z; z = nz; limita(); aplica(); return; }
       if (modo === 'pan') { tx = e.clientX - ref[0]; ty = e.clientY - ref[1]; limita(); aplica(); }
       else if (modo === 'pintar') pinta1(e);
-      else if (modo === 'item' && item) { const [x, y] = mundoXY(e); item.x = Math.max(.5, Math.min(N - .5, x - ref[0])); item.y = Math.max(1, Math.min(N - .2, y - ref[1])); const t = document.querySelector(`.miIt[data-u="${item.u}"]`); if (t) { t.style.left = item.x * CS + 'px'; t.style.top = item.y * CS + 'px'; t.style.zIndex = Math.round(item.y * 10); } } };
+      else if (modo === 'item' && item) { const [x, y] = mundoXY(e); item.x = Math.max(.5, Math.min(N - .5, x - ref[0])); item.y = Math.max(.5, Math.min(N - .5, y - ref[1])); const t = document.querySelector(`.miIt[data-u="${item.u}"]`); if (t) { t.style.left = PX(item.x, item.y) + 'px'; t.style.top = PY(item.x, item.y) + 'px'; t.style.zIndex = Math.round((item.x + item.y) * 10); } } };
     const fim = e => { ptr.delete(e.pointerId); if (modo === 'pinch') { if (ptr.size < 2) modo = null; return; }
       if (modo === 'item') { document.querySelectorAll('.miIt.pega').forEach(x => x.classList.remove('pega')); noiteFx(); guardar(); } if (modo === 'pintar') { guardar(); renderTopo(); } modo = null; item = null; };
     vista.onpointerup = vista.onpointercancel = fim;
-    vista.onwheel = e => { e.preventDefault(); const nz = Math.max(.45, Math.min(2.4, z * (e.deltaY < 0 ? 1.12 : 1 / 1.12))), r = vista.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top; tx = px - (px - tx) * nz / z; ty = py - (py - ty) * nz / z; z = nz; limita(); aplica(); };
+    vista.onwheel = e => { e.preventDefault(); const nz = Math.max(.3, Math.min(2.4, z * (e.deltaY < 0 ? 1.12 : 1 / 1.12))), r = vista.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top; tx = px - (px - tx) * nz / z; ty = py - (py - ty) * nz / z; z = nz; limita(); aplica(); };
   }
 
   /* ---------- loja da ilha ---------- */
@@ -272,7 +275,7 @@
   }
   function comprar(id) { const c = CAT[id]; if ((c[4] && S.moedas < c[4]) || (c[5] && S.cristais < c[5])) { som('erro'); toast(c[4] ? 'Moedas insuficientes.' : `Faltam ${c[5] - S.cristais} joias.`); return; }
     S.moedas -= c[4] || 0; S.cristais -= c[5] || 0; mi().tem[id] = 1; guardar(); som('construir'); renderTopo(); toast('Comprado! Toque em Colocar.'); montar(true); }
-  function colocar(id) { const u = (mi().prox = (mi().prox || 4) + 1), r = vista.getBoundingClientRect(), x = (r.width / 2 - tx) / z / CS, y = (r.height / 2 - ty) / z / CS;
+  function colocar(id) { const u = (mi().prox = (mi().prox || 4) + 1), r = vista.getBoundingClientRect(), [x, y] = INV((r.width / 2 - tx) / z, (r.height / 2 - ty) / z);
     mi().itens.push({ u, id, x, y }); sel = u; painel = false; guardar(); som('coletar'); montar(true); toast('Arraste a peça para onde quiser!'); }
   function fechar() { if (el) { el.remove(); el = null; vista = mundo = cv = ctx = null; } sel = null; pintar = null; painel = false; if (typeof renderReino === 'function') renderReino(); }
 
