@@ -12,4 +12,10 @@ window.RR_MI_EXTRA = [
   { id: 'mercadinho', nome: 'Mercadinho', cat: 'casas', img: 'mercadinho', w: 2.4, joias: 30, luz: true },
   { id: 'escola', nome: 'Escola', cat: 'casas', img: 'escola', w: 2.8, joias: 50, luz: true },
   { id: 'predio', nome: 'Prédio de apartamentos', cat: 'casas', img: 'predio', w: 2.5, joias: 45, luz: true }
+  ,{ id: 'caixa_correio', nome: 'Caixa de correio', cat: 'urbano', img: 'caixa-correio', w: .7, moedas: 50 },
+  { id: 'lancha', nome: 'Lancha azul', cat: 'carros', img: 'lancha', w: 2.2, moedas: 350 },
+  { id: 'cajueiro', nome: 'Cajueiro', cat: 'cenario', img: 'cajueiro', w: 1.6, moedas: 120 },
+  { id: 'parquinho', nome: 'Parquinho', cat: 'cenario', img: 'parquinho', w: 3, joias: 25 },
+  { id: 'prefeitura', nome: 'Prefeitura', cat: 'casas', img: 'prefeitura', w: 3, joias: 60, luz: true },
+  { id: 'pousada', nome: 'Pousada de praia', cat: 'casas', img: 'pousada', w: 3, joias: 55, luz: true }
 ];
