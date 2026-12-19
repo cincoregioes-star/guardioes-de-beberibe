@@ -1191,6 +1191,8 @@ html.u3-painel_modal .card .preInner p[style*="24365f"],html.u3-painel_modal .ca
 .evIc{font-size:32px;line-height:1;filter:drop-shadow(0 2px 2px rgba(0,0,0,.4));display:flex}
 .evAv{position:absolute;right:-6px;top:-6px;min-width:24px;height:24px;padding:0 5px;border-radius:12px;background:radial-gradient(circle at 35% 30%,#ff7a7a,#d3122a);border:2px solid #fff;color:#fff;font-style:normal;font-size:15px;line-height:20px;text-align:center;box-shadow:0 2px 3px rgba(0,0,0,.4)}
 .evRot{margin-top:-8px;z-index:1;padding:1px 8px 2px;border-radius:10px;border:2px solid #ffd23f;background:linear-gradient(#2a4f9a,#13306a);color:#fff;font-size:12.5px;white-space:nowrap;text-shadow:0 1px 0 #0a1c44}
+.evEx{position:absolute;left:66px;top:6px;width:26px;height:34px;display:flex;align-items:center;justify-content:center;font-family:"Lilita One",sans-serif;font-size:30px;line-height:1;color:#ffe14a;-webkit-text-stroke:2.5px #b3001b;paint-order:stroke fill;text-shadow:0 3px 0 #7a0012,0 0 10px rgba(255,80,60,.9);animation:evEx .7s ease-in-out infinite;pointer-events:none}
+@keyframes evEx{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-5px) scale(1.18)}}
 .evBt.brilha .evAn{animation:evPulso 1.3s ease-in-out infinite}
 @keyframes evPulso{0%,100%{transform:scale(1)}50%{transform:scale(1.09)}}
 @media (max-width:520px){#colEv{left:4px;gap:10px;top:max(140px,20%)}.evBt{transform:scale(.88);transform-origin:left top}}

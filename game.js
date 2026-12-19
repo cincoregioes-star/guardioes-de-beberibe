@@ -760,7 +760,7 @@ function tempoAteMeiaNoite() { const a = new Date(), f = new Date(a); f.setHours
 function renderColEv() {
   const el = $('colEv'); if (!el) return;
   const M = RRMeta.missoes(), feitas = Object.keys(M.ok || {}).length, falta = M.lista.length - feitas, pr = passeProntos();
-  const bt = (id, cor, ic, rot, aviso, brilha) => `<button class="evBt ${cor}${brilha ? ' brilha' : ''}" data-ev="${id}"><span class="evAn"><span class="evIc">${ic}</span>${aviso ? `<i class="evAv">${aviso}</i>` : ''}</span><span class="evRot">${rot}</span></button>`;
+  const bt = (id, cor, ic, rot, aviso, brilha) => `<button class="evBt ${cor}${brilha ? ' brilha' : ''}" data-ev="${id}"><span class="evAn"><span class="evIc">${ic}</span>${aviso ? `<i class="evAv">${aviso}</i>` : ''}</span>${brilha ? '<b class="evEx">!</b>' : ''}<span class="evRot">${rot}</span></button>`;
   const h = bt('missoes', 'verde', '📜', falta ? tempoAteMeiaNoite() : 'Prontas!', falta || '', falta > 0)
     + bt('passe', 'roxo', CHAVE(34), pr ? 'Pegar!' : S.passe >= PASSE_PASSOS ? 'Completo' : `${S.chaves || 0}/${Math.min(PASSE_PASSOS, (S.passe || 0) + 1) * CHAVES_POR_PASSO}`, pr || '', pr > 0)
     + (RRMinhaIlha.liberada() ? bt('minha', 'verde', '🏝️', 'Minha Ilha', '', false) : bt('minha', 'cinza', '🔒', `${RRMinhaIlha.ms()}/${RRMinhaIlha.MIN} missões`, '', false))
