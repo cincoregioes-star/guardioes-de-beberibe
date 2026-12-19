@@ -1,4 +1,5 @@
-/* Guardiões de Beberibe · MINHA ILHA (construtor de cidade)
+/* Guardiões de Beberibe · MINHA ILHA = FAZENDA (regras no estilo Hay Day, ver fazenda.js). Estrada fixa, campos para plantar, terreno da casa, bichos, banca e pedidos.
+   (histórico) construtor de cidade
    Ganha-se ao cumprir a 5ª missão do dia. O mundo é uma grade de células: o jogador PINTA o chão (grama, terra, asfalto, calçada), coloca peças pequenas, arrasta a tela
    para os lados, dá zoom, liga o modo noite (os postes e casas acendem) e COMPRA terrenos vizinhos para expandir a ilha.
    Dados em S.mi = { v:2, nome, tem:{}, itens:[{u,id,x,y}] (x,y em células), chao:{"c,r":"t|a|c|g"}, lotes:["2,2",...], prox }.
@@ -34,8 +35,8 @@
   };
   const EXTRA = window.RR_MI_EXTRA || [];           // [{id,nome,cat,img,w,moedas,joias,luz}] vindo de assets/img/mi/lista.js
   EXTRA.forEach(e => { CAT[e.id] = [e.nome, e.cat, 'mi/' + e.img, e.w || 1.2, e.moedas || 0, e.joias || 0, e.req || 0, e.luz ? 1 : 0, e.luzY]; });
-  const CATS = [['casas', '🏠 Casas'], ['carros', '🚗 Carros'], ['moveis', '🪑 Móveis'], ['cenario', '🌴 Cenário'], ['urbano', '🚦 Cidade']];
-  const CHAO = { g: ['Grama', 0, 'solo-grama'], t: ['Rua de terra', 0, 'solo-terra'], a: ['Asfalto', 5, 'solo-asfalto'], c: ['Calçada', 2, 'solo-calcada'], f: ['Faixa de pedestre', 8, 'solo-asfalto'] };
+  const CATS = [['faz', '🚜 Fazenda'], ['casas', '🏠 Casas'], ['carros', '🚗 Carros'], ['moveis', '🪑 Móveis'], ['cenario', '🌴 Cenário'], ['urbano', '🚦 Cidade']];
+  const CHAO = { g: ['Grama', 0, 'solo-grama'], t: ['Caminho de terra', 0, 'solo-terra'], a: ['Asfalto', 5, 'solo-asfalto'], c: ['Calçada', 2, 'solo-calcada'], f: ['Faixa de pedestre', 8, 'solo-asfalto'] }, PALETA = ['g', 't', 'c'];
   const PERS = { dandara: .95, nina: 1.5, tico: .8, henrique: .75, duda: 1.1, joaquim: .85 }; // largura do personagem em células
   const NOMES = ['Ilha do Sol', 'Refúgio do Mar', 'Recanto dos Guardiões', 'Ilha Coqueiral', 'Porto Feliz', 'Ilha da Jangada'];
   const mi = () => S.mi;
@@ -51,14 +52,6 @@
     Object.keys(CAT).forEach(id => { const r = CAT[id][6]; if (r && r <= ms() && r !== 99 && !S.mi.tem[id]) { S.mi.tem[id] = 1; S.mi.novo = (S.mi.novo || []).concat(id); } }); }
 
 
-  /* esboço inicial: ruas, casas e decoração prontas para dar ideia do que dá para construir */
-  const ESB_CHAO = [['a', [[17,21],[18,21],[19,21],[21,21],[22,21]]], ['f', [[20,21]]], ['t', [[20,17],[20,18],[20,19],[20,20]]], ['c', [[17,22],[18,22],[19,22],[20,22],[21,22],[22,22]]]];
-  const ESB_ITENS = [['casa_familia', 22.4, 19.4], ['farmacia', 22.6, 17.4], ['padaria', 18.0, 23.5], ['banca', 21.6, 23.5], ['poste_antigo', 17.4, 22.3], ['poste_antigo', 22.6, 22.3], ['hidrante', 19.6, 22.3], ['arvore_rua', 17.0, 17.6], ['coqueiro', 23.0, 21.0], ['taxi', 18.4, 21.7], ['moto_entrega', 21.4, 21.7]];
-  function esboco(m) {
-    ESB_CHAO.forEach(([t, l]) => l.forEach(([c, r]) => { m.chao[c + ',' + r] = t; }));
-    ESB_ITENS.forEach(([id, x, y]) => { if (CAT[id]) m.itens.push({ u: (m.prox = (m.prox || 4) + 1), id, x, y }); });
-    m.demo = 1;
-  }
   function migrar() {
     const m = S.mi; if (!m || m.v === 2) return;
     const nv = { v: 2, nome: m.nome || 'Minha ilha', tem: m.tem || {}, chao: {}, lotes: ['2,2'], prox: m.prox || 4, itens: [] };
@@ -68,21 +61,21 @@
   function abrir() {
     if (!liberada()) { toast(`Cumpra ${MIN} missões do dia para ganhar sua ilha! (${ms()}/${MIN})`); som('erro'); return; }
     if (!S.mi) { criar(); return; }
-    migrar(); if (!S.mi.demo) { if (!Object.keys(S.mi.chao || {}).length && S.mi.itens.length <= 8) esboco(S.mi); else S.mi.demo = 1; guardar(); }
+    migrar(); if (!S.mi.faz) { RRFaz.init(S.mi); guardar(); setTimeout(() => toast('Sua ilha virou uma fazenda! As peças da cidade foram para o inventário (Loja > Colocar).'), 700); }
     premiosAuto(); montar();
     if (S.mi.novo && S.mi.novo.length) { const n = S.mi.novo.map(i => CAT[i][0]).join(', '); S.mi.novo = []; guardar(); setTimeout(() => toast('Prêmio por missões: ' + n + '!'), 600); }
   }
   function criar() {
     const sug = NOMES[Math.floor(Math.random() * NOMES.length)];
     el = el || document.createElement('div'); el.id = 'miTela'; document.body.appendChild(el);
-    el.innerHTML = `<div class="miNovo"><h2>Parabéns! Você ganhou uma ilha!</h2><p>Dê um nome para a sua ilha. Nela você constrói a sua cidade, com ruas, casas e carros.</p>
+    el.innerHTML = `<div class="miNovo"><h2>Parabéns! Você ganhou uma ilha!</h2><p>Dê um nome para a sua ilha. Nela você planta, colhe, cria bichos e vende na banca da estrada.</p>
       <input id="miNome" maxlength="22" value="${sug}" autocomplete="off"><div class="miSug">${NOMES.map(n => `<button data-nome="${n}">${n}</button>`).join('')}</div>
       <p class="miAviso">O nome da ilha só aparece para você.</p><button class="btn" id="miOk">Criar minha ilha</button><button class="btn peq cinza" id="miSai">Depois</button></div>`;
     el.onclick = e => { const b = e.target.closest('button'); if (!b) return;
       if (b.dataset.nome) document.getElementById('miNome').value = b.dataset.nome;
       else if (b.id === 'miSai') fechar();
       else if (b.id === 'miOk') { const nome = (document.getElementById('miNome').value || '').trim().slice(0, 22) || sug;
-        S.mi = { v: 2, nome, tem: { casa_praia: 1 }, chao: {}, lotes: ['2,2'], prox: 4, itens: [{ u: 1, id: 'casa_praia', x: 18.5, y: 19.5 }, { u: 2, id: '@eu', x: 20.0, y: 22.9 }, { u: 3, id: '@sheldon', x: 21.1, y: 23.1 }] }; esboco(S.mi);
+        S.mi = { v: 2, nome, tem: { casa_praia: 1 }, chao: {}, lotes: ['2,2'], prox: 4, itens: [{ u: 1, id: '@eu', x: 22.9, y: 20.9 }, { u: 2, id: '@sheldon', x: 22.0, y: 21.2 }] }; RRFaz.init(S.mi);
         guardar(); som('construir'); premiosAuto(); montar(); } };
   }
 
@@ -94,6 +87,8 @@
     return `<img class="miAc" src="${u}" style="${st}" alt="" draggable="false">`; }).join(''); }
   const temBandana = () => (((S.deco || {}).eq || {})[S.heroi || 'leo'] || {}).corpo === 'bandana';
   function itemEl(o) {
+    if (o.id.indexOf('faz_') === 0) { const b = RRFaz.BLD[o.id]; if (!b) return null; const d = document.createElement('div'), wp = b.w * ESC * SP * (o.s || 1); d.dataset.u = o.u; d.className = 'miIt miFaz'; d.innerHTML = RRFaz.icone(o.id.slice(4), b.e) + `<small>${b.n}</small>`;
+      d.style.cssText = `left:${PX(o.x, o.y)}px;top:${PY(o.x, o.y)}px;width:${wp}px;font-size:${wp * .62}px;z-index:${Math.round((o.x + o.y) * 10)}`; if (sel === o.u) d.classList.add('sel'); return d; }
     const d = document.createElement(o.id[0] === '@' ? 'div' : 'img'); d.dataset.u = o.u; d.className = 'miIt';
     let w;
     if (o.id === '@eu') { const h = heroiKey(); w = PERS[h] * ESC / .65 * .8 * SP / CS; d.classList.add('miEu'); d.innerHTML = htmlEu(h); }
@@ -153,16 +148,19 @@
   }
   function tipo(c, r) {
     if (!dono(c, r)) return 'agua';
+    if (r === RRFaz.ROAD) return 'a';                                   // estrada fixa da fazenda
+    if (mi().faz && mi().faz.campos[c + ',' + r] !== undefined) return 'k';   // campo de plantio
     const t = (mi().chao || {})[c + ',' + r]; if (t) return t;
     // borda da ilha vira areia
     if (!dono(c - 1, r) || !dono(c + 1, r) || !dono(c, r - 1) || !dono(c, r + 1)) return 'areia';
     return 'g';
   }
-  const IMG_DE = { f: 'asfalto', g: 'grama', a: 'asfalto', t: 'terra', c: 'calcada', areia: 'areia', agua: 'agua' };
+  const IMG_DE = { k: 'terra', f: 'asfalto', g: 'grama', a: 'asfalto', t: 'terra', c: 'calcada', areia: 'areia', agua: 'agua' };
   function pinta(c, r, modo) {
-    const k = tipo(c, r), pint = k === 'a' || k === 't' || k === 'f' || k === 'c';
+    const k = tipo(c, r), pint = k === 'a' || k === 't' || k === 'f' || k === 'c' || k === 'k';
     if (k === 'agua' || (modo === 'p') !== pint) { if (!(modo === 'g' && !pint && k !== 'agua')) return; }
     const im = imgs[pint ? IMG_DE[k] : 'grama']; if (!im) return; const x = c, y = r, E = 1.012;
+    if (k === 'k') { ctx.drawImage(im, x, y, E, E); ctx.fillStyle = 'rgba(70,32,6,.42)'; ctx.fillRect(x, y, 1, 1); ctx.strokeStyle = 'rgba(255,214,140,.6)'; ctx.lineWidth = .05; ctx.strokeRect(x + .04, y + .04, .92, .92); return; }
     if (k === 'a' || k === 't' || k === 'f') { const [f0, g] = formaRua(c, r), f = k === 'f' && f0 === 'reta' ? 'faixa' : f0, bl = imgs['rua-' + (k === 't' ? 'terra' : 'asfalto') + '-' + f];
       if (bl) { ctx.save(); ctx.translate(x + .5, y + .5); ctx.rotate(g * Math.PI / 2); ctx.drawImage(bl, -.506, -.506, E, E); ctx.restore(); return; } }
     ctx.drawImage(im, x, y, E, E);
@@ -175,22 +173,25 @@
     el = el || document.createElement('div'); el.id = 'miTela'; if (!el.isConnected) document.body.appendChild(el); el.onclick = null;
     const antes = manter && vista ? { tx, ty, z } : null;
     el.innerHTML = `<div class="miTopo"><button class="miX" data-a="sair">✕</button><b class="miTit">${mi().nome}</b><button class="miLapis" data-a="nome">✏️</button></div>
-      <div class="miVista" id="miVista"><div class="miMundo" id="miMundo"><canvas id="miCv"></canvas><div class="miPecas" id="miPecas"></div><div class="miNuvens" id="miNuvens"></div><div class="miLotes" id="miLotes"></div><div class="miNoite" id="miNoite"></div></div></div>
-      <div class="miChao ${pintar ? 'on' : ''}" id="miChao">${Object.keys(CHAO).map(k => `<button data-brush="${k}" class="${pintar === k ? 'sel' : ''}"><i style="background-image:url(${A('mi/' + CHAO[k][2])})"></i><span>${CHAO[k][0]}</span><small>${CHAO[k][1] ? '🪙' + CHAO[k][1] + '/cél.' : 'grátis'}</small></button>`).join('')}</div>
-      <div class="miBarra"><button class="btn peq ${painel ? 'laranja' : ''}" data-a="loja">🛍️ Loja</button><button class="btn peq ${pintar ? 'laranja' : 'azul'}" data-a="chao">🛣️ Ruas</button><button class="btn peq verde" data-a="terra">🌍 Terra</button><button class="btn peq ${noite ? 'laranja' : 'cinza'}" data-a="noite">${noite ? '☀️ Dia' : '🌙 Noite'}</button><button class="btn peq azul miMM" data-a="menos" ${sel ? '' : 'disabled'} aria-label="Diminuir peça">➖</button><button class="btn peq azul miMM" data-a="mais" ${sel ? '' : 'disabled'} aria-label="Aumentar peça">➕</button><button class="btn peq cinza" data-a="guardar" ${sel && !String(sel).startsWith('@') ? '' : 'disabled'} aria-label="Guardar peça no inventário">🗑</button></div>
+      <div class="miHud" id="miHud"></div><div class="miFerr" id="miFerr"></div>
+      <div class="miLado"><button data-f="abrir:arm">📦<small>Armazém</small></button><button data-f="abrir:ped" id="miBPed">🚚<small>Pedidos</small></button><button data-f="colhertudo" id="miBCol">🧺<small>Colher</small></button><button data-f="abrir:plantar">🌱<small>Plantar</small></button></div>
+      <div class="miVista" id="miVista"><div class="miMundo" id="miMundo"><canvas id="miCv"></canvas><div class="miPecas" id="miPecas"></div><div class="miNuvens" id="miNuvens"></div><div class="miLotes" id="miLotes"></div><div class="miBolhas" id="miBolhas"></div><div class="miNoite" id="miNoite"></div></div></div>
+      <div class="miChao ${pintar ? 'on' : ''}" id="miChao">${PALETA.map(k => `<button data-brush="${k}" class="${pintar === k ? 'sel' : ''}"><i style="background-image:url(${A('mi/' + CHAO[k][2])})"></i><span>${CHAO[k][0]}</span><small>${CHAO[k][1] ? '🪙' + CHAO[k][1] + '/cél.' : 'grátis'}</small></button>`).join('')}</div>
+      <div class="miBarra"><button class="btn peq ${painel ? 'laranja' : ''}" data-a="loja">🛍️ Loja</button><button class="btn peq ${pintar ? 'laranja' : 'azul'}" data-a="chao">🛤️ Caminhos</button><button class="btn peq verde" data-a="terra">🌍 Terra</button><button class="btn peq ${noite ? 'laranja' : 'cinza'}" data-a="noite">${noite ? '☀️ Dia' : '🌙 Noite'}</button><button class="btn peq azul miMM" data-a="menos" ${sel ? '' : 'disabled'} aria-label="Diminuir peça">➖</button><button class="btn peq azul miMM" data-a="mais" ${sel ? '' : 'disabled'} aria-label="Aumentar peça">➕</button><button class="btn peq cinza" data-a="guardar" ${semGuardar(sel) ? 'disabled' : ''} aria-label="Guardar peça no inventário">🗑</button></div>
       <div class="miPainel ${painel ? 'on' : ''}" id="miPainel"></div>`;
     vista = document.getElementById('miVista'); vista.style.filter = noite ? 'brightness(.5) saturate(.9) hue-rotate(8deg)' : ''; mundo = document.getElementById('miMundo'); cv = document.getElementById('miCv');
     cv.width = WW; cv.height = HH; cv.style.width = WW + 'px'; cv.style.height = HH + 'px'; ctx = cv.getContext('2d');
     mundo.style.width = WW + 'px'; mundo.style.height = HH + 'px';
-    if (antes) { tx = antes.tx; ty = antes.ty; z = antes.z; } else { z = Math.min(1, (vista.clientWidth - 12) / (LOTE * TW)); const cc = 2 * LOTE + LOTE / 2; tx = vista.clientWidth / 2 - PX(cc, cc) * z; ty = vista.clientHeight / 2 - PY(cc, cc) * z; }
-    aplica(); carregar(() => { desenha(); carregaRuas(); }); camada(); nuvens(); balaoLotes(); lojaPainel(); noiteFx();
-    el.onclick = ev => { const b = ev.target.closest('button'); if (!b) return; const a = b.dataset.a; if (b.dataset.brush) { pintar = pintar === b.dataset.brush ? null : b.dataset.brush; montar(true); return; }
+    if (antes) { tx = antes.tx; ty = antes.ty; z = antes.z; } else { z = Math.min(1, (vista.clientWidth - 12) / (LOTE * TW) * 1.4); const cc = 2 * LOTE + LOTE / 2; tx = vista.clientWidth / 2 - PX(cc, cc) * z; ty = vista.clientHeight / 2 - PY(cc, cc) * z; }
+    aplica(); carregar(() => { desenha(); carregaRuas(); }); camada(); nuvens(); balaoLotes(); lojaPainel(); noiteFx(); hud(); ferrChip(); clearInterval(relogio); relogio = setInterval(ticar, 1000);
+    el.onclick = ev => { const b = ev.target.closest('button'); if (!b) return; const a = b.dataset.a; if (b.dataset.f) { som('click'); RRFaz.agir(b.dataset.f); return; } if (b.dataset.brush) { pintar = pintar === b.dataset.brush ? null : b.dataset.brush; ferr = null; montar(true); return; }
       som('click');
       if (a === 'sair') fechar();
-      else if (a === 'loja') { painel = !painel; if (painel) pintar = null; montar(true); }
-      else if (a === 'chao') { pintar = pintar ? null : 'g'; painel = false; montar(true); }
+      else if (a === 'loja') { painel = !painel; if (painel) { pintar = null; ferr = null; } montar(true); }
+      else if (a === 'chao') { pintar = pintar ? null : 'g'; painel = false; ferr = null; montar(true); }
       else if (a === 'terra') { const b2 = document.querySelector('.miLote'); if (!b2) { toast('Você já comprou todas as terras!'); } else { const bx = parseFloat(b2.style.left), by = parseFloat(b2.style.top); tx = vista.clientWidth / 2 - bx * z; ty = vista.clientHeight / 2 - by * z; limita(); aplica(); toast('Toque no balão verde para comprar esta terra.'); } }
       else if (a === 'noite') { noite = !noite; montar(true); }
+      else if (a === 'ferrx') { ferr = null; ferrChip(); }
       else if ((a === 'mais' || a === 'menos') && sel) { const it = mi().itens.find(o => o.u === sel); if (it) { it.s = Math.max(.4, Math.min(2.6, +((it.s || 1) * (a === 'mais' ? 1.12 : 1 / 1.12)).toFixed(3))); guardar(); camada(); } }
       else if (a === 'guardar' && sel) { const g0 = mi().itens.find(o => o.u === sel); if (g0 && CAT[g0.id]) { mi().tem[g0.id] = 1; toast('Guardada no inventário! Reponha pela Loja > Colocar.'); } mi().itens = mi().itens.filter(o => o.u !== sel); sel = null; guardar(); montar(true); }
       else if (a === 'nome') { const n = prompt('Nome da ilha (só você vê):', mi().nome); if (n && n.trim()) { mi().nome = n.trim().slice(0, 22); guardar(); montar(true); } }
@@ -198,13 +199,32 @@
       else if (b.dataset.buy) comprar(b.dataset.buy); else if (b.dataset.put) colocar(b.dataset.put); else if (b.dataset.lote) comprarLote(b.dataset.lote); };
     gestos();
   }
-  let cat = 'casas';
+  let cat = 'faz', ferr = null, relogio = 0, sigC = '';
+  const semGuardar = u => { if (!u) return true; if (String(u).startsWith('@')) return true; const o = mi().itens.find(x => x.u === u); return !o || o.id.indexOf('faz_') === 0; };
+  const hud = () => { const h = document.getElementById('miHud'); if (h) h.innerHTML = RRFaz.hudHtml(); const bp = document.getElementById('miBPed'), bc = document.getElementById('miBCol'); if (bp) bp.classList.toggle('al', RRFaz.entregaveis() > 0); if (bc) bc.classList.toggle('al', RRFaz.prontos() > 0); };
+  const ferrChip = () => { const f = document.getElementById('miFerr'); if (!f) return; if (!ferr) { f.innerHTML = ''; f.className = 'miFerr'; return; } f.className = 'miFerr on'; f.innerHTML = (ferr.t === 'campo' ? `Toque na grama para criar campos (🪙 ${mi().faz ? 20 + 10 * Math.max(0, Object.keys(mi().faz.campos).length - 6) : 20} cada)` : `Plantando ${RRFaz.PROD[ferr.cul].e} ${RRFaz.PROD[ferr.cul].n}: toque nos campos vazios`) + ' <button data-a="ferrx">✕</button>'; };
+  /* plantas e avisos dos campos: um elemento por campo ocupado, na mesma pilha de profundidade das peças */
+  function camposDom(forca) {
+    const P = document.getElementById('miPecas'); if (!P || !mi().faz) return; const ks = Object.keys(mi().faz.campos).filter(k => mi().faz.campos[k]);
+    const sg = ks.map(k => { const e = RRFaz.est(k); return k + e.st + (e.st === 'cresce' ? (e.pct < .4 ? 0 : 1) : ''); }).join('|');
+    if (forca || sg !== sigC) { sigC = sg; P.querySelectorAll('.miCampo').forEach(x => x.remove());
+      ks.forEach(k => { const [c, r] = k.split(',').map(Number), e = RRFaz.est(k), pr = RRFaz.PROD[e.c.c], est = e.st === 'pronto' ? 2 : e.pct < .4 ? 0 : 1, em = est === 0 ? '🌱' : est === 1 ? '🌿' : pr.e, d = document.createElement('div');
+        d.className = 'miCampo ' + (e.st === 'pronto' ? 'pronto' : ''); d.dataset.k = k; d.innerHTML = RRFaz.icone(e.c.c + '-' + est, em) + (e.st === 'pronto' ? '<u>✔</u>' : '<i><b></b></i>');
+        d.style.cssText = `left:${PX(c + .5, r + .5)}px;top:${PY(c + .5, r + .5) + 6}px;z-index:${Math.round((c + r + 1) * 10) - 1}`; P.appendChild(d); }); }
+    P.querySelectorAll('.miCampo:not(.pronto)').forEach(d => { const e = RRFaz.est(d.dataset.k), b = d.querySelector('i b'); if (b && e.st === 'cresce') b.style.width = Math.round(e.pct * 100) + '%'; });
+  }
+  function ticar() { if (!el) return; camposDom(false); hud(); RRFaz.tick(); document.querySelectorAll('.miFaz').forEach(d => { const o = mi().itens.find(x => x.u === +d.dataset.u); d.classList.toggle('alerta', !!(o && RRFaz.alerta(o))); }); }
+  RRFaz.ligar({ raiz: () => el, refresh: () => { hud(); camposDom(false); ticar(); renderTopo(); }, redesenha: () => { desenha(); camposDom(true); },
+    zoom: () => z, pos: (c, r) => [PX(c, r), PY(c, r)], bolhas: () => document.getElementById('miBolhas'), ferr: () => ferr, setFerr: f => { ferr = f; pintar = null; painel = false; montar(true); },
+    gramaLivre: (c, r) => tipo(c, r) === 'g' && !mi().itens.some(o => o.id[0] !== '@' && Math.abs(o.x - c - .5) < .6 && Math.abs(o.y - r - .5) < .6),
+    centro: () => { const r = vista.getBoundingClientRect(); return INV((r.width / 2 - tx) / z, (r.height / 2 - ty) / z); }, fechaLoja: () => { painel = false; montar(true); },
+    voa: (k, txt) => { const [c, r] = k.split(',').map(Number), d = document.createElement('div'); d.className = 'miVoa'; d.textContent = txt; d.style.cssText = `left:${PX(c + .5, r + .5)}px;top:${PY(c + .5, r + .5) - 10}px`; const B = document.getElementById('miBolhas'); if (B) { B.appendChild(d); setTimeout(() => d.remove(), 1100); } } });
   const aplica = () => { if (mundo) mundo.style.transform = `translate(${tx}px,${ty}px) scale(${z})`; };
   function limita() { const vw = vista.clientWidth, vh = vista.clientHeight, W = WW * z, H2 = HH * z; tx = Math.min(vw * .6, Math.max(vw * .4 - W, tx)); ty = Math.min(vh * .6, Math.max(vh * .4 - H2, ty)); }
   function camada() {
     const P = document.getElementById('miPecas'); if (!P) return; P.innerHTML = '';
     mi().itens.slice().sort((a, b) => a.y - b.y).forEach(o => { const e = itemEl(o); if (e) P.appendChild(e); });
-    noiteFx();
+    camposDom(true); noiteFx();
   }
   function noiteFx() {
     const Nz = document.getElementById('miNoite'); if (!Nz) return; Nz.className = 'miNoite' + (noite ? ' on' : ''); Nz.innerHTML = '';
@@ -239,28 +259,28 @@
   }
 
   /* ---------- gestos: arrastar a tela, zoom, mover peças e pintar o chão ---------- */
-  function botoes(on, char) { const q = k => el.querySelector('[data-a=' + k + ']'); ['menos', 'mais'].forEach(k => { const b = q(k); if (b) b.disabled = !on; }); const g = q('guardar'); if (g) g.disabled = !on || !!char; }
+  function botoes(on, char) { const q = k => el.querySelector('[data-a=' + k + ']'); ['menos', 'mais'].forEach(k => { const b = q(k); if (b) b.disabled = !on; }); const g = q('guardar'); if (g) g.disabled = !on || !!char || semGuardar(sel); }
   function gestos() {
-    const ptr = new Map(); let modo = null, ref = null, item = null, pinch = null, custo = 0, avisou = false;
+    const ptr = new Map(); let modo = null, ref = null, item = null, pinch = null, custo = 0, avisou = false, ini = [0, 0], moveu = false;
     const mundoXY = (e) => { const r = vista.getBoundingClientRect(); return INV((e.clientX - r.left - tx) / z, (e.clientY - r.top - ty) / z); };
-    const pinta1 = (e) => { const [x, y] = mundoXY(e), c = Math.floor(x), r = Math.floor(y); if (!dono(c, r)) return; const k = c + ',' + r, atual = tipo(c, r), b = pintar;
+    const pinta1 = (e) => { const [x, y] = mundoXY(e), c = Math.floor(x), r = Math.floor(y); if (!dono(c, r) || r === RRFaz.ROAD || tipo(c, r) === 'k') return; const k = c + ',' + r, atual = tipo(c, r), b = pintar;
       if (atual === b || (b === 'g' && !(mi().chao || {})[k])) return; const pr = CHAO[b][1]; if (pr && S.moedas < pr) { if (!avisou) { avisou = true; som('erro'); toast('Moedas insuficientes para pintar mais ruas.'); } return; }
       S.moedas -= pr; custo += pr; mi().chao = mi().chao || {}; if (b === 'g') delete mi().chao[k]; else mi().chao[k] = b; if (!redes) redes = requestAnimationFrame(() => { redes = 0; desenha(); }); };
-    vista.onpointerdown = e => { if (e.target.closest('.miLote')) return; vista.setPointerCapture(e.pointerId); ptr.set(e.pointerId, [e.clientX, e.clientY]);
+    vista.onpointerdown = e => { if (e.target.closest('.miLote') || e.target.closest('.miBolha')) return; vista.setPointerCapture(e.pointerId); ptr.set(e.pointerId, [e.clientX, e.clientY]);
       if (ptr.size === 2) { const [a, b] = [...ptr.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), z, cx: (a[0] + b[0]) / 2, cy: (a[1] + b[1]) / 2 }; modo = 'pinch'; return; }
-      const it = e.target.closest('.miIt');
-      if (pintar && !it) { modo = 'pintar'; custo = 0; avisou = false; pinta1(e); return; }
+      const it = ferr ? null : e.target.closest('.miIt');
+      if (pintar && !it) { modo = 'pintar'; custo = 0; avisou = false; pinta1(e); return; }          // um toque = um pedaço (não pinta arrastando)
       if (it) { const u = +it.dataset.u; sel = u; item = mi().itens.find(o => o.u === u); document.querySelectorAll('.miIt').forEach(x => x.classList.toggle('sel', +x.dataset.u === sel)); botoes(true, item.id[0] === '@');
-        const [x, y] = mundoXY(e); ref = [x - item.x, y - item.y]; modo = 'item'; it.classList.add('pega'); return; }
+        const [x, y] = mundoXY(e); ref = [x - item.x, y - item.y]; modo = 'item'; ini = [e.clientX, e.clientY]; moveu = false; it.classList.add('pega'); return; }
       if (sel) { sel = null; document.querySelectorAll('.miIt.sel').forEach(x => x.classList.remove('sel')); botoes(false); }
-      modo = 'pan'; ref = [e.clientX - tx, e.clientY - ty]; };
+      modo = 'pan'; ref = [e.clientX - tx, e.clientY - ty]; ini = [e.clientX, e.clientY]; moveu = false; };
     vista.onpointermove = e => { if (!ptr.has(e.pointerId)) return; ptr.set(e.pointerId, [e.clientX, e.clientY]);
       if (modo === 'pinch' && ptr.size >= 2) { const [a, b] = [...ptr.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), nz = Math.max(.3, Math.min(2.4, pinch.z * d / pinch.d)), r = vista.getBoundingClientRect(), px = pinch.cx - r.left, py = pinch.cy - r.top; tx = px - (px - tx) * nz / z; ty = py - (py - ty) * nz / z; z = nz; limita(); aplica(); return; }
-      if (modo === 'pan') { tx = e.clientX - ref[0]; ty = e.clientY - ref[1]; limita(); aplica(); }
-      else if (modo === 'pintar') pinta1(e);
-      else if (modo === 'item' && item) { const [x, y] = mundoXY(e); item.x = Math.max(.5, Math.min(N - .5, x - ref[0])); item.y = Math.max(.5, Math.min(N - .5, y - ref[1])); const t = document.querySelector(`.miIt[data-u="${item.u}"]`); if (t) { t.style.left = PX(item.x, item.y) + 'px'; t.style.top = PY(item.x, item.y) + 'px'; t.style.zIndex = Math.round((item.x + item.y) * 10); } } };
+      if (modo === 'pan') { if (Math.hypot(e.clientX - ini[0], e.clientY - ini[1]) > 8) moveu = true; tx = e.clientX - ref[0]; ty = e.clientY - ref[1]; limita(); aplica(); }
+            else if (modo === 'item' && item) { if (Math.hypot(e.clientX - ini[0], e.clientY - ini[1]) > 8) moveu = true; const [x, y] = mundoXY(e); item.x = Math.max(.5, Math.min(N - .5, x - ref[0])); item.y = Math.max(.5, Math.min(N - .5, y - ref[1])); const t = document.querySelector(`.miIt[data-u="${item.u}"]`); if (t) { t.style.left = PX(item.x, item.y) + 'px'; t.style.top = PY(item.x, item.y) + 'px'; t.style.zIndex = Math.round((item.x + item.y) * 10); } } };
     const fim = e => { ptr.delete(e.pointerId); if (modo === 'pinch') { if (ptr.size < 2) modo = null; return; }
-      if (modo === 'item') { document.querySelectorAll('.miIt.pega').forEach(x => x.classList.remove('pega')); noiteFx(); guardar(); } if (modo === 'pintar') { guardar(); renderTopo(); } modo = null; item = null; };
+      if (modo === 'item') { document.querySelectorAll('.miIt.pega').forEach(x => x.classList.remove('pega')); noiteFx(); guardar(); if (!moveu && item && item.id.indexOf('faz_') === 0) RRFaz.abrirBld(item); }
+      if (modo === 'pan') { if (!moveu) { const [x, y] = mundoXY(e), c = Math.floor(x), r = Math.floor(y); RRFaz.fechaBolha(); if (ferr && ferr.t === 'campo') RRFaz.comprarCampo(c, r); else if (mi().faz && mi().faz.campos[c + ',' + r] !== undefined) RRFaz.toque(c, r); } } if (modo === 'pintar') { guardar(); renderTopo(); } modo = null; item = null; };
     vista.onpointerup = vista.onpointercancel = fim;
     vista.onwheel = e => { e.preventDefault(); const nz = Math.max(.3, Math.min(2.4, z * (e.deltaY < 0 ? 1.12 : 1 / 1.12))), r = vista.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top; tx = px - (px - tx) * nz / z; ty = py - (py - ty) * nz / z; z = nz; limita(); aplica(); };
   }
@@ -269,6 +289,7 @@
   function lojaPainel() {
     const P = document.getElementById('miPainel'); if (!P || !painel) return;
     const ids = Object.keys(CAT).filter(i => CAT[i][1] === cat);
+    if (cat === 'faz') { P.innerHTML = `<div class="miAbas">${CATS.map(([k, n]) => `<button data-cat="${k}" class="${k === cat ? 'sel' : ''}">${n}</button>`).join('')}<button data-a="loja" style="background:#e2663f;color:#fff;border-color:#b9381f">✕</button><span class="miSaldo">🪙 ${S.moedas} · 💎 ${S.cristais || 0}</span></div>` + RRFaz.lojaHtml(); return; }
     P.innerHTML = `<div class="miAbas">${CATS.map(([k, n]) => `<button data-cat="${k}" class="${k === cat ? 'sel' : ''}">${n}</button>`).join('')}<button data-a="loja" style="background:#e2663f;color:#fff;border-color:#b9381f">✕</button><span class="miSaldo">🪙 ${S.moedas} · 💎 ${S.cristais}</span></div>
       <div class="miGrade">${ids.length ? ids.map(id => { const c = CAT[id], tem = mi().tem[id], req = c[6];
         const bt = tem ? `<button class="btn peq" data-put="${id}">Colocar</button>` : req === 99 ? '<small>🏆 Prêmio do campeonato</small>' : req ? `<small>🔒 Cumpra ${req} missões (${Math.min(ms(), req)}/${req})</small>`
@@ -279,7 +300,7 @@
     S.moedas -= c[4] || 0; S.cristais -= c[5] || 0; mi().tem[id] = 1; guardar(); som('construir'); renderTopo(); toast('Comprado! Toque em Colocar.'); montar(true); }
   function colocar(id) { const u = (mi().prox = (mi().prox || 4) + 1), r = vista.getBoundingClientRect(), [x, y] = INV((r.width / 2 - tx) / z, (r.height / 2 - ty) / z);
     mi().itens.push({ u, id, x, y }); sel = u; painel = false; guardar(); som('coletar'); montar(true); toast('Arraste a peça para onde quiser!'); }
-  function fechar() { if (el) { el.remove(); el = null; vista = mundo = cv = ctx = null; } sel = null; pintar = null; painel = false; if (typeof renderReino === 'function') renderReino(); }
+  function fechar() { clearInterval(relogio); RRFaz.fechaModal(); ferr = null; if (el) { el.remove(); el = null; vista = mundo = cv = ctx = null; } sel = null; pintar = null; painel = false; if (typeof renderReino === 'function') renderReino(); }
 
   window.RRMinhaIlha = { abrir, liberada, MIN, ms, premiar: id => { if (S.mi) { S.mi.tem[id] = 1; guardar(); } else { S.miPre = S.miPre || {}; S.miPre[id] = 1; guardar(); } } };
   const st = document.createElement('style'); st.textContent = `
@@ -303,5 +324,28 @@
 .miGrade{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}.miCard{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 4px 8px;border-radius:14px;background:#fffdf4;border:3px solid #c98a00;text-align:center}.miCard img{height:66px;object-fit:contain}.miCard b{font-size:12px;color:#4a2a00;line-height:1.1}.miCard small{font-size:11px;font-weight:900;color:#7a2a2a}.miCard.lock img{filter:grayscale(.8) brightness(.9)}.miVazio{grid-column:1/-1;text-align:center;font-weight:800;color:#6a4a10}
 .miNovo{margin:auto;width:min(92vw,520px);padding:16px;border-radius:24px;background:linear-gradient(#fff6d8,#f0dca8);border:5px solid #c98a00;text-align:center;color:#4a2a00}.miNovo h2{margin:0 0 4px;font:400 26px "Lilita One","Nunito",sans-serif;color:#7a1626}
 #miNome{width:100%;box-sizing:border-box;padding:10px;border-radius:12px;border:3px solid #c98a00;font:900 20px "Nunito",sans-serif;text-align:center}.miSug{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0}.miSug button{padding:4px 10px;border-radius:12px;border:2px solid #c98a00;background:#fff;font-weight:800;font-size:13px}.miAviso{font-size:12px;font-weight:800;margin:4px}`;
-  document.head.appendChild(st);
+  st.textContent += `
+.miHud{position:absolute;top:calc(max(10px,env(safe-area-inset-top)) + 54px);left:50%;transform:translateX(-50%);z-index:5;display:flex;gap:6px;flex-wrap:wrap;justify-content:center;max-width:96vw;pointer-events:none}
+.miHud span{padding:3px 9px;border-radius:12px;background:rgba(10,30,70,.78);border:2px solid #ffcf3f;color:#fff;font:900 13px "Nunito",sans-serif;white-space:nowrap}
+.miNv{display:flex;align-items:center;gap:5px}.miNv i{display:block;width:44px;height:8px;border-radius:5px;background:#12306a;overflow:hidden}.miNv b{display:block;height:100%;background:#5fd33c}
+.miFerr{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:6;display:none;align-items:center;gap:8px;padding:6px 12px;border-radius:14px;background:#2c9a14;border:3px solid #ffcf3f;color:#fff;font:900 13px "Nunito",sans-serif;text-align:center;max-width:92vw}.miFerr.on{display:flex}.miFerr button{width:28px;height:28px;border-radius:50%;border:2px solid #fff;background:#e2663f;color:#fff;font-weight:900}
+.miLado{position:absolute;right:6px;top:34%;z-index:5;display:flex;flex-direction:column;gap:6px}
+.miLado button{display:flex;flex-direction:column;align-items:center;width:54px;padding:4px 0;border-radius:14px;border:3px solid #ffcf3f;background:linear-gradient(#2a4f9a,#13306a);color:#fff;font-size:22px;line-height:1.1}.miLado small{font:900 9px "Nunito",sans-serif}
+.miLado button.al{animation:miPula2 1s ease-in-out infinite;border-color:#fff;box-shadow:0 0 12px #ffe97a}@keyframes miPula2{50%{transform:scale(1.1)}}
+.miCampo{position:absolute;transform:translate(-50%,-70%);pointer-events:none;text-align:center;font-size:30px;line-height:1;filter:drop-shadow(0 2px 1px rgba(0,0,0,.35))}
+.miCampo .fI{width:64px;display:block}.miCampo i{display:block;width:34px;height:5px;margin:2px auto 0;border-radius:3px;background:rgba(0,0,0,.45);overflow:hidden}.miCampo i b{display:block;height:100%;width:0;background:#7be04a}
+.miCampo.pronto{animation:miSalta .9s ease-in-out infinite}.miCampo u{position:absolute;right:-8px;top:-6px;font-size:13px;text-decoration:none;background:#2c9a14;color:#fff;border-radius:50%;width:18px;height:18px;line-height:18px;font-weight:900}@keyframes miSalta{50%{transform:translate(-50%,-82%)}}
+.miFaz{text-align:center;line-height:1}.miFaz .fE{display:block}.miFaz .fI{width:100%;display:block}.miFaz small{display:block;font:900 11px "Nunito",sans-serif;color:#fff;background:rgba(0,0,0,.5);border-radius:8px;padding:1px 6px;margin:2px auto 0;width:max-content;max-width:100%}
+.miFaz.alerta::after{content:"!";position:absolute;right:-4px;top:-8px;width:22px;height:22px;border-radius:50%;background:#ffd23a;border:2px solid #d4351f;color:#d4351f;font:900 15px/18px "Nunito",sans-serif;animation:miSalta 1s infinite}
+.miBolhas{position:absolute;inset:0;pointer-events:none;z-index:40}
+.miBolha{position:absolute;pointer-events:auto;padding:7px 9px;border-radius:14px;background:#fff6d8;border:3px solid #c98a00;color:#4a2a00;font:900 13px "Nunito",sans-serif;text-align:center;display:flex;flex-direction:column;gap:5px;white-space:nowrap}.miBolha div{display:flex;gap:3px}.miBolha .btn{font-size:12px!important;padding:4px 6px!important;height:auto!important;min-height:0!important;width:auto!important}
+.miVoa{position:absolute;transform:translate(-50%,-50%);font:400 22px "Lilita One",sans-serif;color:#fff;text-shadow:0 2px 0 #14500a,0 0 6px #14500a;animation:miSobe 1.1s ease-out forwards;pointer-events:none}@keyframes miSobe{to{transform:translate(-50%,-90px);opacity:0}}
+#miModal{position:absolute;inset:0;z-index:20;background:rgba(0,20,50,.5);display:flex;align-items:center;justify-content:center;touch-action:auto}
+.miMc{position:relative;width:min(94vw,480px);max-height:82vh;overflow:auto;padding:14px 12px 12px;border-radius:22px;background:linear-gradient(#fff6d8,#f0dca8);border:5px solid #c98a00;color:#4a2a00;font-weight:800}.miMc h3{margin:0 30px 8px 0;font:400 24px "Lilita One","Nunito",sans-serif;color:#7a1626}
+.miMx{position:absolute;right:8px;top:8px;width:34px;height:34px;border-radius:50%;border:3px solid #ffcf3f;background:linear-gradient(#e2663f,#b9381f);color:#fff;font-weight:900}
+.fRow{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:6px 0;flex-wrap:wrap}.fChips{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0 8px}.fChip{padding:3px 9px;border-radius:12px;background:#fff;border:2px solid #c98a00;font-weight:900;font-size:14px;color:#4a2a00}.fChip.ok{background:#c9f2b4;border-color:#2c9a14}.fChip.bt{font-family:inherit}
+.fCard{padding:8px;margin:6px 0;border-radius:14px;background:#fffdf4;border:3px solid #c98a00;display:flex;flex-direction:column;gap:5px;align-items:center;text-align:center}.fCard small{font-size:12px}.fCard.vazio{color:#a08040;opacity:.7}.fCard.trava{filter:grayscale(.8)}
+.fGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px}.fGrid .fCard{margin:0}.fDica{font-size:12px;opacity:.8;margin:6px 0}.miEm{font-size:38px;line-height:1.2}
+`;
+document.head.appendChild(st);
 })();
