@@ -891,6 +891,20 @@ function anunciarLiberacoes(depois) {
 const cv = $('tab'), cx = cv.getContext('2d'), fxc = $('fxTop'), fx2 = fxc.getContext('2d');
 let G = null, faseL = 0, cel = 48, PAD = 10, dpr = 1, W = 0, Hh = 0, fundoTab = null;
 let fx = null;
+
+/* som de raio: estalos elétricos + zumbido que sobe, gerado na hora (não precisa de arquivo) */
+let ctxRaio = null;
+function somRaio(n) {
+  try {
+    if (S.mudo || S.som === 0 || S.efeitos === 0) return;
+    ctxRaio = ctxRaio || new (window.AudioContext || window.webkitAudioContext)(); const c = ctxRaio, t0 = c.currentTime;
+    const gan = c.createGain(); gan.gain.setValueAtTime(.0001, t0); gan.gain.exponentialRampToValueAtTime(.35, t0 + .03); gan.gain.exponentialRampToValueAtTime(.0001, t0 + .75); gan.connect(c.destination);
+    const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(180, t0); o.frequency.exponentialRampToValueAtTime(1400, t0 + .5); const og = c.createGain(); og.gain.value = .25; o.connect(og).connect(gan); o.start(t0); o.stop(t0 + .75);
+    const len = c.sampleRate * .75, buf = c.createBuffer(1, len, c.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) { const env = Math.pow(1 - i / len, 1.5); d[i] = (Math.random() * 2 - 1) * env * (Math.random() < .12 + n * .01 ? 1 : .15); }
+    const ns = c.createBufferSource(); ns.buffer = buf; const hp = c.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 1800; ns.connect(hp).connect(gan); ns.start(t0);
+  } catch (e) {}
+}
 const novoFx = () => ({ dying: [], part: [], beams: [], booms: [], zaps: [], flies: [], textos: [], voos: [], flashes: [], tiros: [] });
 fx = novoFx();
 let settleRes = [], ultimaAcao = 0, refSel = null, selCel = null, arrasto = null, hintPar = null, tremor = 0, tremorF = 0;
@@ -1057,7 +1071,7 @@ const Hk = {
   troll: () => { hudSujo = true; som('troll-dano'); const t = document.querySelector('#castelo .vilaoGrande'); if (t) { t.classList.remove('dano'); void t.offsetWidth; t.classList.add('dano'); } trollFase(); },
   beam: (d, r, c) => { fx.beams.push({ d, r, c, t: agora() }); tremor = agora(); tremorF = 3; },
   boom: (r, c, R) => { fx.booms.push({ r, c, R, t: agora() }); tremor = agora(); tremorF = 4 + R; for (let i = 0; i < 18 + R * 6; i++) { const a = Math.random() * 6.28, v = 4 + Math.random() * (5 + R * 2); fx.part.push({ x: c + .5, y: r + .5, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 2, t: agora(), col: ['#ffe14d', '#ff9a2f', '#ff4d2e', '#fff'][i % 4], r: .06 + Math.random() * .1, estrela: i % 3 === 0 }); } },
-  zap: (from, ts) => fx.zaps.push({ f: from, ts: ts.slice(), t: agora() }),
+  zap: (from, ts) => { fx.zaps.push({ f: from, ts: ts.slice(), t: agora() }); somRaio(Math.min(ts.length, 12)); },
   fly: (a, b, kind) => new Promise(res => fx.flies.push({ a, b, kind, t: agora(), res })),
   float: (t, c) => fx.textos.push({ t, x: c.c + .5, y: c.r + .5, t0: agora() }),
   cascade: n => {
@@ -1394,18 +1408,24 @@ function desenhar(t) {
     x.strokeStyle = `rgba(255,255,255,${1 - k})`; x.lineWidth = cel * .18 * (1 - k); x.beginPath(); x.arc(cxp, cyp, R * k * 1.1, 0, 7); x.stroke();
     x.restore();
   }
-  // raios da Bola da Amizade
+  // raios da Bola da Amizade: arcos elétricos azul-violeta com brilho, um depois do outro, e faíscas onde a peça se transforma
   for (let i = fx.zaps.length - 1; i >= 0; i--) {
-    const z = fx.zaps[i], k = (t - z.t) / 480; if (k >= 1) { fx.zaps.splice(i, 1); continue; }
-    x.save(); x.globalAlpha = 1 - k * k; x.lineWidth = 3; x.strokeStyle = '#fff'; x.shadowColor = '#d38bff'; x.shadowBlur = 14; x.lineJoin = 'round';
+    const z = fx.zaps[i], DUR = 760, k = (t - z.t) / DUR; if (k >= 1) { fx.zaps.splice(i, 1); continue; }
     const x0 = (z.f.c + .5) * cel, y0 = (z.f.r + .5) * cel;
-    for (const y of z.ts) {
-      const x1 = (y.c + .5) * cel, y1 = (y.r + .5) * cel;
-      x.beginPath(); x.moveTo(x0, y0);
-      for (let s = 1; s < 6; s++) { const f = s / 6; x.lineTo(x0 + (x1 - x0) * f + (Math.random() - .5) * cel * .35, y0 + (y1 - y0) * f + (Math.random() - .5) * cel * .35); }
-      x.lineTo(x1, y1); x.stroke();
-      x.fillStyle = '#fff'; x.beginPath(); x.arc(x1, y1, cel * .18 * (1 - k), 0, 7); x.fill();
-    }
+    x.save(); x.globalCompositeOperation = 'lighter'; x.lineJoin = 'round'; x.lineCap = 'round';
+    // clarão na bola
+    const fl = Math.max(0, 1 - k * 2.2); if (fl > 0) { const gr = x.createRadialGradient(x0, y0, 0, x0, y0, cel * 1.6); gr.addColorStop(0, `rgba(255,255,255,${fl * .7})`); gr.addColorStop(.4, `rgba(170,110,255,${fl * .35})`); gr.addColorStop(1, 'rgba(120,80,255,0)'); x.fillStyle = gr; x.beginPath(); x.arc(x0, y0, cel * 1.6, 0, 7); x.fill(); }
+    z.ts.forEach((y, n) => {
+      const ini = Math.min(.45, n * .035), kk = (k - ini) / (1 - ini); if (kk <= 0 || kk >= 1) return;
+      const x1 = (y.c + .5) * cel, y1 = (y.r + .5) * cel, dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L, al = Math.min(1, (1 - kk) * 2.2);
+      for (const [lw, col, bl] of [[cel * .15, 'rgba(90,60,230,.28)', 14], [cel * .06, 'rgba(90,170,255,.8)', 8], [cel * .022, '#eaf6ff', 3]]) {
+        x.lineWidth = lw; x.strokeStyle = col; x.shadowColor = '#9b6cff'; x.shadowBlur = bl; x.globalAlpha = al; x.beginPath(); x.moveTo(x0, y0);
+        for (let s = 1; s < 8; s++) { const f = s / 8, off = (Math.random() - .5) * cel * .55 * Math.sin(f * Math.PI); x.lineTo(x0 + dx * f + nx * off, y0 + dy * f + ny * off); }
+        x.lineTo(x1, y1); x.stroke();
+      }
+      x.globalAlpha = al; x.fillStyle = '#fff'; x.shadowBlur = 16; x.beginPath(); x.arc(x1, y1, cel * (.06 + .16 * (1 - kk)), 0, 7); x.fill();
+      x.strokeStyle = '#ffe97a'; x.lineWidth = 2; for (let q = 0; q < 4; q++) { const ang = q * Math.PI / 2 + kk * 3; x.beginPath(); x.moveTo(x1 + Math.cos(ang) * cel * .1, y1 + Math.sin(ang) * cel * .1); x.lineTo(x1 + Math.cos(ang) * cel * (.25 + .3 * kk), y1 + Math.sin(ang) * cel * (.25 + .3 * kk)); x.stroke(); }
+    });
     x.restore();
   }
   for (let i = fx.flies.length - 1; i >= 0; i--) {
