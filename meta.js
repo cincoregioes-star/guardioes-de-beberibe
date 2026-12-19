@@ -212,5 +212,5 @@
   }
   const dicaSecreta = id => { const F = FASE(id), r = F.req || {}; const c = r.conq && CONQUISTAS.find(x => x.id === r.conq); return c ? `Pista: ${c.desc.replace(' (Revela uma fase secreta!)', '')}` : textoReq(F); };
 
-  root.RRMeta = { MED_SVG, iniciar, evento, conquistas, registrarFase, derrota, liberada, novasLiberacoes, textoReq, dicaSecreta, medalhaHtml, nomeMedalha, renderPremios, abrirAba, htmlEspeciais, missoes, HEROIS, retratoUrl, CONQUISTAS, fmtT, fmtN };
+  root.RRMeta = { missoes, MED_SVG, iniciar, evento, conquistas, registrarFase, derrota, liberada, novasLiberacoes, textoReq, dicaSecreta, medalhaHtml, nomeMedalha, renderPremios, abrirAba, htmlEspeciais, missoes, HEROIS, retratoUrl, CONQUISTAS, fmtT, fmtN };
 })(window);

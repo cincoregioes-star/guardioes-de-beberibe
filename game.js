@@ -24,7 +24,7 @@ const LOJA = [
   { k: 'aviao', nome: 'Avião de Papel', d: 'Solta 3 bombas no tabuleiro, de preferência nos obstáculos, sem gastar jogada.', preco: 350 }
 ];
 /* os reforços vão sendo apresentados pelo Mestre Ravi: a partir de qual fase cada um aparece */
-const REF_FASE = { foguete: 3, dinamite: 10, bola: 16, martelo: 8, ariete: 14, broca: 20, varinha: 28, aviao: 36 };
+const REF_FASE = { foguete: 3, dinamite: 11, bola: 21, martelo: 6, ariete: 16, broca: 31, varinha: 41, aviao: 51 };
 const refLiberado = k => S.prog >= (REF_FASE[k] || 1) - 1;
 const NOMES_REF = { aviao: 'Avião de Papel', foguete: 'Foguete', dinamite: 'Dinamite', bola: 'Bola da Amizade', martelo: 'Martelo', ariete: 'Aríete', broca: 'Broca', varinha: 'Varinha Mágica' };
 
@@ -318,7 +318,7 @@ function ajustarCena() {
 addEventListener('resize', () => { if (telaAtual === 'sReino') ajustarCena(); });
 function renderReino() {
   sincCons();
-  renderBtPasse(); renderBtRel(); iconeVolume();
+  renderBtPasse(); renderBtRel(); renderColEv(); iconeVolume();
   const i = S.vista, I = ILHAS[i];
   $('rNome').textContent = I.nome; $('rTema').textContent = `Ilha ${i + 1} de ${NI} · ${I.tema}`;
   $('ilAnt').disabled = i === 0; $('ilProx').disabled = i === NI - 1 || !ilhaLiberada(i + 1);
@@ -754,6 +754,21 @@ function renderBtRel() {
   b.classList.toggle('ativo', relAtivo());
 }
 setInterval(() => { if (telaAtual === 'sReino') renderBtRel(); }, 1000);
+
+/* coluna de botões redondos brilhantes na tela inicial: missões do dia, Passe do Guardião e Desafio Relâmpago (com timers e bolinhas de aviso) */
+function tempoAteMeiaNoite() { const a = new Date(), f = new Date(a); f.setHours(24, 0, 0, 0); const m = Math.floor((f - a) / 60000); return `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, '0')}m`; }
+function renderColEv() {
+  const el = $('colEv'); if (!el) return;
+  const M = RRMeta.missoes(), feitas = Object.keys(M.ok || {}).length, falta = M.lista.length - feitas, pr = passeProntos();
+  const bt = (id, cor, ic, rot, aviso, brilha) => `<button class="evBt ${cor}${brilha ? ' brilha' : ''}" data-ev="${id}"><span class="evAn"><span class="evIc">${ic}</span>${aviso ? `<i class="evAv">${aviso}</i>` : ''}</span><span class="evRot">${rot}</span></button>`;
+  const h = bt('missoes', 'verde', '📜', falta ? tempoAteMeiaNoite() : 'Prontas!', falta || '', falta > 0)
+    + bt('passe', 'roxo', CHAVE(34), pr ? 'Pegar!' : S.passe >= PASSE_PASSOS ? 'Completo' : `${S.chaves || 0}/${Math.min(PASSE_PASSOS, (S.passe || 0) + 1) * CHAVES_POR_PASSO}`, pr || '', pr > 0)
+    + bt('rel', 'laranja', RAIO(34), relAtivo() ? `${S.rel.vit}/${relMeta()} · ${relTempo()}` : 'Relâmpago', '', relAtivo());
+  if (el.dataset.h !== h) { el.dataset.h = h; el.innerHTML = h; }
+}
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.evBt'); if (!b) return; som('click'); const k = b.dataset.ev;
+  if (k === 'missoes') { RRMeta.abrirAba('missoes'); mostrar('sPremios'); } else if (k === 'passe') abrirPasse(); else abrirRel(); });
+setInterval(() => { if (telaAtual === 'sReino') renderColEv(); }, 1000);
 function abrirRel() {
   S.rel = S.rel || { ate: 0, vit: 0, nivel: 0 };
   const pr = relPremio(S.rel.nivel || 0), meta = relMeta();
@@ -839,6 +854,20 @@ function geloCor(img, k, c) {
   return geloCache[key];
 }
 let preSel = {};
+
+/* janela "Novo item desbloqueado!": reforços que chegam em fases fixas e obstáculos que aparecem pela primeira vez */
+const COMO_USAR = { foguete: 'Combine 4 peças iguais em linha e nasce um Foguete. Toque nele para limpar uma linha ou coluna inteira!', dinamite: 'Combine 5 peças em forma de L ou T e nasce uma Dinamite. Ela explode e limpa as peças ao redor!', bola: 'Combine 5 peças iguais em linha e nasce a Bola da Amizade. Troque-a com uma peça: raios eletrificam todas daquela cor!', martelo: 'Toque no Martelo e depois em qualquer peça ou obstáculo para quebrá-lo, sem gastar jogada.', ariete: 'O Aríete limpa uma linha inteira, sem gastar jogada.', broca: 'A Broca limpa uma coluna inteira, sem gastar jogada.', varinha: 'A Varinha Mágica cria 3 peças especiais no tabuleiro.', aviao: 'O Avião de Papel solta 3 bombas nos obstáculos, sem gastar jogada.' };
+function iconeRef(k, s) { return ({ foguete: 'rh', dinamite: 'din', bola: 'ball' })[k] ? `<img src="${URL_IC[{ foguete: 'rh', dinamite: 'din', bola: 'ball' }[k]]}" width="${s}" height="${s}" alt="">` : IC[k](s); }
+function novidadesDaFase(L, obsNovos) {
+  S.novid = S.novid || {}; const fila = [];
+  Object.keys(REF_FASE).forEach(k => { if (REF_FASE[k] - 1 === L && !S.novid[k] && L <= S.prog) fila.push({ id: k, ic: iconeRef(k, 120), nome: NOMES_REF[k], txt: COMO_USAR[k] }); });
+  (obsNovos || []).forEach(t => { const ic = (() => { try { return iconeMeta({ t: t === 'ob_caixa' ? 'caixa' : t }) } catch (e) { return ''; } })(); fila.push({ id: 'ob_' + t, ic, nome: RR_OB_INFO[t].nome, txt: RR_OB_INFO[t].dica }); });
+  const mostrar1 = () => {
+    const n = fila.shift(); if (!n) return; S.novid[n.id] = 1; guardar(); som('estrela');
+    janela(`<div class="novoItem"><div class="novoLuz"></div><div class="novoIc">${n.ic || '✨'}</div><h3>${n.nome}</h3><p>${n.txt}</p></div><div class="botoes"><button class="btn" data-a="ok">Entendi!</button></div>`, { rib: 'Novo item!', ribCor: 'verde', acao: () => { fecharJanela(); setTimeout(mostrar1, 250); } });
+  };
+  if (fila.length) setTimeout(mostrar1, 900);
+}
 let PRE_INFO = { html: '', dica: '' };
 function preFase(L) {
   const esp = typeof L === 'string', F = FASE(L), i = ilhaDeFase(L), T = esp ? TIPOS[F.tipo] : null;
@@ -1189,7 +1218,7 @@ function iniciarFase(L) {
   setTimeout(() => aviso('Prepare-se!'), 250); setTimeout(() => aviso(F.troll ? 'Derrote o Troll!' : 'Vamos começar!'), 1700);
   { const vistos = (S.obvistos = S.obvistos || []), novos = []; const vi = new Set(); for (const row of G.cells) for (const cc of row) { if (cc.block && RR_OB_INFO[cc.block.t]) vi.add(cc.block.t); if (cc.sub) vi.add(cc.sub); }
     vi.forEach(t => { if (!vistos.includes(t)) { vistos.push(t); novos.push(t); } });
-    if (novos.length) { guardar(); const t = novos[0]; setTimeout(() => toast(`Novo obstáculo: ${RR_OB_INFO[t].nome}. ${RR_OB_INFO[t].dica}`), 2600); } }
+    guardar(); novidadesDaFase(L, novos); }
   if (F.agua) setTimeout(() => toast('Faça a gota descer até o fogo da coluna dela!'), 1500);
   if (F.viral) setTimeout(() => toast('Quebre os celulares! Se passarem 3 jogadas sem quebrar nenhum, eles se multiplicam.'), 1500);
   if (F.torres) setTimeout(() => toast('Derrube as Torres da Fofoca para libertar os amigos presos!'), 1500);

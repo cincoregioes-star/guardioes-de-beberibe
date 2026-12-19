@@ -1177,3 +1177,34 @@ html.u3-painel_modal .card .preInner p[style*="24365f"],html.u3-painel_modal .ca
 .pre2 .preBts .btn.peq{font-size:15px;padding:6px 14px}
 .pre2 .linhaMetas{display:flex!important;flex-direction:row!important;flex-wrap:wrap;justify-content:center;gap:8px!important;align-items:flex-end}
 .pre2 .preBts .btn.peq{flex:1;height:auto!important;min-height:0!important;padding:8px 10px!important;font-size:15px}
+
+/* coluna de eventos: botões redondos e reluzentes, com timer e bolinha de aviso */
+#btPasse,#btRel{display:none!important}
+#colEv{position:absolute;left:8px;top:max(150px,22%);z-index:6;display:flex;flex-direction:column;gap:14px;pointer-events:none}
+.evBt{pointer-events:auto;position:relative;display:flex;flex-direction:column;align-items:center;gap:0;background:none;border:0;padding:0;cursor:pointer;font-family:"Lilita One","Nunito",sans-serif;width:74px}
+.evAn{position:relative;width:62px;height:62px;border-radius:50%;border:4px solid #ffd23f;display:flex;align-items:center;justify-content:center;overflow:visible;box-shadow:0 4px 0 #7d4a00,0 0 14px rgba(255,214,80,.75),inset 0 3px 6px rgba(255,255,255,.65),inset 0 -6px 8px rgba(0,0,0,.25)}
+.evBt.verde .evAn{background:radial-gradient(circle at 35% 28%,#a8ff6a,#2fb52a 55%,#0f7a1c)}
+.evBt.roxo .evAn{background:radial-gradient(circle at 35% 28%,#d9a8ff,#8a46e8 55%,#4a1fa0)}
+.evBt.laranja .evAn{background:radial-gradient(circle at 35% 28%,#ffd88a,#ff8a1f 55%,#c23a00)}
+.evAn::before{content:"";position:absolute;inset:0;border-radius:50%;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.75) 50%,transparent 65%);background-size:250% 100%;background-position:150% 0;animation:evBrilho 2.8s ease-in-out infinite;pointer-events:none}
+@keyframes evBrilho{0%,60%{background-position:150% 0}100%{background-position:-60% 0}}
+.evIc{font-size:32px;line-height:1;filter:drop-shadow(0 2px 2px rgba(0,0,0,.4));display:flex}
+.evAv{position:absolute;right:-6px;top:-6px;min-width:24px;height:24px;padding:0 5px;border-radius:12px;background:radial-gradient(circle at 35% 30%,#ff7a7a,#d3122a);border:2px solid #fff;color:#fff;font-style:normal;font-size:15px;line-height:20px;text-align:center;box-shadow:0 2px 3px rgba(0,0,0,.4)}
+.evRot{margin-top:-8px;z-index:1;padding:1px 8px 2px;border-radius:10px;border:2px solid #ffd23f;background:linear-gradient(#2a4f9a,#13306a);color:#fff;font-size:12.5px;white-space:nowrap;text-shadow:0 1px 0 #0a1c44}
+.evBt.brilha .evAn{animation:evPulso 1.3s ease-in-out infinite}
+@keyframes evPulso{0%,100%{transform:scale(1)}50%{transform:scale(1.09)}}
+@media (max-width:520px){#colEv{left:4px;gap:10px;top:max(140px,20%)}.evBt{transform:scale(.88);transform-origin:left top}}
+.balao small{display:none!important}
+.ilhaImg .lote.balao{min-width:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important}
+.ilhaImg .lote.balao::after{display:none}
+.balao .preco{border-width:3px!important;font-size:18px!important;padding:2px 11px!important;box-shadow:0 3px 0 #14500a,0 0 14px rgba(255,236,120,.95)}
+.evRot{font-size:11.5px!important;padding:1px 6px 2px!important}
+
+.novoItem{position:relative;text-align:center;padding:6px 4px 0}
+.novoLuz{position:absolute;left:50%;top:0;width:210px;height:210px;margin-left:-105px;background:radial-gradient(circle,rgba(255,236,120,.95),rgba(255,200,60,0) 68%);animation:novoGira 6s linear infinite;border-radius:50%}
+@keyframes novoGira{to{transform:rotate(360deg) scale(1.08)}}
+.novoIc{position:relative;display:flex;justify-content:center;align-items:center;height:130px;font-size:80px;filter:drop-shadow(0 6px 6px rgba(0,0,0,.35));animation:novoPula 1.4s ease-in-out infinite}
+.novoIc img,.novoIc svg{max-height:120px;width:auto}
+@keyframes novoPula{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+.novoItem h3{position:relative;margin:4px 0;font-family:"Lilita One","Nunito",sans-serif;font-size:28px;color:#ffe97a;-webkit-text-stroke:2px #6b1020;paint-order:stroke fill;text-shadow:0 3px 0 #6b1020}
+.novoItem p{position:relative;margin:6px 6px 4px;padding:10px 12px;border-radius:14px;background:linear-gradient(#fffdf4,#f6ecd2);border:3px solid #b01c40;font-weight:900;color:#1d2f6b;font-size:16px}

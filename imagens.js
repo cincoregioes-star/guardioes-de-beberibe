@@ -200,7 +200,7 @@
       else if (EST.lib[k]) {
         const q = posBase([sp[0], sp[1] - 2], 7);
         pecas.push(`<img class="lote obra pronta" data-k="${k}" src="${img('base/predios/construcao')}" alt="" style="left:${q.l}%;top:${q.t}%;width:${q.w}%;z-index:${Math.round(sp[1])}" draggable="false">`);
-        pecas.push(`<button class="lote balao" data-i="${i0}" data-k="${k}" style="left:${sp[0]}%;top:${sp[1] - sp[2] * AR * .9}%;z-index:${Math.round(sp[1]) + 40}"><small>${c[0]}</small><span class="preco"><i class="gem"></i>${EST.preco(k)}</span></button>`);
+        pecas.push(`<button class="lote balao" data-i="${i0}" data-k="${k}" style="left:${sp[0]}%;top:${sp[1] - sp[2] * AR * .5}%;z-index:${Math.round(sp[1]) + 40}"><small>${c[0]}</small><span class="preco"><i class="gem"></i>${EST.preco(k)}</span></button>`);
       }
       else if (k === prox && !(built && built[k])) { const q = posBase([sp[0], sp[1] - 2], 7); pecas.push(`<img class="lote obra" data-k="${k}" src="${img('base/predios/construcao')}" alt="Próxima construção" style="left:${q.l}%;top:${q.t}%;width:${q.w}%;z-index:${Math.round(sp[1])};opacity:.55;filter:grayscale(.6)" draggable="false">`); }
     });
