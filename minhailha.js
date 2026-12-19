@@ -116,10 +116,37 @@
     return ['reta', 0];
   }
   function carregar(cb) { const nomes = ['grama', 'areia', 'agua', 'terra', 'asfalto', 'calcada']; let n = 0; nomes.forEach(k => { if (imgs[k]) { if (++n === nomes.length) cb(); return; } const i = new Image(); i.onload = i.onerror = () => { imgs[k] = i; if (++n === nomes.length) cb(); }; i.src = A('mi/solo-' + k).replace('v=2','v=6'); }); }
+  /* ilha de formato orgânico (estilo ISLANDERS): máscaras suaves geradas a partir dos lotes comprados */
+  let redes = 0, masc = null, mascK = '', temp = null;
+  const rnd = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return () => { h ^= h << 13; h ^= h >>> 17; h ^= h << 5; return ((h >>> 0) % 10000) / 10000; }; };
+  function caixaBorra(a, w, h, r) { const t = new Float32Array(w * h); for (let p = 0; p < 3; p++) { for (let y = 0; y < h; y++) { let s = 0; const o = y * w; for (let x = -r; x <= r; x++) s += a[o + Math.min(w - 1, Math.max(0, x))]; for (let x = 0; x < w; x++) { t[o + x] = s / (2 * r + 1); s += a[o + Math.min(w - 1, x + r + 1)] - a[o + Math.max(0, x - r)]; } }
+      for (let x = 0; x < w; x++) { let s = 0; for (let y = -r; y <= r; y++) s += t[Math.min(h - 1, Math.max(0, y)) * w + x]; for (let y = 0; y < h; y++) { a[y * w + x] = s / (2 * r + 1); s += t[Math.min(h - 1, y + r + 1) * w + x] - t[Math.max(0, y - r) * w + x]; } } } }
+  function fazMascara(inset) {
+    const Q = 4, W = N * Q, c = document.createElement('canvas'); c.width = c.height = W; const g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, W, W); g.fillStyle = '#fff';
+    const L = LOTE * Q, has = (x, y) => lotes().includes(x + ',' + y);
+    lotes().forEach(k => { const [lx, ly] = k.split(',').map(Number), R = rnd('lote' + k);
+      const lado = (dx, dy) => has(lx + dx, ly + dy) ? -1.2 : inset + R() * 2.4;       // dentro do lote: negativo = avança sobre o vizinho
+      const e = lado(-1, 0), d = lado(1, 0), t = lado(0, -1), bx = lado(0, 1);
+      g.fillRect(lx * L + e, ly * L + t, L - e - d, L - t - bx);
+      // saliências de praia nos lados voltados para o mar
+      [[-1, 0], [1, 0], [0, -1], [0, 1]].forEach(([dx, dy]) => { if (has(lx + dx, ly + dy)) return; const n = 2 + Math.floor(R() * 2); for (let i = 0; i < n; i++) { const u = .2 + R() * .6, r = 2.2 + R() * 2.2, px = dx ? (dx < 0 ? lx * L + inset + 1 : (lx + 1) * L - inset - 1) : lx * L + u * L, py = dy ? (dy < 0 ? ly * L + inset + 1 : (ly + 1) * L - inset - 1) : ly * L + u * L; g.beginPath(); g.arc(px, py, r, 0, 7); g.fill(); } }); });
+    const id = g.getImageData(0, 0, W, W), a = new Float32Array(W * W); for (let i = 0; i < a.length; i++) a[i] = id.data[i * 4] / 255; caixaBorra(a, W, W, 2);
+    for (let i = 0; i < a.length; i++) { const v = Math.min(1, Math.max(0, (a[i] - .5) * 5 + .5)); id.data[i * 4] = id.data[i * 4 + 1] = id.data[i * 4 + 2] = 255; id.data[i * 4 + 3] = v * 255; }
+    g.putImageData(id, 0, 0); return c;
+  }
+  function mascaras() { const k = lotes().slice().sort().join('|'); if (masc && mascK === k) return masc; mascK = k; masc = { fora: fazMascara(0), dentro: fazMascara(3.6), meio: fazMascara(2.2) }; return masc; }
   function desenha() {
-    if (!ctx) return; const D = cv.width / (N * CS), c2 = ctx; c2.setTransform(D, 0, 0, D, 0, 0);
-    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) pinta(c, r);
-    c2.setTransform(1, 0, 0, 1, 0, 0);
+    if (!ctx || !imgs.grama || !imgs.areia) return; const D = cv.width / (N * CS), W = cv.width, H = cv.height, M = mascaras();
+    if (!temp) temp = document.createElement('canvas'); if (temp.width !== W) { temp.width = W; temp.height = H; }
+    const tc = temp.getContext('2d'); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H);
+    const camada = (fn, mk, dy, alfa) => { tc.setTransform(1, 0, 0, 1, 0, 0); tc.globalCompositeOperation = 'source-over'; tc.clearRect(0, 0, W, H); tc.setTransform(D, 0, 0, D, 0, 0); const old = ctx; ctx = tc; fn(); ctx = old;
+      tc.setTransform(1, 0, 0, 1, 0, 0); tc.globalCompositeOperation = 'destination-in'; tc.drawImage(mk, 0, (dy || 0) * D, W, H); tc.globalCompositeOperation = 'source-over'; ctx.globalAlpha = alfa || 1; ctx.drawImage(temp, 0, 0); ctx.globalAlpha = 1; };
+    const todas = (f, ext) => { for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) { if (dono(c, r) || (ext && (dono(c - 1, r) || dono(c + 1, r) || dono(c, r - 1) || dono(c, r + 1) || dono(c - 1, r - 1) || dono(c + 1, r - 1) || dono(c - 1, r + 1) || dono(c + 1, r + 1)))) f(c, r); } };
+    const tile = (im, c, r) => ctx.drawImage(im, c * CS, r * CS, CS + .6, CS + .6);
+    camada(() => { todas((c, r) => { const i = imgs.terra || imgs.grama; tile(i, c, r); }, true); ctx.fillStyle = 'rgba(40,20,0,.42)'; ctx.fillRect(0, 0, N * CS, N * CS); }, M.fora, 30);           // barranco (frente da ilha)
+    camada(() => todas((c, r) => tile(imgs.areia, c, r), true), M.fora, 0);                                                                                             // praia
+    camada(() => todas((c, r) => pinta(c, r, 'g')), M.dentro, 0);                                                                                                       // grama
+    camada(() => todas((c, r) => pinta(c, r, 'p')), M.meio, 0);                                                                                                         // ruas e calçadas
   }
   function tipo(c, r) {
     if (!dono(c, r)) return 'agua';
@@ -129,12 +156,13 @@
     return 'g';
   }
   const IMG_DE = { f: 'asfalto', g: 'grama', a: 'asfalto', t: 'terra', c: 'calcada', areia: 'areia', agua: 'agua' };
-  function pinta(c, r) {
-    const k = tipo(c, r), im = imgs[IMG_DE[k]]; if (!im) return; const x = c * CS, y = r * CS;
+  function pinta(c, r, modo) {
+    const k = tipo(c, r), pint = k === 'a' || k === 't' || k === 'f' || k === 'c';
+    if (k === 'agua' || (modo === 'p') !== pint) { if (!(modo === 'g' && !pint && k !== 'agua')) return; }
+    const im = imgs[pint ? IMG_DE[k] : 'grama']; if (!im) return; const x = c * CS, y = r * CS;
     if (k === 'a' || k === 't' || k === 'f') { const [f0, g] = formaRua(c, r), f = k === 'f' && f0 === 'reta' ? 'faixa' : f0, bl = imgs['rua-' + (k === 't' ? 'terra' : 'asfalto') + '-' + f];
       if (bl) { ctx.save(); ctx.translate(x + CS / 2, y + CS / 2); ctx.rotate(g * Math.PI / 2); ctx.drawImage(bl, -CS / 2 - .3, -CS / 2 - .3, CS + .6, CS + .6); ctx.restore(); return; } }
     ctx.drawImage(im, x, y, CS + .6, CS + .6);
-    if (k !== 'agua' && !dono(c, r + 1)) { ctx.fillStyle = 'rgba(70,45,20,.55)'; ctx.fillRect(x, y + CS - 5, CS + .6, 5); }       // barranco na frente da ilha
     if (k === 'a' || k === 't' || k === 'f') { const lado = (dc, dr) => { const t2 = tipo(c + dc, r + dr); return t2 !== k && t2 !== 'agua'; };
       ctx.fillStyle = k !== 't' ? 'rgba(0,0,0,.28)' : 'rgba(60,30,0,.22)'; if (lado(0, -1)) ctx.fillRect(x, y, CS, 2); if (lado(0, 1)) ctx.fillRect(x, y + CS - 2, CS, 2); if (lado(-1, 0)) ctx.fillRect(x, y, 2, CS); if (lado(1, 0)) ctx.fillRect(x + CS - 2, y, 2, CS); }
   }
@@ -149,7 +177,7 @@
       <div class="miBarra"><button class="btn peq ${painel ? 'laranja' : ''}" data-a="loja">🛍️ Loja</button><button class="btn peq ${pintar ? 'laranja' : 'azul'}" data-a="chao">🛣️ Ruas</button><button class="btn peq verde" data-a="terra">🌍 Terra</button><button class="btn peq ${noite ? 'laranja' : 'cinza'}" data-a="noite">${noite ? '☀️ Dia' : '🌙 Noite'}</button><button class="btn peq cinza" data-a="guardar" ${sel ? '' : 'disabled'} aria-label="Guardar peça">🗑</button></div>
       <div class="miPainel ${painel ? 'on' : ''}" id="miPainel"></div>`;
     vista = document.getElementById('miVista'); vista.style.filter = noite ? 'brightness(.5) saturate(.9) hue-rotate(8deg)' : ''; mundo = document.getElementById('miMundo'); cv = document.getElementById('miCv');
-    const D = Math.min(1.25, window.devicePixelRatio || 1); cv.width = N * CS * D; cv.height = N * CS * D; cv.style.width = N * CS + 'px'; cv.style.height = N * CS + 'px'; ctx = cv.getContext('2d');
+    const D = Math.min(1, window.devicePixelRatio || 1); cv.width = N * CS * D; cv.height = N * CS * D; cv.style.width = N * CS + 'px'; cv.style.height = N * CS + 'px'; ctx = cv.getContext('2d');
     mundo.style.width = mundo.style.height = N * CS + 'px';
     if (antes) { tx = antes.tx; ty = antes.ty; z = antes.z; } else { z = Math.min(.8, (vista.clientWidth - 16) / (LOTE * CS * 1.5)); const c = (2 * LOTE + LOTE / 2) * CS; tx = vista.clientWidth / 2 - c * z; ty = vista.clientHeight / 2 - c * z; }
     aplica(); carregar(() => { desenha(); carregaRuas(); }); camada(); nuvens(); balaoLotes(); lojaPainel(); noiteFx();
@@ -212,8 +240,7 @@
     const mundoXY = (e) => { const r = vista.getBoundingClientRect(); return [(e.clientX - r.left - tx) / z / CS, (e.clientY - r.top - ty) / z / CS]; };
     const pinta1 = (e) => { const [x, y] = mundoXY(e), c = Math.floor(x), r = Math.floor(y); if (!dono(c, r)) return; const k = c + ',' + r, atual = tipo(c, r), b = pintar;
       if (atual === b || (b === 'g' && !(mi().chao || {})[k])) return; const pr = CHAO[b][1]; if (pr && S.moedas < pr) { if (!avisou) { avisou = true; som('erro'); toast('Moedas insuficientes para pintar mais ruas.'); } return; }
-      S.moedas -= pr; custo += pr; mi().chao = mi().chao || {}; if (b === 'g') delete mi().chao[k]; else mi().chao[k] = b; ctx.setTransform(cv.width / (N * CS), 0, 0, cv.width / (N * CS), 0, 0);
-      for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) if (c + dc >= 0 && r + dr >= 0 && c + dc < N && r + dr < N) pinta(c + dc, r + dr); ctx.setTransform(1, 0, 0, 1, 0, 0); };
+      S.moedas -= pr; custo += pr; mi().chao = mi().chao || {}; if (b === 'g') delete mi().chao[k]; else mi().chao[k] = b; if (!redes) redes = requestAnimationFrame(() => { redes = 0; desenha(); }); };
     vista.onpointerdown = e => { if (e.target.closest('.miLote')) return; vista.setPointerCapture(e.pointerId); ptr.set(e.pointerId, [e.clientX, e.clientY]);
       if (ptr.size === 2) { const [a, b] = [...ptr.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), z, cx: (a[0] + b[0]) / 2, cy: (a[1] + b[1]) / 2 }; modo = 'pinch'; return; }
       const it = e.target.closest('.miIt');
