@@ -17,13 +17,13 @@
   };
   const CULTS = ['trigo', 'milho', 'cenoura', 'tomate', 'abobora'];
   const BLD = {
-    faz_silo:       { n: 'Silo', e: '🗼', w: 1.5, lv: 1, preco: 0, max: 1 },
-    faz_celeiro:    { n: 'Celeiro', e: '🛖', w: 2, lv: 1, preco: 0, max: 1 },
-    faz_banca:      { n: 'Banca da estrada', e: '🏪', w: 2.2, lv: 1, preco: 0, max: 1 },
-    faz_caminhao:   { n: 'Caminhão de pedidos', e: '🚚', w: 2.2, lv: 1, preco: 0, max: 1 },
-    faz_galinheiro: { n: 'Galinheiro', e: '🐔', w: 2, lv: 2, preco: 150, max: 2, slots: 3, prod: 'ovo', racao: 1, min: 4, bicho: '🐔', desc: 'Galinhas botam ovos' },
-    faz_moinho:     { n: 'Moinho de ração', e: '🏭', w: 2, lv: 3, preco: 300, max: 1, desc: 'Faz ração para os bichos' },
-    faz_curral:     { n: 'Curral', e: '🐄', w: 2.4, lv: 4, preco: 500, max: 2, slots: 2, prod: 'leite', racao: 2, min: 8, bicho: '🐄', desc: 'Vacas dão leite' }
+    faz_silo:       { n: 'Silo', e: '🗼', w: 1.6, lv: 1, preco: 0, max: 1 },
+    faz_celeiro:    { n: 'Celeiro', e: '🛖', w: 2.7, lv: 1, preco: 0, max: 1 },
+    faz_banca:      { n: 'Banca da estrada', e: '🏪', w: 2.4, lv: 1, preco: 0, max: 1 },
+    faz_caminhao:   { n: 'Caminhão de pedidos', e: '🚚', w: 2.6, lv: 1, preco: 0, max: 1 },
+    faz_galinheiro: { n: 'Galinheiro', e: '🐔', w: 3.4, lv: 2, preco: 150, max: 2, slots: 3, prod: 'ovo', racao: 1, min: 4, bicho: '🐔', desc: 'Galinhas botam ovos' },
+    faz_moinho:     { n: 'Moinho de ração', e: '🏭', w: 2.8, lv: 3, preco: 300, max: 1, desc: 'Faz ração para os bichos' },
+    faz_curral:     { n: 'Curral', e: '🐄', w: 3.8, lv: 4, preco: 500, max: 2, slots: 2, prod: 'leite', racao: 2, min: 8, bicho: '🐄', desc: 'Vacas dão leite' }
   };
   const LOJA = ['faz_galinheiro', 'faz_moinho', 'faz_curral'];
   const F = () => S.mi && S.mi.faz;
@@ -38,8 +38,8 @@
   function icone(nome, emoji) {
     const e = `<span class="fE">${emoji}</span>`;
     if (ART[nome] === 0) return e;
-    if (ART[nome] === 1) return `<img class="fI" src="assets/img/mi/faz-${nome}.webp?v=1" alt="" draggable="false"><span class="fE" style="display:none">${emoji}</span>`;
-    return e + `<img class="fI" src="assets/img/mi/faz-${nome}.webp?v=1" alt="" draggable="false" onload="RRFaz.arte('${nome}',1,this)" onerror="RRFaz.arte('${nome}',0,this)" style="display:none">`;
+    if (ART[nome] === 1) return `<img class="fI" src="assets/img/mi/faz-${nome}.webp?v=2" alt="" draggable="false"><span class="fE" style="display:none">${emoji}</span>`;
+    return e + `<img class="fI" src="assets/img/mi/faz-${nome}.webp?v=2" alt="" draggable="false" onload="RRFaz.arte('${nome}',1,this)" onerror="RRFaz.arte('${nome}',0,this)" style="display:none">`;
   }
   function arte(nome, ok, img) { ART[nome] = ok; if (!img) return; if (!ok) { img.remove(); return; } img.style.display = ''; const p = img.previousElementSibling; if (p && p.classList.contains('fE')) p.style.display = 'none'; }
 
@@ -55,7 +55,7 @@
     m.faz = { v: 1, xp: 0, lv: 1, campos: {}, arm: { trigo: 3 }, capC: 40, capA: 40, bld: {}, banca: [], ped: [] };
     [17, 18, 19].forEach(c => [19, 20].forEach(r => { m.faz.campos[c + ',' + r] = 0; }));
     [[21, 17], [22, 17], [21, 18], [22, 18], [21, 19], [22, 19]].forEach(([c, r]) => { m.chao[c + ',' + r] = 'c'; });   // terreno da casa
-    [['casa_familia', 22.3, 19.5], ['faz_silo', 17.3, 18.4], ['faz_celeiro', 20.2, 18.4], ['faz_banca', 22.7, 21.8], ['faz_caminhao', 17.4, 22.7]].forEach(([id, x, y]) => {
+    [['casa_familia', 22.3, 19.5], ['faz_silo', 17.0, 17.6], ['faz_celeiro', 20.4, 17.6], ['faz_banca', 22.7, 21.8], ['faz_caminhao', 17.4, 22.7]].forEach(([id, x, y]) => {
       if (id[0] === 'c' && !(window.RR_MI_EXTRA||[]).some(e => e.id === id)) return; m.itens.push({ u: u(), id, x, y }); });
     m.tem.casa_familia = 1;
   }
