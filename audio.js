@@ -15,9 +15,9 @@
   const BASE = root.RR_AUDIO_BASE || 'assets/audio/';
 
   /* ---------- 1. BIBLIOTECA: nome do som -> arquivo ---------- */
-  const EFEITOS = ['acerto', 'agua-gota', 'bau', 'bola', 'bomba', 'caixa', 'celular', 'click', 'coletar', 'combinar', 'combo-grande', 'combo-medio', 'construir', 'corrente', 'dinamite', 'derrota', 'embaralhar', 'erro-resposta', 'erro', 'especial', 'estrela', 'festa-final', 'figurinha', 'fogo-apagando', 'foguete', 'furadeira', 'gelo-quebrando', 'gelo-rachando', 'helice', 'hover', 'inicio-fase', 'janela', 'martelada', 'moeda', 'monstro-derrotado', 'poucas-jogadas', 'serrote', 'torre-caindo', 'troca', 'troll-dano', 'troll-derrotado', 'troll-risada', 'vitoria'];
+  const EFEITOS = ['faz-cavar', 'faz-planta', 'faz-galinha', 'faz-galo', 'faz-vaca', 'faz-cavalo', 'faz-motor', 'acerto', 'agua-gota', 'bau', 'bola', 'bomba', 'caixa', 'celular', 'click', 'coletar', 'combinar', 'combo-grande', 'combo-medio', 'construir', 'corrente', 'dinamite', 'derrota', 'embaralhar', 'erro-resposta', 'erro', 'especial', 'estrela', 'festa-final', 'figurinha', 'fogo-apagando', 'foguete', 'furadeira', 'gelo-quebrando', 'gelo-rachando', 'helice', 'hover', 'inicio-fase', 'janela', 'martelada', 'moeda', 'monstro-derrotado', 'poucas-jogadas', 'serrote', 'torre-caindo', 'troca', 'troll-dano', 'troll-derrotado', 'troll-risada', 'vitoria'];
   const TRANSICOES = ['ilha', 'intro', 'whoosh', 'magic', 'levelup', 'unlock', 'boss-intro', 'ending', 'gameover'];
-  const AMBIENTES = ['ondas-do-mar', 'vento-suave'];
+  const AMBIENTES = ['fazenda', 'ondas-do-mar', 'vento-suave'];
   const MUSICAS = ['musica-abertura', 'musica-mapa', 'musica-final', 'musica-troll', 'musica-suspense-1', 'musica-circo-1', 'musica-circo-2', 'musica-circo-3']
     .concat([1, 2, 3, 4, 5, 6, 7, 8].map(n => 'musica-ilha-' + n), Array.from({ length: 15 }, (_, k) => 'musica-extra-' + (k + 1)));
 

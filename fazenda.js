@@ -67,8 +67,9 @@
   const qtd = k => F().arm[k] || 0;
   function add(k, q) { if (livre(PROD[k].tp === 'a' ? 'a' : 'c') < q) return false; F().arm[k] = qtd(k) + q; return true; }
   function novoNiv(lv) { const n = []; CULTS.forEach(k => { if (PROD[k].lv === lv) n.push(PROD[k].e + ' ' + PROD[k].n); }); LOJA.forEach(k => { if (BLD[k].lv === lv) n.push(BLD[k].e + ' ' + BLD[k].n); }); return n.length ? ' Novo: ' + n.join(', ') : ''; }
-  function xpAdd(n) { const f = F(); f.xp += n; while (f.xp >= need(f.lv)) { f.xp -= need(f.lv); f.lv++; const p = 25 * f.lv; S.moedas += p; const lv = f.lv; setTimeout(() => { toast(`⭐ Nível ${lv}! +${p} 🪙.${novoNiv(lv)}`); som('coletar'); }, 400); } }
+  function xpAdd(n) { const f = F(); f.xp += n; while (f.xp >= need(f.lv)) { f.xp -= need(f.lv); f.lv++; const p = 25 * f.lv; S.moedas += p; const lv = f.lv; setTimeout(() => { toast(`⭐ Nível ${lv}! +${p} 🪙.${novoNiv(lv)}`); som('faz-cavalo'); }, 400); } }
   function est(k) { const c = F().campos[k]; if (!c) return { st: 'vazio' }; const t = now(); if (t >= c.fim) return { st: 'pronto', c }; return { st: 'cresce', c, pct: Math.max(0, 1 - (c.fim - t) / c.tot), resta: c.fim - t }; }
+  const bicho = id => id === 'faz_galinheiro' ? 'faz-galinha' : 'faz-vaca';
   const fim = (r, ok, msg) => { if (r === false) return; guardar(); if (hook) hook.refresh(); };
   const erro = m => { som('erro'); toast(m); return false; };
 
@@ -77,12 +78,12 @@
     const p = PROD[cul], f = F(); if (f.campos[k] !== 0) return false;
     if (p.lv > f.lv) return erro(`${p.n} chega no nível ${p.lv}.`);
     if (S.moedas < p.seed) return erro('Faltam moedas para a semente.');
-    S.moedas -= p.seed; const t = now(), d = p.min * 60000; f.campos[k] = { c: cul, ini: t, fim: t + d, tot: d, reg: 0, adu: 0 }; som('click'); fim(); return true;
+    S.moedas -= p.seed; const t = now(), d = p.min * 60000; f.campos[k] = { c: cul, ini: t, fim: t + d, tot: d, reg: 0, adu: 0 }; som('faz-cavar'); fim(); return true;
   }
   function colher(k, quieto) {
     const e = est(k); if (e.st !== 'pronto') return false; const p = PROD[e.c.c];
     if (livre('c') < 1) return quieto ? false : erro('Silo cheio! Venda produtos ou melhore o silo.');
-    F().arm[e.c.c] = qtd(e.c.c) + 1; F().campos[k] = 0; xpAdd(p.xp); som('coletar'); if (hook) hook.voa(k, `+1 ${p.e}`); if (!quieto) fim(); return true;
+    F().arm[e.c.c] = qtd(e.c.c) + 1; F().campos[k] = 0; xpAdd(p.xp); som('faz-planta'); if (hook) hook.voa(k, `+1 ${p.e}`); if (!quieto) fim(); return true;
   }
   function colherTudo() {
     let n = 0, cheio = false; Object.keys(F().campos).forEach(k => { if (est(k).st === 'pronto') { if (colher(k, true)) n++; else cheio = true; } });
@@ -95,19 +96,19 @@
   function comprarCampo(c, r) {
     const k = c + ',' + r, p = precoCampo(); if (F().campos[k] !== undefined) return false;
     if (!hook.gramaLivre(c, r)) return erro('Escolha um pedaço de grama livre.'); if (S.moedas < p) return erro(`Faltam ${p - S.moedas} moedas para este campo.`);
-    S.moedas -= p; F().campos[k] = 0; som('construir'); hook.redesenha(); fim(); return true;
+    S.moedas -= p; F().campos[k] = 0; som('martelada'); hook.redesenha(); fim(); return true;
   }
 
   /* ---------- bichos e moinho ---------- */
   function bd(u, id) { const f = F(), d = BLD[id]; let b = f.bld[u]; if (!b) b = f.bld[u] = d.slots ? { s: Array(d.slots).fill(0) } : { fim: 0, q: 0 }; return b; }
   function alimentar(u, id, i) {
     const d = BLD[id], b = bd(u, id); if (b.s[i]) return false; if (qtd('racao') < d.racao) return erro(`Falta ração! Faça no moinho (precisa de ${d.racao} 🥣).`);
-    F().arm.racao -= d.racao; b.s[i] = { fim: now() + d.min * 60000 }; som('click'); fim(); return true;
+    F().arm.racao -= d.racao; b.s[i] = { fim: now() + d.min * 60000 }; som(bicho(id)); fim(); return true;
   }
-  function alimentarTodos(u, id) { const b = bd(u, id); let n = 0; b.s.forEach((s, i) => { if (!s && qtd('racao') >= BLD[id].racao) { F().arm.racao -= BLD[id].racao; b.s[i] = { fim: now() + BLD[id].min * 60000 }; n++; } }); if (!n) return erro('Falta ração! Faça no moinho.'); som('click'); fim(); return true; }
+  function alimentarTodos(u, id) { const b = bd(u, id); let n = 0; b.s.forEach((s, i) => { if (!s && qtd('racao') >= BLD[id].racao) { F().arm.racao -= BLD[id].racao; b.s[i] = { fim: now() + BLD[id].min * 60000 }; n++; } }); if (!n) return erro('Falta ração! Faça no moinho.'); som(bicho(id)); fim(); return true; }
   function coletar(u, id, i) {
     const d = BLD[id], b = bd(u, id), s = b.s[i]; if (!s || now() < s.fim) return false;
-    if (!add(d.prod, 1)) return erro('Celeiro cheio! Venda produtos ou melhore o celeiro.'); b.s[i] = 0; xpAdd(PROD[d.prod].xp); som('coletar'); fim(); return true;
+    if (!add(d.prod, 1)) return erro('Celeiro cheio! Venda produtos ou melhore o celeiro.'); b.s[i] = 0; xpAdd(PROD[d.prod].xp); som(bicho(id)); fim(); return true;
   }
   function moer(u) { const b = bd(u, 'faz_moinho'); if (b.fim) return false; if (qtd('trigo') < 2 || qtd('milho') < 1) return erro('Precisa de 2 🌾 trigo e 1 🌽 milho.'); F().arm.trigo -= 2; F().arm.milho -= 1; b.fim = now() + 60000; b.q = 3; som('construir'); fim(); return true; }
   function moerColeta(u) { const b = bd(u, 'faz_moinho'); if (!b.fim || now() < b.fim) return false; if (livre('c') < b.q) return erro('Silo cheio!'); add('racao', b.q); b.fim = 0; b.q = 0; som('coletar'); fim(); return true; }
@@ -122,7 +123,7 @@
   }
   function garantePed() { const f = F(); while (f.ped.length < 3) f.ped.push(novoPed()); }
   const pedOk = p => Object.keys(p.req).every(k => qtd(k) >= p.req[k]);
-  function entregar(i) { const p = F().ped[i]; if (!p || !pedOk(p)) return erro('Ainda faltam produtos para este pedido.'); Object.keys(p.req).forEach(k => { F().arm[k] -= p.req[k]; }); S.moedas += p.moedas; if (p.j) S.cristais = joias() + 1; F().ped[i] = novoPed(); xpAdd(p.xp); som('coletar'); toast(`Pedido entregue! +${p.moedas} 🪙${p.j ? ' +1 💎' : ''}`); fim(); return true; }
+  function entregar(i) { const p = F().ped[i]; if (!p || !pedOk(p)) return erro('Ainda faltam produtos para este pedido.'); Object.keys(p.req).forEach(k => { F().arm[k] -= p.req[k]; }); S.moedas += p.moedas; if (p.j) S.cristais = joias() + 1; F().ped[i] = novoPed(); xpAdd(p.xp); som('faz-motor'); toast(`Pedido entregue! +${p.moedas} 🪙${p.j ? ' +1 💎' : ''}`); fim(); return true; }
 
   /* ---------- banca da estrada ---------- */
   const nBanca = () => 3 + Math.min(5, Math.floor(F().lv / 2));
@@ -144,7 +145,7 @@
   }
   function comprarBld(id) {
     const d = BLD[id], f = F(); if (f.lv < d.lv) return erro(`Chega no nível ${d.lv}.`); if (S.mi.itens.filter(o => o.id === id).length >= d.max) return erro('Você já tem o máximo deste prédio.');
-    if (S.moedas < d.preco) return erro(`Faltam ${d.preco - S.moedas} moedas.`); S.moedas -= d.preco; const [x, y] = hook.centro(); S.mi.itens.push({ u: (S.mi.prox = (S.mi.prox || 4) + 1), id, x, y }); som('construir'); toast(`${d.n} comprado! Arraste para onde quiser.`); hook.fechaLoja(); fim(); return true;
+    if (S.moedas < d.preco) return erro(`Faltam ${d.preco - S.moedas} moedas.`); S.moedas -= d.preco; const [x, y] = hook.centro(); S.mi.itens.push({ u: (S.mi.prox = (S.mi.prox || 4) + 1), id, x, y }); som('martelada'); toast(`${d.n} comprado! Arraste para onde quiser.`); hook.fechaLoja(); fim(); return true;
   }
 
   /* ---------- telas (modais) ---------- */

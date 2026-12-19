@@ -172,6 +172,7 @@
   function montar(manter) {
     el = el || document.createElement('div'); el.id = 'miTela'; if (!el.isConnected) document.body.appendChild(el); el.onclick = null;
     const antes = manter && vista ? { tx, ty, z } : null;
+    if (!manter) { try { tocarMusica('faz-musica'); ambiente('fazenda'); setTimeout(() => som('faz-galo'), 600); } catch (e) { } }
     el.innerHTML = `<div class="miTopo"><button class="miX" data-a="sair">✕</button><b class="miTit">${mi().nome}</b><button class="miLapis" data-a="nome">✏️</button></div>
       <div class="miHud" id="miHud"></div><div class="miFerr" id="miFerr"></div>
       <div class="miLado"><button data-f="abrir:arm">📦<small>Armazém</small></button><button data-f="abrir:ped" id="miBPed">🚚<small>Pedidos</small></button><button data-f="colhertudo" id="miBCol">🧺<small>Colher</small></button><button data-f="abrir:plantar">🌱<small>Plantar</small></button></div>
@@ -300,7 +301,7 @@
     S.moedas -= c[4] || 0; S.cristais -= c[5] || 0; mi().tem[id] = 1; guardar(); som('construir'); renderTopo(); toast('Comprado! Toque em Colocar.'); montar(true); }
   function colocar(id) { const u = (mi().prox = (mi().prox || 4) + 1), r = vista.getBoundingClientRect(), [x, y] = INV((r.width / 2 - tx) / z, (r.height / 2 - ty) / z);
     mi().itens.push({ u, id, x, y }); sel = u; painel = false; guardar(); som('coletar'); montar(true); toast('Arraste a peça para onde quiser!'); }
-  function fechar() { clearInterval(relogio); RRFaz.fechaModal(); ferr = null; if (el) { el.remove(); el = null; vista = mundo = cv = ctx = null; } sel = null; pintar = null; painel = false; if (typeof renderReino === 'function') renderReino(); }
+  function fechar() { clearInterval(relogio); try { ambiente(null); tocarMusica('exploracao'); } catch (e) { } RRFaz.fechaModal(); ferr = null; if (el) { el.remove(); el = null; vista = mundo = cv = ctx = null; } sel = null; pintar = null; painel = false; if (typeof renderReino === 'function') renderReino(); }
 
   window.RRMinhaIlha = { abrir, liberada, MIN, ms, premiar: id => { if (S.mi) { S.mi.tem[id] = 1; guardar(); } else { S.miPre = S.miPre || {}; S.miPre[id] = 1; guardar(); } } };
   const st = document.createElement('style'); st.textContent = `
