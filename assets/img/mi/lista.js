@@ -18,4 +18,14 @@ window.RR_MI_EXTRA = [
   { id: 'parquinho', nome: 'Parquinho', cat: 'cenario', img: 'parquinho', w: 3, joias: 25 },
   { id: 'prefeitura', nome: 'Prefeitura', cat: 'casas', img: 'prefeitura', w: 3, joias: 60, luz: true },
   { id: 'pousada', nome: 'Pousada de praia', cat: 'casas', img: 'pousada', w: 3, joias: 55, luz: true }
+  ,{ id: 'padaria', nome: 'Padaria', cat: 'casas', img: 'padaria', w: 2.4, moedas: 0, joias: 30, luz: true },
+  { id: 'bombeiros', nome: 'Quartel dos bombeiros', cat: 'casas', img: 'bombeiros', w: 3, joias: 55, luz: true },
+  { id: 'posto_saude', nome: 'Posto de saúde', cat: 'casas', img: 'posto-saude', w: 3, joias: 50, luz: true },
+  { id: 'mansao', nome: 'Mansão com varanda', cat: 'casas', img: 'mansao', w: 3.6, joias: 70, luz: true },
+  { id: 'banca', nome: 'Banca de jornal e flores', cat: 'urbano', img: 'banca', w: 2.2, moedas: 220, luz: true },
+  { id: 'hidrante', nome: 'Hidrante', cat: 'urbano', img: 'hidrante', w: .45, moedas: 30 },
+  { id: 'lixeira', nome: 'Lixeira', cat: 'urbano', img: 'lixeira', w: .5, moedas: 30 },
+  { id: 'cerca_viva', nome: 'Cerca viva com flores', cat: 'cenario', img: 'cerca-viva', w: 1.6, moedas: 70 },
+  { id: 'coqueiro', nome: 'Coqueiro', cat: 'cenario', img: 'coqueiro', w: 1.4, moedas: 100 },
+  { id: 'trator', nome: 'Trator com feno', cat: 'carros', img: 'trator', w: 2.4, moedas: 280 }
 ];
