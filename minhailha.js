@@ -47,6 +47,15 @@
   function premiosAuto() { if (!S.mi) return; Object.keys(S.miPre || {}).forEach(id => { S.mi.tem[id] = 1; }); S.miPre = {};
     Object.keys(CAT).forEach(id => { const r = CAT[id][6]; if (r && r <= ms() && r !== 99 && !S.mi.tem[id]) { S.mi.tem[id] = 1; S.mi.novo = (S.mi.novo || []).concat(id); } }); }
 
+
+  /* esboço inicial: ruas, casas e decoração prontas para dar ideia do que dá para construir */
+  const ESB_CHAO = [['a', [[17,21],[18,21],[19,21],[21,21],[22,21]]], ['f', [[20,21]]], ['t', [[20,17],[20,18],[20,19],[20,20]]], ['c', [[17,22],[18,22],[19,22],[20,22],[21,22],[22,22]]]];
+  const ESB_ITENS = [['casa_familia', 22.4, 19.4], ['farmacia', 22.6, 17.4], ['padaria', 18.0, 23.5], ['banca', 21.6, 23.5], ['poste_antigo', 17.4, 22.3], ['poste_antigo', 22.6, 22.3], ['hidrante', 19.6, 22.3], ['arvore_rua', 17.0, 17.6], ['coqueiro', 23.0, 21.0], ['taxi', 18.4, 21.7], ['moto_entrega', 21.4, 21.7]];
+  function esboco(m) {
+    ESB_CHAO.forEach(([t, l]) => l.forEach(([c, r]) => { m.chao[c + ',' + r] = t; }));
+    ESB_ITENS.forEach(([id, x, y]) => { if (CAT[id]) m.itens.push({ u: (m.prox = (m.prox || 4) + 1), id, x, y }); });
+    m.demo = 1;
+  }
   function migrar() {
     const m = S.mi; if (!m || m.v === 2) return;
     const nv = { v: 2, nome: m.nome || 'Minha ilha', tem: m.tem || {}, chao: {}, lotes: ['2,2'], prox: m.prox || 4, itens: [] };
@@ -56,7 +65,8 @@
   function abrir() {
     if (!liberada()) { toast(`Cumpra ${MIN} missões do dia para ganhar sua ilha! (${ms()}/${MIN})`); som('erro'); return; }
     if (!S.mi) { criar(); return; }
-    migrar(); premiosAuto(); montar();
+    migrar(); if (!S.mi.demo) { if (!Object.keys(S.mi.chao || {}).length && S.mi.itens.length <= 8) esboco(S.mi); else S.mi.demo = 1; guardar(); }
+    premiosAuto(); montar();
     if (S.mi.novo && S.mi.novo.length) { const n = S.mi.novo.map(i => CAT[i][0]).join(', '); S.mi.novo = []; guardar(); setTimeout(() => toast('Prêmio por missões: ' + n + '!'), 600); }
   }
   function criar() {
@@ -69,7 +79,7 @@
       if (b.dataset.nome) document.getElementById('miNome').value = b.dataset.nome;
       else if (b.id === 'miSai') fechar();
       else if (b.id === 'miOk') { const nome = (document.getElementById('miNome').value || '').trim().slice(0, 22) || sug;
-        S.mi = { v: 2, nome, tem: { casa_praia: 1 }, chao: {}, lotes: ['2,2'], prox: 4, itens: [{ u: 1, id: 'casa_praia', x: 18.5, y: 19.5 }, { u: 2, id: '@eu', x: 21.5, y: 21.5 }, { u: 3, id: '@sheldon', x: 22.6, y: 22 }] };
+        S.mi = { v: 2, nome, tem: { casa_praia: 1 }, chao: {}, lotes: ['2,2'], prox: 4, itens: [{ u: 1, id: 'casa_praia', x: 18.5, y: 19.5 }, { u: 2, id: '@eu', x: 20.0, y: 22.9 }, { u: 3, id: '@sheldon', x: 21.1, y: 23.1 }] }; esboco(S.mi);
         guardar(); som('construir'); premiosAuto(); montar(); } };
   }
 
@@ -134,7 +144,7 @@
     el = el || document.createElement('div'); el.id = 'miTela'; if (!el.isConnected) document.body.appendChild(el); el.onclick = null;
     const antes = manter && vista ? { tx, ty, z } : null;
     el.innerHTML = `<div class="miTopo"><button class="miX" data-a="sair">✕</button><b class="miTit">${mi().nome}</b><button class="miLapis" data-a="nome">✏️</button></div>
-      <div class="miVista" id="miVista"><div class="miMundo" id="miMundo"><canvas id="miCv"></canvas><div class="miPecas" id="miPecas"></div><div class="miLotes" id="miLotes"></div><div class="miNoite" id="miNoite"></div></div></div>
+      <div class="miVista" id="miVista"><div class="miMundo" id="miMundo"><canvas id="miCv"></canvas><div class="miPecas" id="miPecas"></div><div class="miNuvens" id="miNuvens"></div><div class="miLotes" id="miLotes"></div><div class="miNoite" id="miNoite"></div></div></div>
       <div class="miChao ${pintar ? 'on' : ''}" id="miChao">${Object.keys(CHAO).map(k => `<button data-brush="${k}" class="${pintar === k ? 'sel' : ''}"><i style="background-image:url(${A('mi/' + CHAO[k][2])})"></i><span>${CHAO[k][0]}</span><small>${CHAO[k][1] ? '🪙' + CHAO[k][1] + '/cél.' : 'grátis'}</small></button>`).join('')}</div>
       <div class="miBarra"><button class="btn peq ${painel ? 'laranja' : ''}" data-a="loja">🛍️ Loja</button><button class="btn peq ${pintar ? 'laranja' : 'azul'}" data-a="chao">🛣️ Ruas</button><button class="btn peq verde" data-a="terra">🌍 Terra</button><button class="btn peq ${noite ? 'laranja' : 'cinza'}" data-a="noite">${noite ? '☀️ Dia' : '🌙 Noite'}</button><button class="btn peq cinza" data-a="guardar" ${sel ? '' : 'disabled'} aria-label="Guardar peça">🗑</button></div>
       <div class="miPainel ${painel ? 'on' : ''}" id="miPainel"></div>`;
@@ -142,7 +152,7 @@
     const D = Math.min(1.25, window.devicePixelRatio || 1); cv.width = N * CS * D; cv.height = N * CS * D; cv.style.width = N * CS + 'px'; cv.style.height = N * CS + 'px'; ctx = cv.getContext('2d');
     mundo.style.width = mundo.style.height = N * CS + 'px';
     if (antes) { tx = antes.tx; ty = antes.ty; z = antes.z; } else { z = Math.min(.8, (vista.clientWidth - 16) / (LOTE * CS * 1.5)); const c = (2 * LOTE + LOTE / 2) * CS; tx = vista.clientWidth / 2 - c * z; ty = vista.clientHeight / 2 - c * z; }
-    aplica(); carregar(() => { desenha(); carregaRuas(); }); camada(); balaoLotes(); lojaPainel(); noiteFx();
+    aplica(); carregar(() => { desenha(); carregaRuas(); }); camada(); nuvens(); balaoLotes(); lojaPainel(); noiteFx();
     el.onclick = ev => { const b = ev.target.closest('button'); if (!b) return; const a = b.dataset.a; if (b.dataset.brush) { pintar = pintar === b.dataset.brush ? null : b.dataset.brush; montar(true); return; }
       som('click');
       if (a === 'sair') fechar();
@@ -169,6 +179,20 @@
     if (!noite) return;
     mi().itens.forEach(o => { const c = CAT[o.id]; if (!c || !c[7]) return; const g = document.createElement('i'); const w = c[3] * ESC * CS; g.style.cssText = `left:${o.x * CS}px;top:${(o.y - (c[8] ? c[8] * ESC : c[3] * ESC * .45)) * CS}px;width:${w * 2.2}px;height:${w * 2.2}px;margin:${-w * 1.1}px 0 0 ${-w * 1.1}px`; Nz.appendChild(g); });
   }
+
+  /* nuvens sobre as terras bloqueadas: somem quando a terra é comprada. Arte 3D em assets/img/mi/nuvem1..3.webp (se faltar, usa uma névoa simples) */
+  let nuvImgs = null;
+  function sondaNuvens(cb) { if (nuvImgs) return cb(); nuvImgs = []; let n = 0; [1, 2, 3].forEach(i => { const im = new Image(); im.onload = () => { nuvImgs.push('mi/nuvem' + i); if (++n === 3) cb(); }; im.onerror = () => { if (++n === 3) cb(); }; im.src = A('mi/nuvem' + i); }); }
+  function nuvens() {
+    const Nv = document.getElementById('miNuvens'); if (!Nv) return;
+    sondaNuvens(() => { if (!document.getElementById('miNuvens')) return;
+      for (let ly = 0; ly < GL; ly++) for (let lx = 0; lx < GL; lx++) { const k = lx + ',' + ly, ex = Nv.querySelector(`[data-nl="${k}"]`);
+        if (lotes().includes(k)) { if (ex && !ex.classList.contains('some')) { ex.classList.add('some'); setTimeout(() => ex.remove(), 1100); } continue; }
+        if (ex) continue; const d = document.createElement('div'); d.className = 'miNuvem'; d.dataset.nl = k; const S0 = LOTE * CS; d.style.cssText = `left:${lx * S0}px;top:${ly * S0}px;width:${S0}px;height:${S0}px`;
+        if (!nuvImgs.length) d.classList.add('nevoa');
+        else { const pos = [[.02, .02, .62], [.4, .08, .6], [.12, .42, .66], [.5, .46, .56], [.28, .24, .6]]; d.innerHTML = pos.map(([x, y, w], i) => `<img src="${A(nuvImgs[(lx * 3 + ly * 5 + i) % nuvImgs.length])}" alt="" draggable="false" style="left:${x * 100}%;top:${y * 100}%;width:${w * 100}%;animation-delay:${-i * 1.7}s">`).join(''); }
+        Nv.appendChild(d); } });
+  }
   function balaoLotes() {
     const L = document.getElementById('miLotes'); if (!L) return; L.innerHTML = '';
     if (lotes().length >= GL * GL) return;
@@ -179,7 +203,7 @@
   }
   function comprarLote(k) {
     const p = precoLote(); if (S.moedas < p) { som('erro'); toast(`Faltam ${p - S.moedas} moedas para comprar esta terra.`); return; }
-    S.moedas -= p; mi().lotes.push(k); guardar(); som('construir'); renderTopo(); toast('Terra comprada! Sua ilha cresceu.'); desenha(); balaoLotes();
+    S.moedas -= p; mi().lotes.push(k); guardar(); som('construir'); renderTopo(); toast('Terra comprada! Sua ilha cresceu.'); desenha(); nuvens(); balaoLotes();
   }
 
   /* ---------- gestos: arrastar a tela, zoom, mover peças e pintar o chão ---------- */
