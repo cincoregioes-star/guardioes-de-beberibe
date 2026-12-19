@@ -1,2 +1,15 @@
-/* Peças extras da Minha Ilha (arte 3D do Flow em assets/img/mi/NOME.webp). Cada item: {id,nome,cat:'casas|carros|moveis|cenario|urbano',img:'NOME',w:largura em células,moedas,joias,luz:true se acende à noite}. */
-window.RR_MI_EXTRA = [];
+/* Peças extras da Minha Ilha (arte 3D do Flow em assets/img/mi/NOME.webp). Cada item: {id,nome,cat:'casas|carros|moveis|cenario|urbano',img:'NOME',w:largura em células,moedas,joias,luz:true se acende à noite,luzY:altura da luz em células}. */
+window.RR_MI_EXTRA = [
+  { id: 'poste_antigo', nome: 'Poste antigo', cat: 'urbano', img: 'poste-antigo', w: .5, moedas: 40, luz: true, luzY: 2.5 },
+  { id: 'poste_moderno', nome: 'Poste moderno', cat: 'urbano', img: 'poste-moderno', w: .85, moedas: 60, luz: true, luzY: 1.8 },
+  { id: 'semaforo', nome: 'Semáforo', cat: 'urbano', img: 'semaforo', w: .5, moedas: 80 },
+  { id: 'placas', nome: 'Placas de rua', cat: 'urbano', img: 'placas', w: .65, moedas: 50 },
+  { id: 'cerca', nome: 'Cerca com portão', cat: 'urbano', img: 'cerca', w: 2, moedas: 40 },
+  { id: 'ponto_onibus', nome: 'Ponto de ônibus', cat: 'urbano', img: 'ponto-onibus', w: 1.9, moedas: 150, luz: true },
+  { id: 'bicicleta', nome: 'Bicicleta com flores', cat: 'carros', img: 'bicicleta', w: 1.1, moedas: 90 },
+  { id: 'carro', nome: 'Carro branco', cat: 'carros', img: 'carro', w: 1.7, moedas: 200 },
+  { id: 'onibus', nome: 'Ônibus amarelo', cat: 'carros', img: 'onibus', w: 2.2, moedas: 300 },
+  { id: 'mercadinho', nome: 'Mercadinho', cat: 'casas', img: 'mercadinho', w: 2.4, joias: 30, luz: true },
+  { id: 'escola', nome: 'Escola', cat: 'casas', img: 'escola', w: 2.8, joias: 50, luz: true },
+  { id: 'predio', nome: 'Prédio de apartamentos', cat: 'casas', img: 'predio', w: 2.5, joias: 45, luz: true }
+];

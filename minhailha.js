@@ -6,7 +6,7 @@
 (function () {
   const MIN = 5, ms = () => (S.cont && S.cont.missoes) || 0;
   const A = p => 'assets/img/' + p + '.webp?v=2';
-  const CS = 44, LOTE = 8, GL = 5, N = LOTE * GL;                  // célula em px, células por terreno, terrenos por lado, células por lado
+  const CS = 56, ESC = .65, LOTE = 8, GL = 5, N = LOTE * GL;                  // célula em px, células por terreno, terrenos por lado, células por lado
   /* id: [nome, categoria, imagem, largura em células, moedas, joias, missões exigidas (prêmio), luz] */
   const CAT = {
     casa_praia: ['Casa de praia', 'casas', 'mi/casa-praia', 3.4, 0, 0, 5, 1],
@@ -30,9 +30,9 @@
     estatua:    ['Estátua do Guardião', 'cenario', 'decor/estatua', 1.3, 0, 30]
   };
   const EXTRA = window.RR_MI_EXTRA || [];           // [{id,nome,cat,img,w,moedas,joias,luz}] vindo de assets/img/mi/lista.js
-  EXTRA.forEach(e => { CAT[e.id] = [e.nome, e.cat, 'mi/' + e.img, e.w || 1.2, e.moedas || 0, e.joias || 0, e.req || 0, e.luz ? 1 : 0]; });
+  EXTRA.forEach(e => { CAT[e.id] = [e.nome, e.cat, 'mi/' + e.img, e.w || 1.2, e.moedas || 0, e.joias || 0, e.req || 0, e.luz ? 1 : 0, e.luzY]; });
   const CATS = [['casas', '🏠 Casas'], ['carros', '🚗 Carros'], ['moveis', '🪑 Móveis'], ['cenario', '🌴 Cenário'], ['urbano', '🚦 Cidade']];
-  const CHAO = { g: ['Grama', 0, 'solo-grama'], t: ['Rua de terra', 0, 'solo-terra'], a: ['Asfalto', 5, 'solo-asfalto'], c: ['Calçada', 2, 'solo-calcada'] };
+  const CHAO = { g: ['Grama', 0, 'solo-grama'], t: ['Rua de terra', 0, 'solo-terra'], a: ['Asfalto', 5, 'solo-asfalto'], c: ['Calçada', 2, 'solo-calcada'], f: ['Faixa de pedestre', 8, 'solo-asfalto'] };
   const PERS = { dandara: .95, nina: 1.5, tico: .8, henrique: .75, duda: 1.1, joaquim: .85 }; // largura do personagem em células
   const NOMES = ['Ilha do Sol', 'Refúgio do Mar', 'Recanto dos Guardiões', 'Ilha Coqueiral', 'Porto Feliz', 'Ilha da Jangada'];
   const mi = () => S.mi;
@@ -83,17 +83,17 @@
   function itemEl(o) {
     const d = document.createElement(o.id[0] === '@' ? 'div' : 'img'); d.dataset.u = o.u; d.className = 'miIt';
     let w;
-    if (o.id === '@eu') { const h = heroiKey(); w = PERS[h]; d.classList.add('miEu'); d.innerHTML = htmlEu(h); }
-    else if (o.id === '@sheldon') { w = .8; d.classList.add('miEu'); d.innerHTML = '<img class="miCorpo" src="assets/img/personagens/sheldon-corpo.webp" alt="" draggable="false">' + (temBandana() ? '<img class="miAc" src="assets/img/acessorios/bandana.webp" style="left:46%;top:38%;width:46%;transform:translate(-50%,-50%)" alt="" draggable="false">' : ''); }
-    else { const c = CAT[o.id]; if (!c) return null; d.src = A(c[2]); d.draggable = false; w = c[3]; if (c[7]) d.dataset.luz = 1; }
+    if (o.id === '@eu') { const h = heroiKey(); w = PERS[h] * ESC / .65 * .8; d.classList.add('miEu'); d.innerHTML = htmlEu(h); }
+    else if (o.id === '@sheldon') { w = .62; d.classList.add('miEu'); d.innerHTML = '<img class="miCorpo" src="assets/img/personagens/sheldon-corpo.webp" alt="" draggable="false">' + (temBandana() ? '<img class="miAc" src="assets/img/acessorios/bandana.webp" style="left:46%;top:38%;width:46%;transform:translate(-50%,-50%)" alt="" draggable="false">' : ''); }
+    else { const c = CAT[o.id]; if (!c) return null; d.src = A(c[2]); d.draggable = false; w = c[3] * ESC; if (c[7]) d.dataset.luz = 1; }
     d.style.cssText = `left:${o.x * CS}px;top:${o.y * CS}px;width:${w * CS}px;z-index:${Math.round(o.y * 10)}`; if (sel === o.u) d.classList.add('sel'); return d;
   }
 
   /* ---------- chão (canvas) ---------- */
   /* blocos de rua em 3D (opcionais): rua-ASFALTO|TERRA-reta|curva|t|cruz|fim .webp. Se faltar algum, usa o chão simples. Convenção: reta liga L-O; curva liga S-L; T liga O-L-S; fim liga só S. */
   const RUAS = ['asfalto', 'terra'], FORMAS = ['reta', 'curva', 't', 'cruz', 'fim', 'faixa'];
-  function carregaRuas() { RUAS.forEach(r => FORMAS.forEach(f => { const k = 'rua-' + r + '-' + f; if (imgs[k] !== undefined) return; imgs[k] = null; const i = new Image(); i.onload = () => { imgs[k] = i; if (ctx) desenha(); }; i.src = A('mi/' + k).replace('v=2', 'v=3'); })); }
-  const ehRua = (c, r) => { const t = tipo(c, r); return t === 'a' || t === 't'; };
+  function carregaRuas() { RUAS.forEach(r => FORMAS.forEach(f => { const k = 'rua-' + r + '-' + f; if (imgs[k] !== undefined) return; imgs[k] = null; const i = new Image(); i.onload = () => { imgs[k] = i; if (ctx) desenha(); }; i.src = A('mi/' + k).replace('v=2', 'v=4'); })); }
+  const ehRua = (c, r) => { const t = tipo(c, r); return t === 'a' || t === 't' || t === 'f'; };
   /* devolve [forma, giros de 90° no sentido horário] a partir de quais lados têm rua (N=0, L=1, S=2, O=3) */
   function formaRua(c, r) {
     const d = [ehRua(c, r - 1), ehRua(c + 1, r), ehRua(c, r + 1), ehRua(c - 1, r)], n = d.filter(Boolean).length;
@@ -118,15 +118,15 @@
     if (!dono(c - 1, r) || !dono(c + 1, r) || !dono(c, r - 1) || !dono(c, r + 1)) return 'areia';
     return 'g';
   }
-  const IMG_DE = { g: 'grama', a: 'asfalto', t: 'terra', c: 'calcada', areia: 'areia', agua: 'agua' };
+  const IMG_DE = { f: 'asfalto', g: 'grama', a: 'asfalto', t: 'terra', c: 'calcada', areia: 'areia', agua: 'agua' };
   function pinta(c, r) {
     const k = tipo(c, r), im = imgs[IMG_DE[k]]; if (!im) return; const x = c * CS, y = r * CS;
-    if (k === 'a' || k === 't') { const [f, g] = formaRua(c, r), bl = imgs['rua-' + (k === 'a' ? 'asfalto' : 'terra') + '-' + f];
+    if (k === 'a' || k === 't' || k === 'f') { const [f0, g] = formaRua(c, r), f = k === 'f' && f0 === 'reta' ? 'faixa' : f0, bl = imgs['rua-' + (k === 't' ? 'terra' : 'asfalto') + '-' + f];
       if (bl) { ctx.save(); ctx.translate(x + CS / 2, y + CS / 2); ctx.rotate(g * Math.PI / 2); ctx.drawImage(bl, -CS / 2 - .3, -CS / 2 - .3, CS + .6, CS + .6); ctx.restore(); return; } }
     ctx.drawImage(im, x, y, CS + .6, CS + .6);
     if (k !== 'agua' && !dono(c, r + 1)) { ctx.fillStyle = 'rgba(70,45,20,.55)'; ctx.fillRect(x, y + CS - 5, CS + .6, 5); }       // barranco na frente da ilha
-    if (k === 'a' || k === 't') { const lado = (dc, dr) => { const t2 = tipo(c + dc, r + dr); return t2 !== k && t2 !== 'agua'; };
-      ctx.fillStyle = k === 'a' ? 'rgba(0,0,0,.28)' : 'rgba(60,30,0,.22)'; if (lado(0, -1)) ctx.fillRect(x, y, CS, 2); if (lado(0, 1)) ctx.fillRect(x, y + CS - 2, CS, 2); if (lado(-1, 0)) ctx.fillRect(x, y, 2, CS); if (lado(1, 0)) ctx.fillRect(x + CS - 2, y, 2, CS); }
+    if (k === 'a' || k === 't' || k === 'f') { const lado = (dc, dr) => { const t2 = tipo(c + dc, r + dr); return t2 !== k && t2 !== 'agua'; };
+      ctx.fillStyle = k !== 't' ? 'rgba(0,0,0,.28)' : 'rgba(60,30,0,.22)'; if (lado(0, -1)) ctx.fillRect(x, y, CS, 2); if (lado(0, 1)) ctx.fillRect(x, y + CS - 2, CS, 2); if (lado(-1, 0)) ctx.fillRect(x, y, 2, CS); if (lado(1, 0)) ctx.fillRect(x + CS - 2, y, 2, CS); }
   }
 
   /* ---------- montagem ---------- */
@@ -139,7 +139,7 @@
       <div class="miBarra"><button class="btn peq ${painel ? 'laranja' : ''}" data-a="loja">🛍️ Loja</button><button class="btn peq ${pintar ? 'laranja' : 'azul'}" data-a="chao">🛣️ Ruas</button><button class="btn peq verde" data-a="terra">🌍 Terra</button><button class="btn peq ${noite ? 'laranja' : 'cinza'}" data-a="noite">${noite ? '☀️ Dia' : '🌙 Noite'}</button><button class="btn peq cinza" data-a="guardar" ${sel ? '' : 'disabled'} aria-label="Guardar peça">🗑</button></div>
       <div class="miPainel ${painel ? 'on' : ''}" id="miPainel"></div>`;
     vista = document.getElementById('miVista'); vista.style.filter = noite ? 'brightness(.5) saturate(.9) hue-rotate(8deg)' : ''; mundo = document.getElementById('miMundo'); cv = document.getElementById('miCv');
-    const D = Math.min(2, window.devicePixelRatio || 1); cv.width = N * CS * D; cv.height = N * CS * D; cv.style.width = N * CS + 'px'; cv.style.height = N * CS + 'px'; ctx = cv.getContext('2d');
+    const D = Math.min(1.25, window.devicePixelRatio || 1); cv.width = N * CS * D; cv.height = N * CS * D; cv.style.width = N * CS + 'px'; cv.style.height = N * CS + 'px'; ctx = cv.getContext('2d');
     mundo.style.width = mundo.style.height = N * CS + 'px';
     if (antes) { tx = antes.tx; ty = antes.ty; z = antes.z; } else { z = Math.min(.8, (vista.clientWidth - 16) / (LOTE * CS * 1.5)); const c = (2 * LOTE + LOTE / 2) * CS; tx = vista.clientWidth / 2 - c * z; ty = vista.clientHeight / 2 - c * z; }
     aplica(); carregar(() => { desenha(); carregaRuas(); }); camada(); balaoLotes(); lojaPainel(); noiteFx();
@@ -167,7 +167,7 @@
   function noiteFx() {
     const Nz = document.getElementById('miNoite'); if (!Nz) return; Nz.className = 'miNoite' + (noite ? ' on' : ''); Nz.innerHTML = '';
     if (!noite) return;
-    mi().itens.forEach(o => { const c = CAT[o.id]; if (!c || !c[7]) return; const g = document.createElement('i'); const w = c[3] * CS; g.style.cssText = `left:${o.x * CS}px;top:${(o.y - c[3] * .45) * CS}px;width:${w * 2.2}px;height:${w * 2.2}px;margin:${-w * 1.1}px 0 0 ${-w * 1.1}px`; Nz.appendChild(g); });
+    mi().itens.forEach(o => { const c = CAT[o.id]; if (!c || !c[7]) return; const g = document.createElement('i'); const w = c[3] * ESC * CS; g.style.cssText = `left:${o.x * CS}px;top:${(o.y - (c[8] ? c[8] * ESC : c[3] * ESC * .45)) * CS}px;width:${w * 2.2}px;height:${w * 2.2}px;margin:${-w * 1.1}px 0 0 ${-w * 1.1}px`; Nz.appendChild(g); });
   }
   function balaoLotes() {
     const L = document.getElementById('miLotes'); if (!L) return; L.innerHTML = '';
