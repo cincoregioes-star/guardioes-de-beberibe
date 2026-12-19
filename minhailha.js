@@ -105,7 +105,7 @@
     for (let k = 0; k < 4; k++) if (d[(2 + k) % 4] && d[(1 + k) % 4]) return ['curva', k];   // base liga S e L; cada giro leva S→O→N→L
     return ['reta', 0];
   }
-  function carregar(cb) { const nomes = ['grama', 'areia', 'agua', 'terra', 'asfalto', 'calcada']; let n = 0; nomes.forEach(k => { if (imgs[k]) { if (++n === nomes.length) cb(); return; } const i = new Image(); i.onload = i.onerror = () => { imgs[k] = i; if (++n === nomes.length) cb(); }; i.src = A('mi/solo-' + k).replace('v=2','v=3'); }); }
+  function carregar(cb) { const nomes = ['grama', 'areia', 'agua', 'terra', 'asfalto', 'calcada']; let n = 0; nomes.forEach(k => { if (imgs[k]) { if (++n === nomes.length) cb(); return; } const i = new Image(); i.onload = i.onerror = () => { imgs[k] = i; if (++n === nomes.length) cb(); }; i.src = A('mi/solo-' + k).replace('v=2','v=6'); }); }
   function desenha() {
     if (!ctx) return; const D = cv.width / (N * CS), c2 = ctx; c2.setTransform(D, 0, 0, D, 0, 0);
     for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) pinta(c, r);
@@ -230,7 +230,7 @@
 #miTela{position:fixed;inset:0;z-index:99990;background:#2aa6c9;display:flex;flex-direction:column;align-items:center;overflow:hidden;font-family:"Nunito",sans-serif;touch-action:none}
 .miTopo{position:absolute;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:5;display:flex;align-items:center;gap:10px;padding:6px 14px;border-radius:20px;background:linear-gradient(#7a1626,#4a0a16);border:3px solid #ffcf3f;color:#ffe97a}.miTit{font:400 22px "Lilita One","Nunito",sans-serif;white-space:nowrap}
 .miX,.miLapis{width:36px;height:36px;border-radius:50%;border:3px solid #ffcf3f;background:linear-gradient(#e2663f,#b9381f);color:#fff;font-size:17px;font-weight:900}.miLapis{background:linear-gradient(#7cc4ff,#1f5fbf)}
-.miVista{position:absolute;inset:0;overflow:hidden;cursor:grab;touch-action:none;background:#34b8cc url(assets/img/mi/solo-agua.webp?v=2) 0 0/140px}
+.miVista{position:absolute;inset:0;overflow:hidden;cursor:grab;touch-action:none;background:#34b8cc url(assets/img/mi/solo-agua.webp?v=6) 0 0/140px}
 .miMundo{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}.miMundo canvas{position:absolute;left:0;top:0;image-rendering:auto}
 .miPecas,.miNoite,.miLotes{position:absolute;inset:0;pointer-events:none}.miPecas{pointer-events:none}
 .miIt{position:absolute;height:auto;transform:translate(-50%,-100%);pointer-events:auto;touch-action:none;cursor:pointer;filter:drop-shadow(0 3px 2px rgba(0,30,60,.4));user-select:none;-webkit-user-drag:none}
