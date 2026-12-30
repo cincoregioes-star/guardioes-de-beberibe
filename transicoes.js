@@ -1,6 +1,6 @@
 /* Transições entre ilhas: filmes curtos (cerca de 20 s) que contam o trecho da história.
    Usam só a arte 3D do jogo (ilhas, jangada, gaivotas, personagens). Se existir assets/video/transicao-N.mp4 e o número N estiver
-   em window.RR_VIDEOS (assets/video/lista.js), o vídeo gerado no Flow toca no lugar da animação, com as mesmas legendas. */
+   em window.RR_VIDEOS (assets/video/lista.js), o vídeo gerado toca no lugar da animação, com as mesmas legendas. */
 (function () {
   'use strict';
   const NOME_ILHA = ['Morro Branco', 'Centro de Beberibe', 'Sítio Lucas', 'Praia das Fontes e Uruaú', 'Distritos do litoral', 'Distritos do interior'].concat((window.RR_NOVAS || []).map(n => n.nome));

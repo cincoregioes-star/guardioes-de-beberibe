@@ -247,7 +247,7 @@ function barraTitulo() {
   return `<div class="titReino"><span class="estR">★</span><div class="tx"><b>${TITULOS[t][1]}</b><small>${prox ? `${S.xp} estrelas · faltam ${prox[0] - S.xp} para ${prox[1]}` : `${S.xp} estrelas · título máximo!`}</small><i><em style="width:${pct}%"></em></i></div></div>`;
 }
 const ilhaCompleta = i => S.prog >= INICIO[i] + QTD[i];
-/* arrastar a ilha para os lados no celular, como no Royal Kingdom */
+/* arrastar a ilha para os lados no celular */
 let cenaPan = 0, avisoObra = false;
 (() => {
   const c = $('cena'); let x0 = null, p0 = 0;
@@ -336,7 +336,7 @@ $('ilAnt').onclick = () => { som('click'); S.vista = Math.max(0, S.vista - 1); r
 $('ilProx').onclick = () => { som('click'); S.vista = Math.min(NI - 1, S.vista + 1); renderReino(); };
 /* ===== obra animada na ilha: andaimes, poeira, sons de ferramentas, e o prédio surgindo ===== */
 let obraRodando = false;
-const OBRA_ETAPAS = ['base/obra/obra-1', 'base/obra/obra-2', 'base/obra/obra-3', 'base/obra/obra-4', 'base/obra/obra-5', 'base/obra/obra-6', 'base/obra/obra-7', 'base/obra/obra-8']; // etapas assentadas no chão (sem o bloco de terra) // imagens opcionais do Flow (se não existirem, usa o andaime)
+const OBRA_ETAPAS = ['base/obra/obra-1', 'base/obra/obra-2', 'base/obra/obra-3', 'base/obra/obra-4', 'base/obra/obra-5', 'base/obra/obra-6', 'base/obra/obra-7', 'base/obra/obra-8']; // etapas assentadas no chão (sem o bloco de terra) // imagens opcionais (se não existirem, usa o andaime)
 const SONS_OBRA = ['martelada', 'serrote', 'martelada', 'furadeira', 'martelada', 'serrote', 'furadeira', 'martelada'];
 OBRA_ETAPAS.forEach(n => { const im = new Image(); im.src = IMG(n); });
 function animarObra(i, k, fim) {
@@ -608,7 +608,7 @@ $('btVolume').onclick = () => { som('click'); janelaVolume(); };
 function iconeVolume() { $('btVolume').innerHTML = `<img src="${IMG('ui/bt-volume')}" alt="" style="${(S.musica || S.som) && !S.mudo ? '' : 'filter:grayscale(1) brightness(.8)'}">`; }
 function config() {
   janela(`${htmlVolume()}
-    <p style="font-size:13.5px;margin-top:12px">Idealização e projeto pedagógico: <b>Prof. Carlos André Tavares de Lima</b><br>Guardiões de Beberibe</p>
+    <p style="font-size:13.5px;margin-top:12px">Criador: <b>Prof. Carlos Tavares</b><br>Guardiões de Beberibe</p>
     <div class="botoes"><button class="btn" data-a="fechar">Continuar</button><button class="btn azul peq" data-a="cheia">${document.fullscreenElement ? 'Sair da tela cheia' : 'Tela cheia'}</button><button class="btn azul peq" data-a="historia">Rever a história</button><button class="btn azul peq" data-a="creditos">Créditos</button><button class="btn azul peq" data-a="backup">Backup do progresso</button><button class="btn azul peq" data-a="relatorio">Relatório do professor</button><button class="btn cinza peq" data-a="zerar">Apagar progresso</button></div>`,
     { rib: 'Configurações', acao: a => {
       if (trocarSomMusica(a)) config();
@@ -738,7 +738,7 @@ function abrirPasse(rolar) {
 }
 
 
-/* ================= DESAFIO RELÂMPAGO (evento, como os eventos do Royal Kingdom) ================= */
+/* ================= DESAFIO RELÂMPAGO (evento) ================= */
 const RAIO = s => `<img src="${IMG('ui/raio')}" width="${s}" height="${s}" alt="" style="object-fit:contain">`;
 const RAIO_SVG = s => `<svg viewBox="0 0 48 48" width="${s}" height="${s}"><path d="M28 2 L8 27 H22 L17 46 L40 18 H26 Z" fill="#ffd23f" stroke="#8a5a00" stroke-width="3" stroke-linejoin="round"/><path d="M27 8 L14 24" stroke="#fff6b0" stroke-width="3" stroke-linecap="round"/></svg>`;
 const REL_MIN = 30;
@@ -1010,7 +1010,7 @@ function montarFundo() {
   const g = x.createLinearGradient(0, -PAD, 0, Hh + PAD); g.addColorStop(0, '#fff6b8'); g.addColorStop(.12, '#ffd23f'); g.addColorStop(.5, '#e8a210'); g.addColorStop(.88, '#ffcf3f'); g.addColorStop(1, '#a86b00');
   camada(PAD * .8, g, 12);
   camada(PAD * .42, '#7a4a00', 9);
-  // fundo do tabuleiro como no Royal Kingdom: casas lilás-azuladas, separadas por linhas bem finas
+  // fundo do tabuleiro: casas lilás-azuladas, separadas por linhas bem finas
   camada(PAD * .3, '#a9b9e8', 8);
   x.strokeStyle = 'rgba(96,114,184,.75)'; x.lineWidth = 1;
   for (const k of on) { x.strokeRect(Math.round(k.c * cel) + .5, Math.round(k.r * cel) + .5, Math.round(cel), Math.round(cel)); }

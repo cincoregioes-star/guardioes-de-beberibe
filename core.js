@@ -4,7 +4,7 @@
   const D4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
   const NOOP = new Proxy({}, { get: () => () => undefined });
 
-  /* Obstáculos do catálogo (inspirados no Royal Kingdom, com tema de respeito). so: 'g4'/'g5' só quebra com combinações de 4/5+ peças (ou especiais) */
+  /* Obstáculos do catálogo (com tema de respeito). so: 'g4'/'g5' só quebra com combinações de 4/5+ peças (ou especiais) */
   const CH = { u: 'coluna', w: 'muro', M: 'metal', v: 'vaso', o: 'coruja', e: 'calice', d: 'dragao', f: 'flores', t: 'tartaruga', l: 'lanterna', b: 'orbe', x: 'cofre', r: 'relogio', n: 'canhao', z: 'bomba', q: 'pergaminho', N: 'boneco', a: 'cavaleiro', y: 'gnomo', O: 'polvo', F: 'fantasma', V: 'vampiro', R: 'guaxinim' };
   const BL = {
     coluna: { hp: 3 }, muro: { hp: 2, so: 'g5' }, metal: { hp: 2, so: 'g4' },
@@ -153,7 +153,7 @@
         let sp = null;
         if (maxRun >= 5) sp = 'ball';
         else if (hasH && hasV) sp = 'tnt';
-        else if (maxRun === 4) sp = rs.find(i => i.cells.length === 4).d === 'h' ? 'rv' : 'rh'; // como no Royal Kingdom: 4 na horizontal = foguete vertical; 4 na vertical = foguete horizontal
+        else if (maxRun === 4) sp = rs.find(i => i.cells.length === 4).d === 'h' ? 'rv' : 'rh'; //: 4 na horizontal = foguete vertical; 4 na vertical = foguete horizontal
         else if (its.some(i => i.d === 's')) sp = 'spin';
         return { cells: [...set], col: its[0].col, sp };
       });
@@ -263,7 +263,7 @@
       return t;
     }
 
-    /* foguete como no Royal Kingdom: sai do ponto de origem para os dois lados e atinge as casas uma a uma, na ordem em que passa */
+    /* foguete: sai do ponto de origem para os dois lados e atinge as casas uma a uma, na ordem em que passa */
     async function linha(d, r, c) {
       hit(at(r, c));
       const N = d === 'h' ? COLS : ROWS;
@@ -362,7 +362,7 @@
       } else {
         const other = t1 === 'spin' ? t2 : t1;
         H.sound('helice');
-        for (const [dr, dc] of D4) hit(at(x.r + dr, x.c + dc)); // como no Royal Kingdom: ao decolar, o cata-vento também limpa as casas vizinhas
+        for (const [dr, dc] of D4) hit(at(x.r + dr, x.c + dc)); //: ao decolar, o cata-vento também limpa as casas vizinhas
         const t = pickTarget();
         if (t) { await H.fly(x, t, other); await fire(other, t, {}); }
       }

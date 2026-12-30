@@ -1,4 +1,4 @@
-/* Acessórios dos personagens (arte 3D do Flow em assets/img/acessorios/NOME.webp). Cada item: {id,nome,slot:'cabeca'|'rosto'|'corpo',img:'NOME',moedas,joias}. */
+/* Acessórios dos personagens (arte 3D em assets/img/acessorios/NOME.webp). Cada item: {id,nome,slot:'cabeca'|'rosto'|'corpo',img:'NOME',moedas,joias}. */
 window.RR_ACESS = [
   { id: 'palha', nome: 'Chapéu de palha', slot: 'cabeca', img: 'chapeu-palha', moedas: 120, joias: 0 },
   { id: 'bone', nome: 'Boné do Guardião', slot: 'cabeca', img: 'bone', moedas: 200, joias: 0 },

@@ -1,7 +1,7 @@
 /* Reino do Respeito: construções douradas e personagens do Reino.
    Cada fase vencida ergue uma construção nova no distrito (ilha). Tudo é desenhado aqui em SVG.
-   Para trocar por arte do Google Flow: salve a imagem como assets/img/construcoes/NNN.webp (NNN = número da fase com 3 dígitos,
-   ex.: 001.webp) e liste o número em assets/img/construcoes/lista.js. A imagem do Flow passa a valer no lugar do desenho. */
+   Para trocar por arte própria: salve a imagem como assets/img/construcoes/NNN.webp (NNN = número da fase com 3 dígitos,
+   ex.: 001.webp) e liste o número em assets/img/construcoes/lista.js. A imagem passa a valer no lugar do desenho. */
 (function (root) {
   const OUT = '#6b3e0c';
   const mix = (a, b, t) => { const h = s => [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16)); const A = h(a), B = h(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
@@ -106,7 +106,7 @@
     return _m;
   }
   const arte3d = g => mapa()[g] || null;
-  /* endereço da imagem de uma construção: arte do Flow se estiver listada, senão o desenho dourado */
+  /* endereço da imagem de uma construção: arte se estiver listada, senão o desenho dourado */
   function url(c, IMG) {
     if (!c) return '';
     if (c[3] === 'ponte') return IMG('decor/ponte');

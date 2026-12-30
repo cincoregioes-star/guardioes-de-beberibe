@@ -1,4 +1,4 @@
-/* Interface 3D por imagens: troca textos fixos (botões, faixas, títulos, números) por arte do Flow quando o arquivo está em assets/img/ui3d/lista.js */
+/* Interface 3D por imagens: troca textos fixos (botões, faixas, títulos, números) por arte quando o arquivo está em assets/img/ui3d/lista.js */
 (function () {
   const L = window.RR_U3D || [], B = 'assets/img/ui3d/';
   if (!L.length) return;

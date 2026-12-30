@@ -141,9 +141,8 @@ const CAPITULOS = [
 /* ================= CRÉDITOS ================= */
 const CREDITOS = [
   { t: 'REINO DO RESPEITO', h: 'h2' }, { t: 'Edição Aventura', h: 'h4' },
-  { t: 'Idealização e projeto pedagógico', h: 'h4' }, 'Prof. Carlos André Tavares de Lima',
+  { t: 'Criador', h: 'h4' }, 'Prof. Carlos Tavares',
   { t: 'Personagens e cenários', h: 'h4' }, 'Léo, Bia, Davi, Tito, Professora Ana, Dona Lúcia, Rei Benício, Rainha Aurora, Princesa Lia, Mestre Ravi, Vizir Cochicho e o Troll das Sombras',
-  { t: 'Músicas e efeitos', h: 'h4' }, 'Pixabay (Licença de Conteúdo) e sons de transição gerados para este projeto',
   { t: 'Vozes', h: 'h4' }, 'Português do Brasil',
   { t: 'Uma mensagem', h: 'h4' }, 'Na escola e na internet, o respeito vence.', 'Todo mundo pode ser guardião do respeito.',
   { t: 'A Escola Municipal Horizonte Azul é fictícia.', h: 'h5' }

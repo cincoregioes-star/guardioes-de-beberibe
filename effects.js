@@ -155,7 +155,7 @@
   /* ---------- eventos do jogo ---------- */
   /* Início: logo animada e entrada no cenário */
   function intro(depois) {
-    return quadro({ estilo: 'intro', som: 'intro', voz: null, img: 'assets/img/interface/logo.webp', imgCls: 'logoIntro', linhas: [{ t: 'Idealização: Prof. Carlos André Tavares de Lima', cls: 'peq' }], particulas: 50, rajadas: 2, partOpts: { vel: 6, g: .02, vida: 90 }, tempo: 3400, travar: 700, depois });
+    return quadro({ estilo: 'intro', som: 'intro', voz: null, img: 'assets/img/interface/logo.webp', imgCls: 'logoIntro', linhas: [{ t: 'Criador: Prof. Carlos Tavares', cls: 'peq' }], particulas: 50, rajadas: 2, partOpts: { vel: 6, g: .02, vida: 90 }, tempo: 3400, travar: 700, depois });
   }
   /* Entrada de cada mundo: título do capítulo, tema e objetivo */
   function entradaMundo(i, depois) {

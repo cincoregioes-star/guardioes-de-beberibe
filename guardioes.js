@@ -111,7 +111,7 @@
   });
   CREDITOS.splice(0, CREDITOS.length,
     { t: 'GUARDIÕES DE BEBERIBE', h: 'h2' }, { t: 'Missão Beberibe', h: 'h4' },
-    { t: 'Idealização e projeto pedagógico', h: 'h4' }, 'Prof. Carlos André Tavares de Lima',
+    { t: 'Criador', h: 'h4' }, 'Prof. Carlos Tavares',
     { t: 'Uma mensagem', h: 'h4' }, 'Conhecer, escutar e cuidar.', 'Todo mundo pode ser guardião do seu lugar.',
     { t: 'Protótipo feito sobre o motor do Reino do Respeito · Edição Aventura.', h: 'h5' });
 

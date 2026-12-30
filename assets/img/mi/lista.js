@@ -1,4 +1,4 @@
-/* Peças extras da Minha Ilha (arte 3D do Flow em assets/img/mi/NOME.webp). Cada item: {id,nome,cat:'casas|carros|moveis|cenario|urbano',img:'NOME',w:largura em células,moedas,joias,luz:true se acende à noite,luzY:altura da luz em células}. */
+/* Peças extras da Minha Ilha (arte 3D em assets/img/mi/NOME.webp). Cada item: {id,nome,cat:'casas|carros|moveis|cenario|urbano',img:'NOME',w:largura em células,moedas,joias,luz:true se acende à noite,luzY:altura da luz em células}. */
 window.RR_MI_EXTRA = [
   { id: 'poste_antigo', nome: 'Poste antigo', cat: 'urbano', img: 'poste-antigo', w: .5, moedas: 40, luz: true, luzY: 2.5 },
   { id: 'poste_moderno', nome: 'Poste moderno', cat: 'urbano', img: 'poste-moderno', w: .85, moedas: 60, luz: true, luzY: 1.8 },
